@@ -1,3 +1,5 @@
+import { useLanguage } from "../../i18n/LanguageContext.jsx";
+
 const highlights = [
   {
     title: 'DSF 14th Anniversary in News - Part 1',
@@ -17,6 +19,8 @@ const highlights = [
 ]
 
 function HighlightsSection() {
+  const { language, t } = useLanguage();
+
   return (
     <section
       aria-labelledby="highlights-heading"
@@ -27,7 +31,7 @@ function HighlightsSection() {
           id="highlights-heading"
           className="mt-2 font-serif text-3xl font-bold leading-tight text-green-700 sm:text-4xl"
         >
-          Latest Highlights and News
+          {t("Latest Highlights and News")}
         </h2>
       </div>
 

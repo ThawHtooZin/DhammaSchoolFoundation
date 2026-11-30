@@ -1,11 +1,13 @@
-import React from 'react'
+import PageLayout from "../../components/PageLayout";
 
 const ToTMiddlePage = () => {
   return (
-    <div>
-      
-    </div>
-  )
-}
+    <PageLayout
+      title="Middle School Video Lessons"
+      breadcrumbItems={["ToT", "Middle"]}
+      burmeseText="အလယ်တန်းအဆင့် ဗီဒီယိုသင်ခန်းစာများ"
+    />
+  );
+};
 
-export default ToTMiddlePage
+export default ToTMiddlePage;

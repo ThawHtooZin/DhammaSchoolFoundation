@@ -1,4 +1,10 @@
-const Banner = ({ bannerText }) => {
+import { useLanguage } from "../i18n/LanguageContext.jsx";
+
+const Banner = ({ bannerText, breadcrumbItems = [], burmeseText }) => {
+  const { language, t } = useLanguage();
+  const breadcrumbs = ["Home", ...breadcrumbItems];
+  const displayText = language === "my" ? t(bannerText) : bannerText;
+
   return (
     <div
       className="relative isolate flex h-[220px] items-center overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] px-5 text-white sm:px-8 lg:px-16"
@@ -37,20 +43,29 @@ const Banner = ({ bannerText }) => {
       <div className="relative z-10 w-full max-w-5xl">
         <nav aria-label="Breadcrumb" className="mb-2 text-xs font-medium tracking-wide text-emerald-100/80 sm:text-sm">
           <ol className="flex items-center gap-2">
-            <li><a href="/" className="transition-colors hover:text-white">Home</a></li>
-            <li aria-hidden="true" className="text-[#d6b66e]">›</li>
-            <li>ToT</li>
-            <li aria-hidden="true" className="text-[#d6b66e]">›</li>
-            <li aria-current="page">Primary</li>
+            {breadcrumbs.map((item, index) => (
+              <li key={`${item}-${index}`} className="flex items-center gap-2">
+                {index > 0 && <span aria-hidden="true" className="text-[#d6b66e]">›</span>}
+                {index === 0 ? (
+                  <a href="/" className="transition-colors hover:text-white">{t(item)}</a>
+                ) : (
+                  <span aria-current={index === breadcrumbs.length - 1 ? "page" : undefined}>
+                    {t(item)}
+                  </span>
+                )}
+              </li>
+            ))}
           </ol>
         </nav>
         <h1 className="font-eng text-3xl font-semibold leading-tight tracking-wide sm:text-4xl lg:text-5xl">
-          {bannerText}
+          {displayText}
         </h1>
         <div aria-hidden="true" className="my-2 h-0.5 w-14 rounded-full bg-[#d6b66e]" />
-        <p lang="my" className="font-myanmar text-sm text-emerald-50/90 sm:text-base">
-          မူလတန်းအဆင့် ဗီဒီယိုသင်ခန်းစာများ
-        </p>
+        {burmeseText && (
+          <p lang="my" className="font-myanmar text-sm text-emerald-50/90 sm:text-base">
+            {burmeseText}
+          </p>
+        )}
       </div>
     </div>
   );

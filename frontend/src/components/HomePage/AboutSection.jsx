@@ -1,4 +1,8 @@
+import { useLanguage } from "../../i18n/LanguageContext.jsx";
+
 const AboutSection = () => {
+    const { language, t } = useLanguage();
+
     return (
         <section className="mx-auto p-15 md:px-25 lg:px-52 py-20">
             <header className="mb-10 text-center">
@@ -42,7 +46,7 @@ const AboutSection = () => {
                             <circle cx="12" cy="12" r="2.7" stroke="currentColor" strokeWidth="1.8" />
                         </svg>
                     </div>
-                    <h2 className="mb-5 font-serif text-3xl font-bold text-green-900">Vision</h2>
+                    <h2 className={`mb-5 font-serif text-3xl font-bold text-green-900 ${language === "my" ? "font-myanmar" : ""}`}>{t("Vision")}</h2>
                     <p className="mb-4 text-lg font-medium text-green-800">
                         Lorem ipsum dolor sit amet consectetur adipisicing elit. Necessitatibus, quam.
                     </p>
@@ -57,7 +61,7 @@ const AboutSection = () => {
                             <path d="M12 19v2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                         </svg>
                     </div>
-                    <h2 className="mb-5 font-serif text-3xl font-bold text-green-900">Mission</h2>
+                    <h2 className={`mb-5 font-serif text-3xl font-bold text-green-900 ${language === "my" ? "font-myanmar" : ""}`}>{t("Mission")}</h2>
                     <p className="mb-4 text-lg font-medium text-green-800">
                         Lorem ipsum dolor sit amet consectetur adipisicing elit. Necessitatibus, quam.
                     </p>

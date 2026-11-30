@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 const navLinks = [
     { name: "Home", href: "/", active: true },
@@ -258,6 +259,33 @@ const MobileNavItem = ({ link }) => {
 
 const Header = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const { language, toggleLanguage, t } = useLanguage();
+
+    const translatedNavLinks = navLinks.map((link) => ({
+        ...link,
+        name: t(link.name),
+        items: link.items?.map((item) => ({
+            ...item,
+            label: t(item.label),
+        })),
+    }));
+
+    const LanguageToggle = ({ className = "" }) => (
+        <button
+            type="button"
+            onClick={toggleLanguage}
+            aria-label={language === "en" ? "Switch to Burmese" : "Switch to English"}
+            title={language === "en" ? "မြန်မာဘာသာ" : "English"}
+            className={`inline-flex items-center rounded-full border border-white/50 bg-green-800 p-1 text-xs font-bold text-white shadow-sm transition-colors hover:bg-green-900 ${className}`}
+        >
+            <span className={`rounded-full px-2 py-1 ${language === "en" ? "bg-white text-green-800" : "text-white"}`}>
+                EN
+            </span>
+            <span className={`rounded-full px-2 py-1 font-myanmar ${language === "my" ? "bg-white text-green-800" : "text-white"}`}>
+                MY
+            </span>
+        </button>
+    );
 
     return (
         <>
@@ -328,9 +356,12 @@ const Header = () => {
             <nav className="sticky top-0 z-50 bg-green-700 shadow-sm">
                 {/* Desktop Menu */}
                 <ul className="hidden md:flex justify-center items-center flex-wrap gap-1 lg:gap-1.5 text-sm lg:text-lg max-w-[90rem] mx-auto px-4">
-                    {navLinks.map((link) => (
+                    {translatedNavLinks.map((link) => (
                         <DesktopNavItem key={link.name} link={link} />
                     ))}
+                    <li className="ml-1 lg:ml-2">
+                        <LanguageToggle />
+                    </li>
                 </ul>
 
                 {/* Animated Mobile Drawer */}
@@ -341,8 +372,11 @@ const Header = () => {
                             : "grid-rows-[0fr] opacity-0 pointer-events-none"
                     }`}
                 >
+                    <div className="flex justify-end px-4 py-2 border-b border-green-600/50">
+                        <LanguageToggle />
+                    </div>
                     <ul className="overflow-hidden flex flex-col">
-                        {navLinks.map((link) => (
+                        {translatedNavLinks.map((link) => (
                             <MobileNavItem key={link.name} link={link} />
                         ))}
                     </ul>
