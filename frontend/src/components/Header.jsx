@@ -1,305 +1,93 @@
 import { useState, useRef } from "react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
-const navLinks = [
-    { name: "Home", href: "/", active: true },
+const NAV_ITEMS = [
+    { label: "Home", href: "/" },
     {
-        name: "ToT",
+        label: "ToT",
         href: null,
-        hasDropdown: true,
-        items: [
+        subItems: [
             { label: "Primary School Video Lessons", href: "/tot/totprimary" },
             { label: "Middle School Video Lessons", href: "/tot/totmiddle" },
             { label: "High School Video Lessons", href: "/tot/tothigh" },
         ],
     },
     {
-        name: "Media",
+        label: "Media",
         href: null,
-        hasDropdown: true,
-        items: [
+        subItems: [
             { label: "Photo Gallery", href: "/media/photos" },
             { label: "Videos & Sermons", href: "/media/videos" },
             { label: "Publications", href: "/media/publications" },
         ],
     },
-    { name: "Sales Items", href: "/sales" },
-    { name: "Activities", href: "/activities" },
-    { name: "Announcment", href: "/announcement" },
-    { name: "Management Guide Book", href: "/guide" },
+    { label: "Sales Items", href: "/sales" },
+    { label: "Activities", href: "/activities" },
+    { label: "Announcement", href: "/announcement" },
+    { label: "Management Guide Book", href: "/guide" },
 ];
 
-// Reusable link/button component with top/bottom entry detection (Desktop)
-const DirectionalLink = ({ href, onClick, children, className = "" }) => {
-    const [hovered, setHovered] = useState(false);
-    const [fromTop, setFromTop] = useState(true);
-    const itemRef = useRef(null);
+// Detects whether cursor entered/left from top or bottom half of the element
+function getVerticalDirection(event, element) {
+    if (!element) return true;
+    const { top, height } = element.getBoundingClientRect();
+    return event.clientY < top + height / 2;
+}
 
-    const handleMouseEnter = (e) => {
-        if (itemRef.current) {
-            const rect = itemRef.current.getBoundingClientRect();
-            const middleY = rect.top + rect.height / 2;
-            setFromTop(e.clientY < middleY);
-        }
-        setHovered(true);
-    };
-
-    const handleMouseLeave = (e) => {
-        if (itemRef.current) {
-            const rect = itemRef.current.getBoundingClientRect();
-            const middleY = rect.top + rect.height / 2;
-            setFromTop(e.clientY < middleY);
-        }
-        setHovered(false);
-    };
-
-    const sharedClassName = `relative overflow-hidden bg-green-700 transition-colors duration-300 cursor-pointer ${
-        hovered ? "text-green-700" : "text-white"
-    } ${className}`;
-
-    const content = (
-        <>
-            <span
-                className={`absolute inset-0 bg-white transition-transform duration-300 ease-out pointer-events-none ${
-                    fromTop ? "origin-top" : "origin-bottom"
-                } ${hovered ? "scale-y-100" : "scale-y-0"}`}
-            />
-            <span className="relative z-10 flex items-center gap-1">
-                {children}
-            </span>
-        </>
-    );
-
-    if (!href) {
-        return (
-            <button
-                ref={itemRef}
-                type="button"
-                onClick={onClick}
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={handleMouseLeave}
-                className={sharedClassName}
-            >
-                {content}
-            </button>
-        );
-    }
-
-    return (
-        <a
-            ref={itemRef}
-            href={href}
-            onClick={onClick}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            className={sharedClassName}
-        >
-            {content}
-        </a>
-    );
-};
-
-// Desktop Navigation Item with Slide-Down Sublinks
-const DesktopNavItem = ({ link }) => {
-    const [hoveredOpen, setHoveredOpen] = useState(false);
-    const [clickedOpen, setClickedOpen] = useState(false);
-
-    const isOpen = hoveredOpen || clickedOpen;
-
-    if (!link.hasDropdown) {
-        return (
-            <li>
-                <DirectionalLink
-                    href={link.href}
-                    className="flex items-center px-3 lg:px-4 py-2.5 font-medium whitespace-nowrap"
-                >
-                    {link.name}
-                </DirectionalLink>
-            </li>
-        );
-    }
-
-    return (
-        <li
-            className="relative"
-            onMouseEnter={() => setHoveredOpen(true)}
-            onMouseLeave={() => {
-                setHoveredOpen(false);
-                setClickedOpen(false);
-            }}
-        >
-            <DirectionalLink
-                href={link.href}
-                onClick={(e) => {
-                    if (!link.href) {
-                        e.preventDefault();
-                        setClickedOpen((prev) => !prev);
-                    }
-                }}
-                className="flex items-center px-3 lg:px-4 py-2.5 font-medium whitespace-nowrap"
-            >
-                {link.name}
-                <span
-                    className={`text-xs ml-1 transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                    }`}
-                >
-                    ▼
-                </span>
-            </DirectionalLink>
-
-            <div
-                className={`absolute left-0 top-full w-72 lg:w-80 z-50 transition-all duration-200 ease-out origin-top ${
-                    isOpen
-                        ? "opacity-100 translate-y-0 scale-y-100 pointer-events-auto"
-                        : "opacity-0 -translate-y-2 scale-y-95 pointer-events-none"
-                }`}
-            >
-                <ul className="bg-green-700 shadow-lg text-sm lg:text-base border-t border-green-600">
-                    {link.items?.map((item) => (
-                        <li key={item.label}>
-                            <DirectionalLink
-                                href={item.href}
-                                className="block px-4 py-2.5"
-                            >
-                                {item.label}
-                            </DirectionalLink>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-        </li>
-    );
-};
-
-// Mobile Navigation Item with Animated Accordion Dropdown
-const MobileNavItem = ({ link }) => {
-    const [expanded, setExpanded] = useState(false);
-
-    if (!link.hasDropdown) {
-        return (
-            <li className="border-b border-green-600/50 last:border-none">
-                <a
-                    href={link.href}
-                    className="block px-4 py-3 text-white font-medium hover:bg-green-800 active:bg-green-900 transition-colors duration-200"
-                >
-                    {link.name}
-                </a>
-            </li>
-        );
-    }
-
-    return (
-        <li className="border-b border-green-600/50 last:border-none">
-            {link.href ? (
-                <div className="flex items-center justify-between">
-                    <a
-                        href={link.href}
-                        className="flex-1 px-4 py-3 text-white font-medium hover:bg-green-800 transition-colors duration-200"
-                    >
-                        {link.name}
-                    </a>
-                    <button
-                        type="button"
-                        onClick={() => setExpanded((prev) => !prev)}
-                        aria-expanded={expanded}
-                        aria-label={`Toggle ${link.name} submenu`}
-                        className="px-4 py-3 text-white hover:bg-green-800 transition-colors duration-200"
-                    >
-                        <span
-                            className={`inline-block text-xs transition-transform duration-300 ease-out ${
-                                expanded ? "rotate-180" : ""
-                            }`}
-                        >
-                            ▼
-                        </span>
-                    </button>
-                </div>
-            ) : (
-                <button
-                    type="button"
-                    onClick={() => setExpanded((prev) => !prev)}
-                    aria-expanded={expanded}
-                    className="w-full flex items-center justify-between px-4 py-3 text-white font-medium hover:bg-green-800 transition-colors duration-200 text-left"
-                >
-                    <span>{link.name}</span>
-                    <span
-                        className={`inline-block text-xs transition-transform duration-300 ease-out ${
-                            expanded ? "rotate-180" : ""
-                        }`}
-                    >
-                        ▼
-                    </span>
-                </button>
-            )}
-
-            <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                    expanded
-                        ? "grid-rows-[1fr] opacity-100"
-                        : "grid-rows-[0fr] opacity-0"
-                }`}
-            >
-                <ul className="overflow-hidden bg-green-800/80 pl-4">
-                    {link.items?.map((item) => (
-                        <li key={item.label}>
-                            <a
-                                href={item.href}
-                                className="block px-4 py-2.5 text-sm text-green-50 hover:text-white hover:bg-green-900/50 transition-colors duration-200"
-                            >
-                                {item.label}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-        </li>
-    );
-};
-
-const Header = () => {
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export default function Header() {
     const { language, toggleLanguage, t } = useLanguage();
 
-    const translatedNavLinks = navLinks.map((link) => ({
-        ...link,
-        name: t(link.name),
-        items: link.items?.map((item) => ({
-            ...item,
-            label: t(item.label),
-        })),
-    }));
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [openDesktopMenu, setOpenDesktopMenu] = useState(null);
+    const [openMobileMenu, setOpenMobileMenu] = useState(null);
 
-    const LanguageToggle = ({ className = "" }) => (
-        <button
-            type="button"
-            onClick={toggleLanguage}
-            aria-label={language === "en" ? "Switch to Burmese" : "Switch to English"}
-            title={language === "en" ? "မြန်မာဘာသာ" : "English"}
-            className={`inline-flex items-center rounded-full border border-white/50 bg-green-800 p-1 text-xs font-bold text-white shadow-sm transition-colors hover:bg-green-900 ${className}`}
-        >
-            <span className={`rounded-full px-2 py-1 ${language === "en" ? "bg-white text-green-800" : "text-white"}`}>
-                EN
-            </span>
-            <span className={`rounded-full px-2 py-1 font-myanmar ${language === "my" ? "bg-white text-green-800" : "text-white"}`}>
-                MY
-            </span>
-        </button>
-    );
+    // Tracks hover state + top/bottom direction per item key (e.g. "Home", "ToT-0")
+    const [hoverMap, setHoverMap] = useState({});
+    const itemRefs = useRef({});
+
+    function setHoverState(key, hovered, event) {
+        const fromTop = getVerticalDirection(event, itemRefs.current[key]);
+        setHoverMap((prev) => ({
+            ...prev,
+            [key]: { hovered, fromTop },
+        }));
+    }
+
+    function renderDirectionalContent(key, children) {
+        const state = hoverMap[key] || { hovered: false, fromTop: true };
+
+        return (
+            <>
+                <span
+                    className={`absolute inset-0 bg-white transition-transform duration-300 ease-out pointer-events-none ${
+                        state.fromTop ? "origin-top" : "origin-bottom"
+                    } ${state.hovered ? "scale-y-100" : "scale-y-0"}`}
+                />
+                <span className="relative z-10 flex items-center gap-1">
+                    {children}
+                </span>
+            </>
+        );
+    }
+
+    function getDirectionalClasses(key, extraClasses = "") {
+        const hovered = Boolean(hoverMap[key]?.hovered);
+        return `relative overflow-hidden bg-green-700 transition-colors duration-300 cursor-pointer ${
+            hovered ? "text-green-700" : "text-white"
+        } ${extraClasses}`;
+    }
 
     return (
         <>
-            {/* Top Branding Banner */}
+            {/* Top Banner */}
             <header className="bg-white">
                 <div className="max-w-[90rem] mx-auto flex items-center justify-between gap-3 sm:gap-6 px-4 sm:px-8 py-3 sm:py-4">
-                    {/* Left Logo */}
                     <img
                         src="/images/dhammaschoollogo.png"
                         alt="Dhamma School Foundation Logo"
                         className="w-16 h-16 sm:w-24 sm:h-24 lg:w-32 lg:h-32 object-contain shrink-0"
                     />
 
-                    {/* Center Title Block */}
                     <div className="flex flex-col items-center text-center gap-1 sm:gap-2 text-green-700 flex-1 min-w-0">
                         <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-[3rem] leading-snug font-myanmar font-extrabold">
                             ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟို)
@@ -309,7 +97,6 @@ const Header = () => {
                         </h2>
                     </div>
 
-                    {/* Right Logo */}
                     <img
                         src="/images/dhammaschoollogo.png"
                         alt="Dhamma School Foundation Logo"
@@ -319,71 +106,248 @@ const Header = () => {
                     {/* Mobile Hamburger Button */}
                     <button
                         type="button"
-                        onClick={() => setMobileMenuOpen((prev) => !prev)}
+                        onClick={() => setMobileMenuOpen((open) => !open)}
                         aria-expanded={mobileMenuOpen}
                         aria-label="Toggle navigation menu"
-                        className="md:hidden p-2 rounded-md text-green-700 hover:bg-green-50 active:scale-95 focus:outline-none transition-all duration-150 shrink-0"
+                        className="md:hidden p-2 rounded-md text-green-700 hover:bg-green-50 shrink-0"
                     >
-                        <svg
-                            className={`w-7 h-7 transition-transform duration-300 ${
-                                mobileMenuOpen ? "rotate-90" : "rotate-0"
-                            }`}
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            {mobileMenuOpen ? (
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            ) : (
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M4 6h16M4 12h16M4 18h16"
-                                />
-                            )}
-                        </svg>
+                        {mobileMenuOpen ? "✕" : "☰"}
                     </button>
                 </div>
             </header>
 
             {/* Navigation Bar */}
             <nav className="sticky top-0 z-50 bg-green-700 shadow-sm">
-                {/* Desktop Menu */}
-                <ul className="hidden md:flex justify-center items-center flex-wrap gap-1 lg:gap-1.5 text-sm lg:text-lg max-w-[90rem] mx-auto px-4">
-                    {translatedNavLinks.map((link) => (
-                        <DesktopNavItem key={link.name} link={link} />
-                    ))}
-                    <li className="ml-1 lg:ml-2">
-                        <LanguageToggle />
-                    </li>
-                </ul>
+                {/* Desktop Single-Row Bar */}
+                <div className="hidden md:flex items-center justify-center gap-2 xl:gap-3 max-w-[90rem] mx-auto px-3 xl:px-6">
+                    <ul className="flex items-center flex-nowrap text-xs xl:text-base">
+                        {NAV_ITEMS.map((item) => {
+                            const hasDropdown = Boolean(item.subItems?.length);
+                            const isOpen = openDesktopMenu === item.label;
+                            const key = item.label;
 
-                {/* Animated Mobile Drawer */}
-                <div
-                    className={`md:hidden grid border-t border-green-600/60 transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                        mobileMenuOpen
-                            ? "grid-rows-[1fr] opacity-100"
-                            : "grid-rows-[0fr] opacity-0 pointer-events-none"
-                    }`}
-                >
-                    <div className="flex justify-end px-4 py-2 border-b border-green-600/50">
-                        <LanguageToggle />
-                    </div>
-                    <ul className="overflow-hidden flex flex-col">
-                        {translatedNavLinks.map((link) => (
-                            <MobileNavItem key={link.name} link={link} />
-                        ))}
+                            return (
+                                <li
+                                    key={key}
+                                    className="relative shrink-0"
+                                    onMouseEnter={() => hasDropdown && setOpenDesktopMenu(key)}
+                                    onMouseLeave={() => hasDropdown && setOpenDesktopMenu(null)}
+                                >
+                                    {hasDropdown ? (
+                                        <button
+                                            ref={(el) => (itemRefs.current[key] = el)}
+                                            type="button"
+                                            onClick={() =>
+                                                setOpenDesktopMenu((curr) =>
+                                                    curr === key ? null : key
+                                                )
+                                            }
+                                            onMouseEnter={(e) => setHoverState(key, true, e)}
+                                            onMouseLeave={(e) => setHoverState(key, false, e)}
+                                            aria-expanded={isOpen}
+                                            className={getDirectionalClasses(
+                                                key,
+                                                "flex items-center px-2.5 xl:px-4 py-2.5 font-medium whitespace-nowrap"
+                                            )}
+                                        >
+                                            {renderDirectionalContent(
+                                                key,
+                                                <>
+                                                    <span>{t(item.label)}</span>
+                                                    <span
+                                                        className={`text-xs ml-1 transition-transform duration-200 ${
+                                                            isOpen ? "rotate-180" : ""
+                                                        }`}
+                                                    >
+                                                        ▼
+                                                    </span>
+                                                </>
+                                            )}
+                                        </button>
+                                    ) : (
+                                        <a
+                                            ref={(el) => (itemRefs.current[key] = el)}
+                                            href={item.href}
+                                            onMouseEnter={(e) => setHoverState(key, true, e)}
+                                            onMouseLeave={(e) => setHoverState(key, false, e)}
+                                            className={getDirectionalClasses(
+                                                key,
+                                                "flex items-center px-2.5 xl:px-4 py-2.5 font-medium whitespace-nowrap"
+                                            )}
+                                        >
+                                            {renderDirectionalContent(key, t(item.label))}
+                                        </a>
+                                    )}
+
+                                    {hasDropdown && (
+                                        <div
+                                            className={`absolute left-0 top-full w-72 lg:w-80 z-50 transition-all duration-200 ease-out origin-top ${
+                                                isOpen
+                                                    ? "opacity-100 translate-y-0 scale-y-100 pointer-events-auto"
+                                                    : "opacity-0 -translate-y-2 scale-y-95 pointer-events-none"
+                                            }`}
+                                        >
+                                            <ul className="bg-green-700 shadow-lg text-sm lg:text-base border-t border-green-600">
+                                                {item.subItems.map((subItem, idx) => {
+                                                    const subKey = `${key}-${idx}`;
+                                                    return (
+                                                        <li key={subItem.href}>
+                                                            <a
+                                                                ref={(el) =>
+                                                                    (itemRefs.current[subKey] = el)
+                                                                }
+                                                                href={subItem.href}
+                                                                onMouseEnter={(e) =>
+                                                                    setHoverState(subKey, true, e)
+                                                                }
+                                                                onMouseLeave={(e) =>
+                                                                    setHoverState(subKey, false, e)
+                                                                }
+                                                                className={getDirectionalClasses(
+                                                                    subKey,
+                                                                    "block px-4 py-2.5"
+                                                                )}
+                                                            >
+                                                                {renderDirectionalContent(
+                                                                    subKey,
+                                                                    t(subItem.label)
+                                                                )}
+                                                            </a>
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </li>
+                            );
+                        })}
                     </ul>
+
+                    {/* Clean Segmented Language Switch */}
+                    <div
+                        role="group"
+                        aria-label="Language selector"
+                        className="inline-flex items-center rounded border border-white/30 bg-green-800/70 p-0.5 text-xs font-semibold shrink-0"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => language !== "en" && toggleLanguage()}
+                            className={`px-2 py-1 rounded-[3px] transition-colors cursor-pointer ${
+                                language === "en"
+                                    ? "bg-white text-green-800"
+                                    : "text-green-100 hover:text-white"
+                            }`}
+                        >
+                            EN
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => language !== "my" && toggleLanguage()}
+                            className={`px-2 py-1 rounded-[3px] font-myanmar transition-colors cursor-pointer ${
+                                language === "my"
+                                    ? "bg-white text-green-800"
+                                    : "text-green-100 hover:text-white"
+                            }`}
+                        >
+                            မြန်မာ
+                        </button>
+                    </div>
                 </div>
+
+                {/* Mobile Drawer */}
+                {mobileMenuOpen && (
+                    <div className="md:hidden border-t border-green-600/60">
+                        <div className="flex items-center justify-between px-4 py-2.5 border-b border-green-600/50 text-xs text-green-100">
+                            <span>{language === "my" ? "ဘာသာစကား" : "Language"}</span>
+                            <div
+                                role="group"
+                                aria-label="Language selector"
+                                className="inline-flex items-center rounded border border-white/30 bg-green-800/70 p-0.5 text-xs font-semibold"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => language !== "en" && toggleLanguage()}
+                                    className={`px-2 py-1 rounded-[3px] transition-colors ${
+                                        language === "en"
+                                            ? "bg-white text-green-800"
+                                            : "text-green-100"
+                                    }`}
+                                >
+                                    EN
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => language !== "my" && toggleLanguage()}
+                                    className={`px-2 py-1 rounded-[3px] font-myanmar transition-colors ${
+                                        language === "my"
+                                            ? "bg-white text-green-800"
+                                            : "text-green-100"
+                                    }`}
+                                >
+                                    မြန်မာ
+                                </button>
+                            </div>
+                        </div>
+
+                        <ul className="flex flex-col">
+                            {NAV_ITEMS.map((item) => {
+                                const hasDropdown = Boolean(item.subItems?.length);
+                                const isOpen = openMobileMenu === item.label;
+
+                                return (
+                                    <li
+                                        key={item.label}
+                                        className="border-b border-green-600/50 last:border-none"
+                                    >
+                                        {hasDropdown ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setOpenMobileMenu((curr) =>
+                                                            curr === item.label ? null : item.label
+                                                        )
+                                                    }
+                                                    aria-expanded={isOpen}
+                                                    className="w-full flex items-center justify-between px-4 py-3 text-white font-medium hover:bg-green-800 text-left"
+                                                >
+                                                    <span>{t(item.label)}</span>
+                                                    <span className="text-xs">
+                                                        {isOpen ? "▲" : "▼"}
+                                                    </span>
+                                                </button>
+
+                                                {isOpen && (
+                                                    <ul className="bg-green-800/80 pl-4">
+                                                        {item.subItems.map((subItem) => (
+                                                            <li key={subItem.href}>
+                                                                <a
+                                                                    href={subItem.href}
+                                                                    className="block px-4 py-2.5 text-sm text-green-50 hover:text-white hover:bg-green-900/50"
+                                                                >
+                                                                    {t(subItem.label)}
+                                                                </a>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                )}
+                                            </>
+                                        ) : (
+                                            <a
+                                                href={item.href}
+                                                className="block px-4 py-3 text-white font-medium hover:bg-green-800"
+                                            >
+                                                {t(item.label)}
+                                            </a>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                )}
             </nav>
         </>
     );
-};
-
-export default Header;
+}
