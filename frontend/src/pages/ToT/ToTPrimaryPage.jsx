@@ -6,7 +6,10 @@ const ToTPrimaryPage = () => {
   return (
     <>
         <Header />
-        <Banner image="/" />
+        <Banner image="/" bannerText="Primary School Video Lessons"/>
+        <div>
+          
+        </div>
         <Footer />
     </>
   )

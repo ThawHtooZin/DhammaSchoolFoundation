@@ -24,6 +24,7 @@ const navLinks = [
     },
     { name: "Sales Items", href: "/sales" },
     { name: "Activities", href: "/activities" },
+    { name: "Announcment", href: "/announcement" },
     { name: "Management Guide Book", href: "/guide" },
 ];
 
@@ -273,7 +274,7 @@ const Header = () => {
                     {/* Center Title Block */}
                     <div className="flex flex-col items-center text-center gap-1 sm:gap-2 text-green-700 flex-1 min-w-0">
                         <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-[3rem] leading-snug font-myanmar font-extrabold">
-                            ဓမ္မစကူလ်း ဖောင်ဒေးရှင်း(ဗဟို)
+                            ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟို)
                         </h1>
                         <h2 className="text-sm sm:text-lg md:text-xl lg:text-[2rem] font-bold leading-tight font-eng">
                             Dhamma School Foundation
