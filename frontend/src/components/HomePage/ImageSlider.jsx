@@ -51,7 +51,7 @@ function ImageSlider({
     <section
       aria-label="Featured photos"
       aria-roledescription="carousel"
-      className="relative h-[65vh] w-full overflow-hidden bg-gray-900"
+      className="relative h-[35vh] md:h-[65vh] w-full overflow-hidden bg-gray-900"
     >
       {slides.map((slide, index) => (
         <img
@@ -59,7 +59,7 @@ function ImageSlider({
           src={slide.src}
           alt={slide.alt}
           aria-hidden={index !== activeIndex}
-          className="absolute inset-0 h-full w-full object-cover transition-opacity ease-in-out"
+          className="absolute inset-0 h-full w-full object-fill md:object-cover transition-opacity ease-in-out"
           draggable="false"
           style={{
             opacity: index === activeIndex ? 1 : 0,

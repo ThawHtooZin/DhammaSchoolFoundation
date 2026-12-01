@@ -1,13 +1,13 @@
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
-const Banner = ({ bannerText, breadcrumbItems = [], burmeseText }) => {
+const Banner = ({ bannerText, breadcrumbItems = [] }) => {
   const { language, t } = useLanguage();
   const breadcrumbs = ["Home", ...breadcrumbItems];
   const displayText = language === "my" ? t(bannerText) : bannerText;
 
   return (
     <div
-      className="relative isolate flex h-[220px] items-center overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] px-5 text-white sm:px-8 lg:px-16"
+      className="relative isolate flex h-[220px] items-center overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] text-white  px-2 md:px-10 lg:px-42 xl:px-52 py-5"
     >
       <svg
         aria-hidden="true"
@@ -61,11 +61,6 @@ const Banner = ({ bannerText, breadcrumbItems = [], burmeseText }) => {
           {displayText}
         </h1>
         <div aria-hidden="true" className="my-2 h-0.5 w-14 rounded-full bg-[#d6b66e]" />
-        {burmeseText && (
-          <p lang="my" className="font-myanmar text-sm text-emerald-50/90 sm:text-base">
-            {burmeseText}
-          </p>
-        )}
       </div>
     </div>
   );

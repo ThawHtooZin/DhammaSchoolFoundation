@@ -5,7 +5,6 @@ const ToTHighPage = () => {
     <PageLayout
       title="High School Video Lessons"
       breadcrumbItems={["ToT", "High"]}
-      burmeseText="အထက်တန်းအဆင့် ဗီဒီယိုသင်ခန်းစာများ"
     />
   );
 };

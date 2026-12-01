@@ -1,21 +1,25 @@
+import { useLanguage } from "../i18n/LanguageContext.jsx";
+
 const Footer = () => {
+    const { language, t } = useLanguage();
+
     return (
-        <footer className="bg-green-700 text-white px-2 md:px-25 lg:px-52 py-5">
+        <footer className="bg-green-700 text-white px-2 md:px-10 lg:px-42 xl:px-52 py-5">
             <div className="mx-auto px-4 sm:px-6 py-8">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 text-sm">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-sm">
                     {/* Brand & Address */}
                     <div className="md:col-span-4 space-y-1.5">
                         <p className="font-semibold text-2xl">
-                            Dhamma School Foundation (Head Office)
+                            {t("FooterHead1")}
                         </p>
                         <p className=" leading-relaxed text-base">
-                            Sassana Marn Aung Monastery, Eain Taw Yar Pagoda Compound, Myo Ma Kyaung St, Dagon Twp, Yangon
+                            {t("FooterAddress")}
                         </p>
                     </div>
 
                     {/* Contact Info */}
-                    <div className="md:col-span-4 space-y-1.5 text-center">
-                        <p className="font-semibold text-2xl mb-2">Contact Info</p>
+                    <div className="md:col-span-4 space-y-1.5 text-left lg:text-center">
+                        <p className="font-semibold text-2xl mb-2">{t("FooterContactInfo")}</p>
                         <div className="grid gap-1 text-base">
                             <span>+95 9 755 944 247</span>
                             <span>Contact@DhammaSchoolFoundation.com</span>
@@ -34,7 +38,7 @@ const Footer = () => {
                     {/* Social Links */}
                     <div className="md:col-span-4 md:text-center">
                         <p className="font-semibold text-2xl mb-2">Follow Us</p>
-                        <div className="flex flex-col items-center gap-2.5 text-xs font-medium">
+                        <div className="flex flex-col items-start md:items-center gap-2.5 text-xs font-medium">
                             {/* Facebook */}
                             <a
                                 href="#facebook"

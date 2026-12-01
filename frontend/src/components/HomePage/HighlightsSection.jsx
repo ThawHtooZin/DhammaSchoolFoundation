@@ -19,7 +19,7 @@ const highlights = [
 ]
 
 function HighlightsSection() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <section
@@ -69,7 +69,7 @@ function HighlightsSection() {
                   rel="noreferrer"
                   className="font-semibold"
                 >
-                  Details <span aria-hidden="true">→</span>
+                  {t("Details")} <span aria-hidden="true">→</span>
                 </a>
               </footer>
             </div>

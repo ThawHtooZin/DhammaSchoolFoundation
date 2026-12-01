@@ -18,9 +18,13 @@ export const translations = {
         Vision: "Vision",
         Mission: "Mission",
         "Latest Highlights and News": "Latest Highlights and News",
+        Details: "Details",
         Primary: "Primary",
         Middle: "Middle",
         High: "High",
+        FooterHead1: "Dhamma School Foundation (Head Office)",
+        FooterAddress: "Sassana Marn Aung Monastery, Eain Taw Yar Pagoda Compound, Myo Ma Kyaung St, Dagon Twp, Yangon",
+        FooterContactInfo: "Contact Info"
     },
     my: {
         Home: "ပင်မစာမျက်နှာ",
@@ -39,9 +43,13 @@ export const translations = {
         Vision: "မျှော်မှန်းချက်",
         Mission: "လုပ်ငန်းစဉ်",
         "Latest Highlights and News": "နောက်ဆုံးရ အထူးသတင်းနှင့် လှုပ်ရှားမှုများ",
+        Details: "အသေးစိတ်",
         Primary: "မူလတန်း",
         Middle: "အလယ်တန်း",
         High: "အထက်တန်း",
+        FooterHead1: "ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟိုရုံး)",
+        FooterAddress: "သာသနာ့မာန်အောင်ကျောင်းတိုက်၊ အိမ်တော်ရာဘုရားဝင်း၊ မြို့မကျောင်းလမ်း၊ ဒဂုံမြို့နယ်၊ ရန်ကုန်မြို့။",
+        FooterContactInfo: "ဆက်သွယ်ရန် အချက်အလက်"
     },
 };
 
