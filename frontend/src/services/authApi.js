@@ -17,7 +17,8 @@ function getCsrfToken() {
 }
 
 async function ensureCsrfCookie() {
-  const response = await fetch("/sanctum/csrf-cookie", {
+  const apiOrigin = new URL(API_BASE_URL, window.location.origin).origin;
+  const response = await fetch(`${apiOrigin}/sanctum/csrf-cookie`, {
     credentials: "include",
     headers: { Accept: "application/json" },
   });
