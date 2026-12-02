@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginUser, registerUser } from "../services/authApi.js";
 import { useAuth } from "../auth/useAuth.js";
 import Header from "../components/Header.jsx";
@@ -8,6 +8,7 @@ import Footer from "../components/Footer.jsx";
 export default function AuthPage({ mode }) {
   const isRegister = mode === "register";
   const navigate = useNavigate();
+  const location = useLocation();
   const { setAuthenticatedUser } = useAuth();
   const [values, setValues] = useState({
     name: "",
@@ -47,7 +48,11 @@ export default function AuthPage({ mode }) {
       }
 
       setAuthenticatedUser(response.user);
-      navigate("/");
+      const returnTo = location.state?.from;
+      navigate(
+        returnTo ? `${returnTo.pathname}${returnTo.search || ""}` : "/",
+        { replace: true },
+      );
     } catch (error) {
       setMessage(error.message);
       setErrors(error.errors || {});

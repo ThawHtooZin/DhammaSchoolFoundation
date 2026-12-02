@@ -1,6 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { useAuth } from "../auth/useAuth.js";
+import { useShop } from "../shop/useShop.js";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
@@ -23,7 +24,7 @@ const NAV_ITEMS = [
       { label: "Dhamma School Songs", href: "/media/dhammaschoolsongs" },
     ],
   },
-  { label: "Shop", href: "/sales" },
+  { label: "Shop", href: "/shop" },
   { label: "Activities", href: "/activities" },
   { label: "Announcement", href: "/announcement" },
   { label: "Management Guide Book", href: "/guide" },
@@ -31,7 +32,6 @@ const NAV_ITEMS = [
 
 const ACCOUNT_ITEMS = [
   { label: "Profile", href: "/profile" },
-  { label: "My Items", href: "/my-items" },
   { label: "Orders", href: "/orders" },
   { label: "Logout", action: "logout" },
 ];
@@ -73,6 +73,78 @@ function BellIcon() {
   );
 }
 
+function NotificationsMenu({ align = "right" }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    function closeOnOutsideClick(event) {
+      if (!menuRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
+    }
+
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
+
+  return (
+    <div ref={menuRef} className="relative">
+      <button
+        type="button"
+        aria-label="Notifications"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        title="Notifications"
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white transition-colors hover:bg-green-800 hover:text-green-200"
+      >
+        <BellIcon />
+      </button>
+      {isOpen && (
+        <section
+          role="dialog"
+          aria-label="Notifications"
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} top-full z-[60] mt-3 flex max-h-[min(26rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-green-100 bg-white text-gray-800 shadow-xl`}
+        >
+          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+            <div>
+              <h2 className="font-bold text-green-950">Notifications</h2>
+            </div>
+            <button
+              type="button"
+              aria-label="Close notifications"
+              onClick={() => setIsOpen(false)}
+              className="rounded-full p-2 text-gray-500 hover:bg-green-50 hover:text-green-900"
+            >
+              ×
+            </button>
+          </div>
+          <div className="grid min-h-48 flex-1 place-items-center overflow-y-auto px-6 py-8 text-center">
+            <div>
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-50 text-green-800">
+                <BellIcon />
+              </span>
+              <p className="mt-4 font-semibold text-gray-800">Nothing Here</p>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
 // Detects whether cursor entered/left from top or bottom half of the element
 function getVerticalDirection(event, element) {
   if (!element) return true;
@@ -83,6 +155,8 @@ function getVerticalDirection(event, element) {
 export default function Header() {
   const { language, toggleLanguage, t } = useLanguage();
   const { user, status, error, refreshUser, logout } = useAuth();
+  const { cartItems } = useShop();
+  const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDesktopMenu, setOpenDesktopMenu] = useState(null);
@@ -98,7 +172,7 @@ export default function Header() {
           subItems: ACCOUNT_ITEMS,
         }
       : status === "guest"
-        ? { label: "Login / Register", href: "/login" }
+        ? { label: "Login", href: "/login" }
         : status === "error"
           ? {
               label: "Account unavailable",
@@ -358,20 +432,18 @@ export default function Header() {
           <div className="ml-auto flex shrink-0 items-center gap-4 xl:gap-6">
             <a
               href="/cart"
-              aria-label="Cart"
+              aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}
               title="Cart"
-              className="text-white transition-colors hover:text-green-200"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-green-800 hover:text-green-200"
             >
               <CartIcon />
+              {cartCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#d6b66e] px-1 text-[10px] font-bold leading-none text-green-950 ring-2 ring-green-700">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </a>
-            <a
-              href="/notifications"
-              aria-label="Notifications"
-              title="Notifications"
-              className="text-white transition-colors hover:text-green-200"
-            >
-              <BellIcon />
-            </a>
+            <NotificationsMenu />
 
             {status === "authenticated" && (
               <div
@@ -433,7 +505,7 @@ export default function Header() {
                 href="/login"
                 className="whitespace-nowrap py-2 font-medium text-white hover:text-green-200"
               >
-                Login / Register
+                Login
               </a>
             )}
             {status === "error" && (
@@ -485,20 +557,18 @@ export default function Header() {
               <div className="flex items-center gap-5">
                 <a
                   href="/cart"
-                  aria-label="Cart"
+                  aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}
                   title="Cart"
-                  className="text-white hover:text-green-200"
+                  className="relative flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-green-800 hover:text-green-200"
                 >
                   <CartIcon />
+                  {cartCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#d6b66e] px-1 text-[10px] font-bold leading-none text-green-950 ring-2 ring-green-700">
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </span>
+                  )}
                 </a>
-                <a
-                  href="/notifications"
-                  aria-label="Notifications"
-                  title="Notifications"
-                  className="text-white hover:text-green-200"
-                >
-                  <BellIcon />
-                </a>
+                <NotificationsMenu align="left" />
               </div>
               <div className="flex items-center gap-2 text-xs text-green-100">
                 <span>{language === "my" ? "ဘာသာစကား" : "Language"}</span>

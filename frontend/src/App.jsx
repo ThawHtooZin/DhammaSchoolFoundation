@@ -6,12 +6,17 @@ import ToTHighPage from './pages/ToT/ToTHighPage.jsx'
 import PhotoGalleryPage from './pages/Media/PhotoGalleryPage.jsx'
 import VideosSermonsPage from './pages/Media/VideosSermonsPage.jsx'
 import PublicationsPage from './pages/Media/PublicationsPage.jsx'
-import SalesPage from './pages/SalesPage.jsx'
+import ShopPage from './pages/ShopPage.jsx'
 import ActivitiesPage from './pages/ActivitiesPage.jsx'
 import AnnouncementPage from './pages/AnnouncementPage.jsx'
 import GuidePage from './pages/GuidePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
+import CartPage from './pages/CartPage.jsx'
+import PaymentPage from './pages/PaymentPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
+import OrdersPage from './pages/OrdersPage.jsx'
+import RequireAuth from './auth/RequireAuth.jsx'
 
 function App() {
   return (
@@ -19,6 +24,31 @@ function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/cart" element={<CartPage />} />
+      <Route
+        path="/payment"
+        element={
+          <RequireAuth>
+            <PaymentPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <RequireAuth>
+            <ProfilePage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/orders"
+        element={
+          <RequireAuth>
+            <OrdersPage />
+          </RequireAuth>
+        }
+      />
       {/* ToT */}
       <Route path="/tot/totprimary" element={<ToTPrimaryPage />} />
       <Route path="/tot/totmiddle" element={<ToTMiddlePage />} />
@@ -30,7 +60,7 @@ function App() {
       <Route path="/media/publications" element={<PublicationsPage />} />
 
       {/* Other navigation pages */}
-      <Route path="/sales" element={<SalesPage />} />
+      <Route path="/shop" element={<ShopPage />} />
       <Route path="/activities" element={<ActivitiesPage />} />
       <Route path="/announcement" element={<AnnouncementPage />} />
       <Route path="/guide" element={<GuidePage />} />
