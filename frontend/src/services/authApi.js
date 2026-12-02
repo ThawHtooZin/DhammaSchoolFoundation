@@ -7,6 +7,7 @@ const LEGACY_TOKEN_KEY = "dhamma-school-auth-token";
 if (typeof window !== "undefined") {
   window.localStorage.removeItem(LEGACY_TOKEN_KEY);
 }
+z;
 
 function getCsrfToken() {
   const cookie = document.cookie
@@ -83,7 +84,5 @@ export function getCurrentUser() {
 }
 
 export function logoutUser() {
-  return ensureCsrfCookie().then(() =>
-    request("logout", { method: "POST" }),
-  );
+  return ensureCsrfCookie().then(() => request("logout", { method: "POST" }));
 }
