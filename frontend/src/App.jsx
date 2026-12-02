@@ -11,11 +11,14 @@ import ActivitiesPage from './pages/ActivitiesPage.jsx'
 import AnnouncementPage from './pages/AnnouncementPage.jsx'
 import GuidePage from './pages/GuidePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import AuthPage from './pages/AuthPage.jsx'
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<AuthPage mode="login" />} />
+      <Route path="/register" element={<AuthPage mode="register" />} />
       {/* ToT */}
       <Route path="/tot/totprimary" element={<ToTPrimaryPage />} />
       <Route path="/tot/totmiddle" element={<ToTMiddlePage />} />

@@ -1,7 +1,7 @@
 import PageLayout from "../components/PageLayout";
 
 const SalesPage = () => (
-  <PageLayout title="Sales Items" breadcrumbItems={["Sales Items"]} />
+  <PageLayout title="Shop" breadcrumbItems={["Shop"]} />
 );
 
 export default SalesPage;
