@@ -125,11 +125,21 @@ class ItemManagementTest extends TestCase
             'category' => 'Clothing',
             'description' => 'A book with a cover image.',
             'price' => 14500,
-            'image' => UploadedFile::fake()->image('cover.jpg'),
+            'image' => UploadedFile::fake()->image('cover.jpg')->size(5120),
         ])->assertRedirect();
 
         $item = Item::query()->where('name', 'Illustrated Book')->firstOrFail();
         Storage::disk('public')->assertExists($item->image);
+
+        $this->post(route('admin.items.store'), [
+            'name' => 'Oversized Image Item',
+            'category' => 'Clothing',
+            'description' => 'This image exceeds the upload limit.',
+            'price' => 14500,
+            'image' => UploadedFile::fake()->image('oversized.jpg')->size(5121),
+        ])->assertSessionHasErrors([
+            'image' => 'Image must be 5 MB or smaller.',
+        ]);
 
         $this->post(route('admin.items.store'), [
             'name' => 'Invalid Image Item',
@@ -207,10 +217,20 @@ class ItemManagementTest extends TestCase
 
         $this->patch(route('admin.items.update', $item), [
             ...$attributes,
-            'image' => UploadedFile::fake()->image('oversized.jpg')->size(2049),
-        ])->assertSessionHasErrors('image');
-        $this->assertSame('items/current.jpg', $item->fresh()->image);
-        Storage::disk('public')->assertExists('items/current.jpg');
+            'image' => UploadedFile::fake()->image('replacement.jpg')->size(5120),
+        ])->assertRedirect(route('admin.items.show', $item));
+        $acceptedImage = $item->fresh()->image;
+        $this->assertNotSame('items/current.jpg', $acceptedImage);
+        Storage::disk('public')->assertExists($acceptedImage);
+
+        $this->patch(route('admin.items.update', $item), [
+            ...$attributes,
+            'image' => UploadedFile::fake()->image('oversized.jpg')->size(5121),
+        ])->assertSessionHasErrors([
+            'image' => 'Image must be 5 MB or smaller.',
+        ]);
+        $this->assertSame($acceptedImage, $item->fresh()->image);
+        Storage::disk('public')->assertExists($acceptedImage);
     }
 
     /**
