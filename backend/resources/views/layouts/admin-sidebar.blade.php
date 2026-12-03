@@ -39,5 +39,23 @@
                 <span>Roles</span>
             </a>
         @endcan
+        @can('items.view')
+            <a @class(['active' => request()->routeIs('admin.items.*')]) href="{{ route('admin.items.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">I</span>
+                <span>Items</span>
+            </a>
+        @endcan
+        @can('orders.view')
+            <a @class(['active' => request()->routeIs('admin.orders.*')]) href="{{ route('admin.orders.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">O</span>
+                <span>Orders</span>
+            </a>
+        @endcan
+        @can('payment-methods.view')
+            <a @class(['active' => request()->routeIs('admin.payment-methods.*')]) href="{{ route('admin.payment-methods.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">P</span>
+                <span>Payment Methods</span>
+            </a>
+        @endcan
     </nav>
 </aside>

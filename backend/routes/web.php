@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\ItemController;
 use App\Http\Controllers\Admin\ManagementAccountController;
 use App\Http\Controllers\Admin\ManagementAuthController;
 use App\Http\Controllers\Admin\NormalUserController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PaymentMethodController;
+use App\Http\Controllers\Admin\PaymentReviewController;
+use App\Http\Controllers\Admin\PaymentSlipController;
 use App\Http\Controllers\Admin\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,8 +23,84 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [ManagementAuthController::class, 'destroy'])->name('logout');
 
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view')
             ->name('dashboard');
+
+        Route::get('/orders', [OrderController::class, 'index'])
+            ->middleware('permission:orders.view')
+            ->name('orders.index');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])
+            ->whereNumber('order')
+            ->middleware('permission:orders.view')
+            ->name('orders.show');
+        Route::post('/orders/{order}/payments/{payment}/approve', [PaymentReviewController::class, 'approve'])
+            ->whereNumber(['order', 'payment'])
+            ->middleware('permission:orders.approve-payment')
+            ->name('orders.payments.approve');
+        Route::post('/orders/{order}/payments/{payment}/reject', [PaymentReviewController::class, 'reject'])
+            ->whereNumber(['order', 'payment'])
+            ->middleware('permission:orders.reject-payment')
+            ->name('orders.payments.reject');
+        Route::get('/orders/{order}/payments/{payment}/slip', [PaymentSlipController::class, 'show'])
+            ->whereNumber(['order', 'payment'])
+            ->middleware('permission:orders.view')
+            ->name('orders.payments.slip');
+        Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+            ->whereNumber('order')
+            ->middleware('permission:orders.update-status')
+            ->name('orders.status');
+
+        Route::get('/items', [ItemController::class, 'index'])
+            ->middleware('permission:items.view')
+            ->name('items.index');
+        Route::get('/items/create', [ItemController::class, 'create'])
+            ->middleware('permission:items.create')
+            ->name('items.create');
+        Route::post('/items', [ItemController::class, 'store'])
+            ->middleware('permission:items.create')
+            ->name('items.store');
+        Route::get('/items/{item}/edit', [ItemController::class, 'edit'])
+            ->whereNumber('item')
+            ->middleware('permission:items.update')
+            ->name('items.edit');
+        Route::patch('/items/{item}', [ItemController::class, 'update'])
+            ->whereNumber('item')
+            ->middleware('permission:items.update')
+            ->name('items.update');
+        Route::post('/items/{item}/activation', [ItemController::class, 'updateStatus'])
+            ->whereNumber('item')
+            ->middleware('permission:items.activate')
+            ->name('items.activation');
+        Route::get('/items/{item}', [ItemController::class, 'show'])
+            ->whereNumber('item')
+            ->middleware('permission:items.view')
+            ->name('items.show');
+
+        Route::get('/payment-methods', [PaymentMethodController::class, 'index'])
+            ->middleware('permission:payment-methods.view')
+            ->name('payment-methods.index');
+        Route::get('/payment-methods/create', [PaymentMethodController::class, 'create'])
+            ->middleware('permission:payment-methods.create')
+            ->name('payment-methods.create');
+        Route::post('/payment-methods', [PaymentMethodController::class, 'store'])
+            ->middleware('permission:payment-methods.create')
+            ->name('payment-methods.store');
+        Route::get('/payment-methods/{paymentMethod}/edit', [PaymentMethodController::class, 'edit'])
+            ->whereNumber('paymentMethod')
+            ->middleware('permission:payment-methods.update')
+            ->name('payment-methods.edit');
+        Route::patch('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'update'])
+            ->whereNumber('paymentMethod')
+            ->middleware('permission:payment-methods.update')
+            ->name('payment-methods.update');
+        Route::post('/payment-methods/{paymentMethod}/activation', [PaymentMethodController::class, 'updateStatus'])
+            ->whereNumber('paymentMethod')
+            ->middleware('permission:payment-methods.activate')
+            ->name('payment-methods.activation');
+        Route::get('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'show'])
+            ->whereNumber('paymentMethod')
+            ->middleware('permission:payment-methods.view')
+            ->name('payment-methods.show');
 
         Route::get('/users', [NormalUserController::class, 'index'])
             ->middleware('permission:users.view')

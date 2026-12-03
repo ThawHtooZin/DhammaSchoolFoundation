@@ -21,6 +21,19 @@ class PermissionCatalog
             'roles.update' => ['label' => 'Edit roles', 'module' => 'Roles'],
             'roles.delete' => ['label' => 'Delete roles', 'module' => 'Roles'],
             'roles.assign-permissions' => ['label' => 'Assign permissions to roles', 'module' => 'Roles'],
+            'items.view' => ['label' => 'View items', 'module' => 'Items'],
+            'items.create' => ['label' => 'Create items', 'module' => 'Items'],
+            'items.update' => ['label' => 'Edit items', 'module' => 'Items'],
+            'items.activate' => ['label' => 'Activate or deactivate items', 'module' => 'Items'],
+            'orders.view' => ['label' => 'View orders', 'module' => 'Orders'],
+            'orders.filter' => ['label' => 'Filter orders', 'module' => 'Orders'],
+            'orders.approve-payment' => ['label' => 'Approve payments', 'module' => 'Orders'],
+            'orders.reject-payment' => ['label' => 'Reject payments', 'module' => 'Orders'],
+            'orders.update-status' => ['label' => 'Update order status', 'module' => 'Orders'],
+            'payment-methods.view' => ['label' => 'View payment methods', 'module' => 'Payment Methods'],
+            'payment-methods.create' => ['label' => 'Create payment methods', 'module' => 'Payment Methods'],
+            'payment-methods.update' => ['label' => 'Edit payment methods', 'module' => 'Payment Methods'],
+            'payment-methods.activate' => ['label' => 'Activate or deactivate payment methods', 'module' => 'Payment Methods'],
         ];
     }
 

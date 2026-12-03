@@ -56,8 +56,8 @@ routes, database, environment, or authentication files.
 
 **Scale/Scope**: Three management dashboard areas: normal users, management accounts, and roles.
 Predefined permissions are managed only within the role create/edit interfaces. Excludes a
-standalone permission page, permission CRUD, Activity Log, permanent normal-user deletion,
-advanced polish, and unrelated features.
+standalone permission page, permission CRUD, permanent normal-user deletion, advanced polish, and
+unrelated features.
 
 ## Constitution Check
 
@@ -153,4 +153,4 @@ No constitution violations require justification.
   permission keys, and authorization behavior remain unchanged.
 - Normal-user management does not add fields or relationships to the `users` table.
 - Admin routes, Blade views, and permission checks are isolated to the Laravel backend.
-- No Activity Log or permanent normal-user deletion is included.
+- Permanent normal-user deletion is not included.

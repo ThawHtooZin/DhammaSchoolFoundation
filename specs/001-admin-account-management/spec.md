@@ -273,8 +273,8 @@ all existing routes and authorization continue to work.
   and editing allowed details.
 - Permission labels and module grouping are presentation metadata for role forms. The technical
   capability identifiers remain stable internal authorization identifiers.
-- Permanent normal-user deletion, Activity Log, advanced polish, and unrelated features are out of
- scope for this MVP.
+- Permanent normal-user deletion, advanced polish, and unrelated features are out of scope for this
+  MVP.
 - TailAdmin is a visual/layout source only; only required Blade styling and components are adapted
   into the existing backend.
 - “User Management” is the user-facing label for the existing normal-user account area.
