@@ -8,7 +8,7 @@ import { mapApiOrder } from '../shop/commerceMappers.js'
 import { formatMmk } from '../shop/products.js'
 import { useShop } from '../shop/useShop.js'
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024
+const MAX_FILE_SIZE = 15 * 1024 * 1024
 const DELIVERY_FIELDS = [
   { name: 'delivery_name', label: 'Delivery name', type: 'text', maxLength: 255 },
   { name: 'phone', label: 'Phone', type: 'tel', maxLength: 32 },
@@ -129,7 +129,7 @@ export default function PaymentPage() {
 
     if (file.size > MAX_FILE_SIZE) {
       setReceipt(null)
-      setFormError('The payment slip must be 5 MB or smaller.')
+      setFormError('The payment slip must be 15 MB or smaller.')
       return
     }
 
