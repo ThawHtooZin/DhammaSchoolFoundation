@@ -42,6 +42,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'management' => [
+            'driver' => 'session',
+            'provider' => 'management_accounts',
+        ],
     ],
 
     /*
@@ -65,6 +69,10 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'management_accounts' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\ManagementAccount::class,
         ],
 
         // 'users' => [

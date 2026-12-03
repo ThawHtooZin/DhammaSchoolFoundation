@@ -1,0 +1,43 @@
+<aside class="admin-sidebar">
+    <a class="admin-brand" href="{{ route('admin.dashboard') }}">
+        <img class="admin-brand-logo" src="{{ asset('images/dhammaschoollogo.png') }}" alt="">
+        <span class="admin-brand-name">Dhamma School Foundation Dashboard</span>
+    </a>
+
+    <p class="admin-nav-label">Administration</p>
+    <nav class="admin-nav" aria-label="Admin navigation">
+        @can('users.view')
+            <a @class(['active' => request()->routeIs('admin.users.*')]) href="{{ route('admin.users.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="7" r="4"></circle>
+                        <path d="M4 21a8 8 0 0 1 16 0"></path>
+                    </svg>
+                </span>
+                <span>User Management</span>
+            </a>
+        @endcan
+        @can('management-accounts.view')
+            <a @class(['active' => request()->routeIs('admin.management-accounts.*')]) href="{{ route('admin.management-accounts.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="6.5" r="3.5"></circle>
+                        <path d="M4 21c.5-4.1 3.2-6.2 8-6.2s7.5 2.1 8 6.2"></path>
+                        <path d="m9.5 15 2.5 2 2.5-2M12 17l-1 4h2l-1-4"></path>
+                    </svg>
+                </span>
+                <span>Admin Management</span>
+            </a>
+        @endcan
+        @can('roles.view')
+            <a @class(['active' => request()->routeIs('admin.roles.*')]) href="{{ route('admin.roles.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"></path>
+                    </svg>
+                </span>
+                <span>Roles</span>
+            </a>
+        @endcan
+    </nav>
+</aside>

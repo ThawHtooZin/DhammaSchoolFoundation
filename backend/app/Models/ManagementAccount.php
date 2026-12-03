@@ -6,14 +6,15 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class Staff extends Authenticatable
+class ManagementAccount extends Authenticatable
 {
-    use Notifiable;
+    use HasRoles, Notifiable;
 
-    protected $table = 'staff';
+    protected $table = 'management_accounts';
 
     protected function casts(): array
     {

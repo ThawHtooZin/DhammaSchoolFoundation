@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Support;
+
+class PermissionCatalog
+{
+    /**
+     * @return array<string, array{label: string, module: string}>
+     */
+    public static function all(): array
+    {
+        return [
+            'users.view' => ['label' => 'View normal users', 'module' => 'User Management'],
+            'users.update' => ['label' => 'Edit normal user details', 'module' => 'User Management'],
+            'management-accounts.view' => ['label' => 'View admin accounts', 'module' => 'Admin Management'],
+            'management-accounts.create' => ['label' => 'Create admin accounts', 'module' => 'Admin Management'],
+            'management-accounts.update' => ['label' => 'Edit admin accounts', 'module' => 'Admin Management'],
+            'management-accounts.assign-roles' => ['label' => 'Assign roles to admin accounts', 'module' => 'Admin Management'],
+            'roles.view' => ['label' => 'View roles', 'module' => 'Roles'],
+            'roles.create' => ['label' => 'Create roles', 'module' => 'Roles'],
+            'roles.update' => ['label' => 'Edit roles', 'module' => 'Roles'],
+            'roles.delete' => ['label' => 'Delete roles', 'module' => 'Roles'],
+            'roles.assign-permissions' => ['label' => 'Assign permissions to roles', 'module' => 'Roles'],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function technicalNames(): array
+    {
+        return array_keys(self::all());
+    }
+
+    public static function validate(): void
+    {
+        $names = self::technicalNames();
+
+        if (count($names) !== count(array_unique($names))) {
+            throw new \LogicException('The permission catalog contains duplicate technical names.');
+        }
+
+        foreach (self::all() as $name => $definition) {
+            if (! preg_match('/^[a-z0-9][a-z0-9.-]*$/', $name)) {
+                throw new \LogicException("Invalid permission technical name: {$name}");
+            }
+            if (trim($definition['label']) === '' || trim($definition['module']) === '') {
+                throw new \LogicException("Permission {$name} requires a friendly label and module.");
+            }
+        }
+    }
+}
