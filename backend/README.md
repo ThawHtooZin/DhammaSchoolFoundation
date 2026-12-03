@@ -56,3 +56,21 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Admin Dashboard Setup
+
+The dashboard uses separate management accounts. Seed the management-guard permissions and
+Administrator role without assigning that role to any account:
+
+```powershell
+php artisan db:seed --class=AdminAccessSeeder
+```
+
+Create a new dashboard administrator only through the explicit interactive command:
+
+```powershell
+php artisan management:create-admin
+```
+
+This command creates a new record in `management_accounts`; it never promotes a public user from
+`users`. Public login, registration, and API authentication remain unchanged.
