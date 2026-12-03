@@ -24,7 +24,14 @@ function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
-      <Route path="/cart" element={<CartPage />} />
+      <Route
+        path="/cart"
+        element={
+          <RequireAuth>
+            <CartPage />
+          </RequireAuth>
+        }
+      />
       <Route
         path="/payment"
         element={

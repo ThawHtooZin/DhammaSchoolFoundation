@@ -1,0 +1,56 @@
+@extends('admin.layouts.app')
+
+@section('title', 'Items')
+@section('page-title', 'Items')
+
+@section('content')
+    <div class="page-heading">
+        <div><h1>Items</h1><p>Manage sale items available to customers.</p></div>
+        @can('items.create')
+            <a class="button button-primary" href="{{ route('admin.items.create') }}">Add item</a>
+        @endcan
+    </div>
+    <section class="card">
+        <form class="filter-row" method="GET" action="{{ route('admin.items.index') }}">
+            <div class="form-field">
+                <label for="item-search">Search by item name</label>
+                <input class="form-control" id="item-search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="255">
+            </div>
+            <button class="button" type="submit">Search</button>
+        </form>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @forelse ($items as $item)
+                        <tr>
+                            <td>
+                                <img src="{{ $item->imageUrl() }}" alt="" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;">
+                                <a href="{{ route('admin.items.show', $item) }}">{{ $item->name }}</a>
+                            </td>
+                            <td>{{ $item->category }}</td>
+                            <td>{{ number_format($item->price) }} MMK</td>
+                            <td><span class="badge">{{ $item->is_active ? 'Active' : 'Inactive' }}</span></td>
+                            <td class="actions">
+                                <a class="button" href="{{ route('admin.items.show', $item) }}">View</a>
+                                @can('items.update')
+                                    <a class="button" href="{{ route('admin.items.edit', $item) }}">Edit</a>
+                                @endcan
+                                @can('items.activate')
+                                    <form method="POST" action="{{ route('admin.items.activation', $item) }}">
+                                        @csrf
+                                        <input type="hidden" name="is_active" value="{{ $item->is_active ? '0' : '1' }}">
+                                        <button class="button" type="submit">{{ $item->is_active ? 'Deactivate' : 'Activate' }}</button>
+                                    </form>
+                                @endcan
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="text-muted">No items found.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination">{{ $items->links() }}</div>
+    </section>
+@endsection

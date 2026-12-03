@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Item image unavailable</title>
+  <rect width="640" height="480" fill="#f3f5f4"/>
+  <circle cx="320" cy="214" r="104" fill="#e1eee5"/>
+  <rect x="258" y="156" width="124" height="112" rx="12" fill="#fff" stroke="#126b36" stroke-width="8"/>
+  <circle cx="296" cy="194" r="12" fill="#126b36"/>
+  <path d="m270 250 40-40 25 25 18-18 17 33" fill="none" stroke="#126b36" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  <path d="M216 356h208" stroke="#9bbba4" stroke-linecap="round" stroke-width="10"/>
+</svg>

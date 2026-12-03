@@ -1,12 +1,25 @@
 <!--
 Sync Impact Report:
-- Version change: 1.0.0 -> 1.1.0
-- Modified principles: I. Authentication Preservation (expanded compatibility wording);
-  II. Laravel Blade Admin and Visual Consistency (expanded scope boundary);
-  III. Permission-Based Authorization (expanded route and UI requirements)
+- Version change: 1.4.0 -> 1.5.0
+- Modified principles: II. Laravel Blade Admin and Visual Consistency (preserve the original Shop,
+ Cart, checkout/payment, and Orders designs while integrating ecommerce APIs); V. Review, Testing,
+ and Incremental Delivery (make the bounded customer ecommerce integration explicit)
 - Added sections: none
-- Removed sections: none
+- Removed constraints: the prior restriction against persistent customer carts and backend cart
+ APIs is replaced by a bounded approval for the existing customer cart/checkout/order flow; UI
+ redesign, admin cart management, and unrelated client changes remain prohibited
 - Follow-up TODOs: RATIFICATION_DATE requires the project's actual adoption date.
+
+**Amendment rationale**: The approved item/order/payment feature is expanded to require
+authenticated persistent carts and server-validated checkout, with API integration across existing
+Shop, Cart, checkout/payment, and Orders screens while preserving their designs.
+
+**Migration impact**: Add customer cart persistence and authenticated cart/checkout APIs, and
+connect the existing Shop, Cart, checkout/payment, and Orders screens to those APIs without
+redesigning them. The existing card action becomes a persistent-cart action. No admin cart
+management, new item-detail page/route, unrelated React screen changes, Flutter UI changes, or
+authentication behavior changes are allowed. Existing item/order/payment administration remains
+unchanged.
 -->
 
 # Dhamma School Foundation Constitution
@@ -23,7 +36,14 @@ public frontend login/register flow and backend API authentication contracts.
 ### II. Laravel Blade Admin and Visual Consistency
 The admin dashboard MUST be implemented in Laravel Blade using the TailAdmin Laravel visual style.
 Dashboard views MUST use deep DSF green `#126B36`, white cards, light grey backgrounds, and subtle
-shadows. Existing public website pages and mobile app pages MUST NOT be changed.
+shadows. Public website and mobile UI MUST remain unchanged unless an approved feature explicitly
+identifies the affected client surfaces and acceptance criteria. For this feature, changes are
+limited to preserving and connecting the existing React Shop, Cart, checkout/payment, and Orders
+designs to the item, cart, checkout, order, and payment APIs. Existing layout, cards, category
+controls, spacing, responsiveness, and interaction patterns MUST remain consistent. No new
+item-detail page/route or visual redesign is permitted. Unrelated React screens and Flutter UI
+MUST NOT change. Cart behavior MUST use the approved persistent customer-cart API; cart management
+MUST NOT be added to the admin dashboard.
 
 ### III. Permission-Based Authorization
 Spatie Laravel Permission MUST provide the role and permission model for admin authorization.
@@ -44,8 +64,12 @@ Changes MUST preserve existing application behavior and avoid unnecessary rewrit
 ### V. Review, Testing, and Incremental Delivery
 Every implementation MUST be reviewed before application files are changed. Existing tests MUST be
 run before and after implementation, and relevant new tests MUST cover changed behavior. Delivery
-MUST start with admin account management and build Users, Roles, Permissions, and Activity Log
-without expanding public or mobile surfaces.
+MUST preserve and continue admin account management, including Users, Roles, and Permissions.
+Backend REST APIs required by the existing React website and Flutter mobile app are core project
+capabilities and MUST be included when required by approved feature scope. Adding backend APIs
+alone does not expand public website or mobile UI surfaces. Public website and mobile UI MUST
+remain unchanged unless separately requested and explicitly bounded by the approved feature. The
+feature MUST preserve all client surfaces and behavior outside that declared boundary.
 
 ## Technology and Scope Constraints
 
@@ -60,9 +84,16 @@ without expanding public or mobile surfaces.
   corresponding permission.
 - Hidden UI MUST never replace server-side route or action authorization.
 - Admin dashboard authorization MUST remain separate from normal user-facing features.
-- Public website pages and mobile app pages are out of scope and MUST remain unchanged.
-- The initial implementation scope MUST be admin account management: Users, Roles, Permissions,
-  and Activity Log.
+- Public website and mobile app changes are out of scope unless explicitly approved and bounded by
+  a feature. This feature permits backend-supported integration of the existing React Shop, Cart,
+  checkout/payment, and Orders screens while preserving their current designs. Unrelated React
+  screens and Flutter UI remain out of scope; no new item-detail page/route or admin cart
+  management is permitted.
+- Feature implementation MUST include backend REST APIs required by the existing React website and
+  Flutter mobile app when those APIs are part of approved feature requirements. Such API work MUST
+  NOT modify public website or mobile UI unless separately requested and specifically scoped.
+  Existing authentication behavior MUST remain unchanged. For this feature, authenticated cart and
+  checkout APIs and their explicitly identified existing React customer screens are in scope.
 
 ## Development Workflow and Quality Gates
 
@@ -74,7 +105,7 @@ without expanding public or mobile surfaces.
 - Verify every dashboard route is permission-protected and that sidebar and action visibility
   match the signed-in user's permissions.
 - Verify authentication compatibility, route middleware, sidebar permissions, responsive Blade
-  views, and unchanged public/mobile surfaces before completion.
+  views, and that public/mobile changes remain within the explicitly approved feature surface.
 - Prefer the smallest complete change that satisfies the requirement and preserves existing
   architecture.
 
@@ -90,5 +121,5 @@ All implementation plans and reviews MUST verify compliance with authentication 
 authorization, scope boundaries, visual requirements, architecture reuse, testing, and review gates.
 Violations require either a constitution amendment or a revised implementation.
 
-**Version**: 1.1.0 | **Ratified**: TODO(RATIFICATION_DATE): set the original adoption date |
+**Version**: 1.5.0 | **Ratified**: TODO(RATIFICATION_DATE): set the original adoption date |
 **Last Amended**: 2026-12-03
