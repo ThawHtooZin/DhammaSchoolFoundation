@@ -3,17 +3,17 @@ import { useLanguage } from "../../i18n/LanguageContext.jsx";
 const highlights = [
   {
     title: 'DSF 14th Anniversary in News - Part 1',
-    description: 'DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News',
+    description: 'ရန်ကုန်တိုင်းဒေသကြီး၊ မရမ်းကုန်းမြို့နယ်ရှိ ဇမ္ဗူသီရိဗိမာန်တော်ကြီးတွင် ကျင်းပပြုလုပ်ခဲ့သည့် ဓမ္မစကူးဖောင်ဒေးရှင်း (ဗဟို) တည်ထောင်ခြင်း ၁၄ နှစ်ပြည့် နှစ်ပတ်လည်အခမ်းအနား သတင်းမှတ်တမ်း (အပိုင်း - ၁) ဖြစ်ပါသည်',
     embedUrl: 'https://www.youtube.com/embed/6MK_y9Xttnc?si=4_Zk4VeEUBsMB_SQ',
   },
   {
     title: 'DSF 14th Anniversary in News - Part 2',
-    description: 'DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News',
+    description: 'ရန်ကုန်တိုင်းဒေသကြီး၊ မရမ်းကုန်းမြို့နယ်ရှိ ဇမ္ဗူသီရိဗိမာန်တော်ကြီးတွင် ကျင်းပပြုလုပ်ခဲ့သည့် ဓမ္မစကူးဖောင်ဒေးရှင်း (ဗဟို) တည်ထောင်ခြင်း ၁၄ နှစ်ပြည့် နှစ်ပတ်လည်အခမ်းအနား သတင်းမှတ်တမ်း (အပိုင်း - ၂) ဖြစ်ပါသည်',
     embedUrl: 'https://www.youtube.com/embed/jxLRkC5MQTU?si=ckLdfHo7oDKYSptY',
   },
   {
     title: 'DSF 14th Anniversary in News - Part 3',
-    description: 'DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in News DSF 14th Anniversary in NewsDSF 14th Anniversary in News DSF 14th Anniversary in News ',
+    description: 'ရန်ကုန်တိုင်းဒေသကြီး၊ မရမ်းကုန်းမြို့နယ်ရှိ ဇမ္ဗူသီရိဗိမာန်တော်ကြီးတွင် ကျင်းပပြုလုပ်ခဲ့သည့် ဓမ္မစကူးဖောင်ဒေးရှင်း (ဗဟို) တည်ထောင်ခြင်း ၁၄ နှစ်ပြည့် နှစ်ပတ်လည်အခမ်းအနား သတင်းမှတ်တမ်း (အပိုင်း - ၃) ဖြစ်ပါသည်',
     embedUrl: 'https://www.youtube.com/embed/tFmovodH9Ts?si=Gg_pKvpeoyV6vlGl',
   },
 ]

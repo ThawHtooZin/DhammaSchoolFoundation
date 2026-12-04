@@ -77,17 +77,11 @@ const AboutSection = () => {
           >
             {t("Vision")}
           </h2>
-          <p className="mb-4 text-lg font-medium text-green-800">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit.
-            Necessitatibus, quam.
+          <p className="mb-4 text-xl font-bold font-myanmar text-green-800">
+            ဓမ္မစကူးလ်ဖောင်ဒေးရှင်း၏ အဓိကရည်မှန်းချက်မှာ -
           </p>
-          <p className="leading-relaxed text-slate-700">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Nobis
-            officia autem aut, quod a adipisci voluptas recusandae in quasi.
-            Omnis rem quod, alias aut ut itaque excepturi, explicabo tempore
-            magni ratione quis, distinctio accusantium esse accusamus dolorum
-            totam magnam illum in quasi! Distinctio tempore nihil voluptatibus
-            expedita dolorum laborum explicabo!
+          <p className="leading-relaxed text-[17px] text-slate-700">
+            ဗုဒ္ဓသာသနာတော်နှင့် နိုင်ငံတော်အတွက် သားကောင်းရတနာ၊ သမီးကောင်းရတနာများ ပေါ်ထွန်းလာပြီး ငြိမ်းချမ်းသာယာသော လူ့အဖွဲ့အစည်းတစ်ရပ် ဖြစ်ပေါ်လာရန် ဖြစ်ပါသည်။
           </p>
         </article>
         <article className="relative rounded-xl border border-green-900/15 bg-white/90 px-8 pb-8 pt-10 sm:px-10 shadow-lg">
@@ -115,17 +109,16 @@ const AboutSection = () => {
           >
             {t("Mission")}
           </h2>
-          <p className="mb-4 text-lg font-medium text-green-800">
+          {/* <p className="mb-4 text-lg font-medium text-green-800">
             Lorem ipsum dolor sit amet consectetur adipisicing elit.
             Necessitatibus, quam.
-          </p>
+          </p> */}
           <p className="leading-relaxed text-slate-700">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Nobis
-            officia autem aut, quod a adipisci voluptas recusandae in quasi.
-            Omnis rem quod, alias aut ut itaque excepturi, explicabo tempore
-            magni ratione quis, distinctio accusantium esse accusamus dolorum
-            totam magnam illum in quasi! Distinctio tempore nihil voluptatibus
-            expedita dolorum laborum explicabo!
+            <ul className="list-disc list-inside space-y-3">
+              <li>ခေတ်မီသင်ကြားရေးနည်းစနစ်များ ပါဝင်သည့် အတန်းစဉ်အလိုက် ပြဌာန်းထားသော သင်ရိုး ညွှန်းတမ်းများဖြင့်သင်ကြားပေးသည့် ဓမ္မစကူးလ်ကျောင်းများ မြန်မာနိုင်ငံအနှံ့ ပေါ်ပေါက်လာပြီး မျိုးဆက်သစ်လူငယ်များ ဗုဒ္ဓတရားတော်များကို အခြေခံမှစ၍ လေ့လာသင်ကြားနိုင်ရန်၊</li>
+              <li>မိရိုးဖလာဗုဒ္ဓဘာသာဝင်မှ ဗုဒ္ဓတရားတော်များကို လက်တွေ့ဘဝတွင် အသုံးချနိုင်သော အဆင့်မြင့် ဗုဒ္ဓဘာသာဝင်များဖြစ်လာရန်၊</li>
+              <li>ဆရာနှင့်ဒကာ ညီညာစွာ လက်တွဲ၍ သာသနာပြုလုပ်ငန်းများ လုပ်ဆောင်သွားနိုင်ရန် တို့ဖြစ်ပါသည်။</li>
+            </ul>
           </p>
         </article>
       </div>
