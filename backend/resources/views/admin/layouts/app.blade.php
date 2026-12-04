@@ -8,8 +8,9 @@
     <style>
         :root {
             color-scheme: light;
-            --dsf-green: #126B36;
+            --dsf-green: #14532d;
             --dsf-green-dark: #0e542a;
+            --light-green: #05c150;
             --ink: #1f2937;
             --muted: #6b7280;
             --line: #e5e7eb;
@@ -39,8 +40,8 @@
             background: var(--dsf-green); color: #fff; font-weight: 800; letter-spacing: -.04em;
         }
         .admin-brand-logo { width: 40px; height: 40px; flex: 0 0 40px; object-fit: contain; }
-        .admin-sidebar .admin-brand-name { font-size: 13px; line-height: 1.35; }
-        .admin-brand-name { color: #111827; font-size: 15px; font-weight: 700; }
+        .admin-sidebar .admin-brand-name { font-size: 19px; line-height: 1.35; }
+        .admin-brand-name { color: #111827; font-size: 20px; font-weight: 700; }
         .admin-brand-caption { color: var(--muted); font-size: 11px; }
         .admin-nav-label { margin: 10px 10px 8px; color: #9ca3af; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
         .admin-nav { display: grid; gap: 5px; }
@@ -48,8 +49,8 @@
             display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 9px 11px;
             border-radius: 8px; color: #4b5563; font-weight: 500;
         }
-        .admin-nav a:hover { background: #f3f7f4; color: var(--dsf-green); }
-        .admin-nav a.active { background: #eaf4ed; color: var(--dsf-green); font-weight: 650; }
+        .admin-nav a:hover { background: var(--light-green); color: #fff; }
+        .admin-nav a.active { background: var(--light-green); color: var(--page); font-weight: 650; }
         .admin-nav-icon { display: inline-flex; width: 18px; height: 18px; flex: 0 0 18px; align-items: center; justify-content: center; }
         .admin-nav-icon svg { display: block; width: 18px; height: 18px; }
         .admin-main { min-width: 0; }

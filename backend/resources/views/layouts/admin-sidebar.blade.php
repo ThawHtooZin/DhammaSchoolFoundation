@@ -1,7 +1,7 @@
 <aside class="admin-sidebar">
     <a class="admin-brand" href="{{ route('admin.dashboard') }}">
         <img class="admin-brand-logo" src="{{ asset('images/dhammaschoollogo.png') }}" alt="">
-        <span class="admin-brand-name">Dhamma School Foundation Dashboard</span>
+        <span class="admin-brand-name">Dhamma School Foundation</span>
     </a>
 
     <p class="admin-nav-label">Administration</p>
