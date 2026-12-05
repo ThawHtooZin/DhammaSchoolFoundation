@@ -9,7 +9,8 @@
         @can('users.view')
             <a @class(['active' => request()->routeIs('admin.users.*')]) href="{{ route('admin.users.index') }}">
                 <span class="admin-nav-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <circle cx="12" cy="7" r="4"></circle>
                         <path d="M4 21a8 8 0 0 1 16 0"></path>
                     </svg>
@@ -18,9 +19,11 @@
             </a>
         @endcan
         @can('management-accounts.view')
-            <a @class(['active' => request()->routeIs('admin.management-accounts.*')]) href="{{ route('admin.management-accounts.index') }}">
+            <a @class(['active' => request()->routeIs('admin.management-accounts.*')])
+                href="{{ route('admin.management-accounts.index') }}">
                 <span class="admin-nav-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <circle cx="12" cy="6.5" r="3.5"></circle>
                         <path d="M4 21c.5-4.1 3.2-6.2 8-6.2s7.5 2.1 8 6.2"></path>
                         <path d="m9.5 15 2.5 2 2.5-2M12 17l-1 4h2l-1-4"></path>
@@ -32,7 +35,8 @@
         @can('roles.view')
             <a @class(['active' => request()->routeIs('admin.roles.*')]) href="{{ route('admin.roles.index') }}">
                 <span class="admin-nav-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"></path>
                     </svg>
                 </span>
@@ -52,9 +56,37 @@
             </a>
         @endcan
         @can('payment-methods.view')
-            <a @class(['active' => request()->routeIs('admin.payment-methods.*')]) href="{{ route('admin.payment-methods.index') }}">
+            <a @class(['active' => request()->routeIs('admin.payment-methods.*')])
+                href="{{ route('admin.payment-methods.index') }}">
                 <span class="admin-nav-icon" aria-hidden="true">P</span>
                 <span>Payment Methods</span>
+            </a>
+        @endcan
+        @can('announcements.view')
+            <a @class(['active' => request()->routeIs('admin.announcements.*')])
+                href="{{ route('admin.announcements.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 13V8a1 1 0 0 1 1-1h2l10-4v16L7 15H5a1 1 0 0 1-1-1v-1Z"></path>
+                        <path d="m7 15 2 6h4l-2-5"></path>
+                        <path d="M21 8v5"></path>
+                    </svg>
+                </span>
+                <span>Announcements</span>
+            </a>
+        @endcan
+        @can('activities.view')
+            <a @class(['active' => request()->routeIs('admin.activities.*')])
+                href="{{ route('admin.activities.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                        <path d="m10 9 5 3-5 3V9Z"></path>
+                    </svg>
+                </span>
+                <span>Activities</span>
             </a>
         @endcan
     </nav>
