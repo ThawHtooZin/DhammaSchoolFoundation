@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'category', 'description', 'price', 'image', 'is_active'])]
+#[Fillable(['name', 'category', 'description', 'price', 'image', 'is_active', 'stock_quantity'])]
 class Item extends Model
 {
     use HasFactory;
@@ -18,7 +18,13 @@ class Item extends Model
         return [
             'price' => 'integer',
             'is_active' => 'boolean',
+            'stock_quantity' => 'integer',
         ];
+    }
+
+    public function availableStock(): int
+    {
+        return max(0, (int) $this->stock_quantity);
     }
 
     public function imageUrl(): string

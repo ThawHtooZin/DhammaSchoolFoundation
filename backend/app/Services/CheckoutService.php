@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\Order;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Order;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +29,7 @@ class CheckoutService
                 ]);
             }
 
-            /** @var \Illuminate\Database\Eloquent\Collection<int, CartItem> $cartItems */
+            /** @var Collection<int, CartItem> $cartItems */
             $cartItems = $cart->cartItems()->lockForUpdate()->get();
 
             if ($cartItems->isEmpty()) {

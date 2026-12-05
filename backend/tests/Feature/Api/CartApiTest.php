@@ -64,6 +64,32 @@ class CartApiTest extends TestCase
         $this->assertDatabaseCount('cart_items', 1);
     }
 
+    public function test_cart_add_and_update_reject_aggregate_quantities_above_current_stock(): void
+    {
+        $user = User::factory()->create();
+        $item = Item::factory()->create(['stock_quantity' => 3]);
+        $this->actingAs($user, 'web');
+
+        $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 2])
+            ->assertOk()
+            ->assertJsonPath('data.items.0.max_stock', 3);
+        $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 1])
+            ->assertOk()
+            ->assertJsonPath('data.items.0.quantity', 3);
+
+        $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 1])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('quantity');
+        $this->patchJson("/api/cart/items/{$item->id}", ['quantity' => 4])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('quantity');
+
+        $this->assertDatabaseHas('cart_items', [
+            'item_id' => $item->id,
+            'quantity' => 3,
+        ]);
+    }
+
     public function test_cart_rejects_inactive_items_invalid_quantities_and_forged_prices(): void
     {
         $user = User::factory()->create();

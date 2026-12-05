@@ -18,6 +18,7 @@
         <p><strong>Category:</strong> {{ $item->category }}</p>
         <p>{{ $item->description }}</p>
         <p><strong>{{ number_format($item->price) }} MMK</strong></p>
+        <p><strong>Available stock:</strong> {{ number_format($item->availableStock()) }}</p>
         @can('items.activate')
             <form method="POST" action="{{ route('admin.items.activation', $item) }}">
                 @csrf

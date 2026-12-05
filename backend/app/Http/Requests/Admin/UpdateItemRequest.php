@@ -18,6 +18,7 @@ class UpdateItemRequest extends FormRequest
             'category' => ['required', 'string', 'min:1', 'max:100'],
             'description' => ['required', 'string', 'max:5000'],
             'price' => ['required', 'integer', 'min:1'],
+            'stock_quantity' => ['sometimes', 'required', 'integer', 'min:0', 'max:4294967295'],
             'image' => ['nullable', 'image', 'max:5120'],
         ];
     }

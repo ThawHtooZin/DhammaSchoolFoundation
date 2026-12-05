@@ -28,6 +28,25 @@ class ItemApiTest extends TestCase
         $this->getJson("/api/items/{$inactive->id}")->assertNotFound();
     }
 
+    public function test_item_api_exposes_only_active_items_with_positive_stock_and_current_max_stock(): void
+    {
+        $available = Item::factory()->create(['stock_quantity' => 3]);
+        $zeroStock = Item::factory()->create(['stock_quantity' => 0]);
+        $inactive = Item::factory()->inactive()->create(['stock_quantity' => 5]);
+
+        $this->getJson('/api/items')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $available->id)
+            ->assertJsonPath('data.0.max_stock', 3);
+
+        $this->getJson("/api/items/{$available->id}")
+            ->assertOk()
+            ->assertJsonPath('data.max_stock', 3);
+        $this->getJson("/api/items/{$zeroStock->id}")->assertNotFound();
+        $this->getJson("/api/items/{$inactive->id}")->assertNotFound();
+    }
+
     public function test_item_resources_include_absolute_image_urls_fallback_and_pagination_metadata(): void
     {
         config(['filesystems.disks.public.url' => 'http://localhost:8000/storage']);

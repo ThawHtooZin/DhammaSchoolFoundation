@@ -21,6 +21,7 @@ class ItemFactory extends Factory
             'price' => fake()->numberBetween(1000, 100000),
             'image' => null,
             'is_active' => true,
+            'stock_quantity' => 50,
         ];
     }
 

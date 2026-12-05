@@ -17,6 +17,7 @@ class ItemResource extends JsonResource
             'price' => $this->price,
             'image_url' => $this->imageUrl(),
             'is_active' => $this->is_active,
+            'max_stock' => $this->availableStock(),
         ];
     }
 }

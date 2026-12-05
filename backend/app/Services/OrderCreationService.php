@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class OrderCreationService
 {
+    public function __construct(private readonly InventoryService $inventory) {}
+
     /**
      * @param  list<array{item_id: int, quantity: int}>  $lines
      * @param  array{delivery_name: string, phone: string, address: string, township: string}  $delivery
@@ -23,6 +25,7 @@ class OrderCreationService
             $items = Item::query()
                 ->whereIn('id', $itemIds)
                 ->where('is_active', true)
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
@@ -31,6 +34,23 @@ class OrderCreationService
                 throw ValidationException::withMessages([
                     'items' => 'Every selected item must exist and be active.',
                 ]);
+            }
+
+            $requestedQuantities = [];
+            $quantityFields = [];
+            foreach ($lines as $index => $line) {
+                $itemId = (int) $line['item_id'];
+                $requestedQuantities[$itemId] = ($requestedQuantities[$itemId] ?? 0)
+                    + (int) $line['quantity'];
+                $quantityFields[$itemId] = 'items.'.$index.'.quantity';
+            }
+
+            foreach ($requestedQuantities as $itemId => $quantity) {
+                $this->inventory->assertAvailable(
+                    $items->get($itemId),
+                    $quantity,
+                    $quantityFields[$itemId],
+                );
             }
 
             $orderLines = [];
@@ -48,6 +68,14 @@ class OrderCreationService
                     'quantity' => $quantity,
                     'subtotal' => $lineSubtotal,
                 ];
+            }
+
+            foreach ($requestedQuantities as $itemId => $quantity) {
+                $this->inventory->consume(
+                    $items->get($itemId),
+                    $quantity,
+                    $quantityFields[$itemId],
+                );
             }
 
             $order = Order::query()->create([

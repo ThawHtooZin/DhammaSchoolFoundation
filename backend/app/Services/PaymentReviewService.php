@@ -12,7 +12,9 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentReviewService
 {
-    public function __construct(private readonly OrderStatusService $statuses) {}
+    public function __construct(
+        private readonly OrderStatusService $statuses,
+    ) {}
 
     public function approve(Order $order, Payment $payment, ManagementAccount $reviewer): Payment
     {

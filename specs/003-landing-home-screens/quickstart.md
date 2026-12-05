@@ -50,38 +50,31 @@ flutter run -d <device-id>
 
 ## Manual Authentication Configuration
 
-The Flutter app uses the existing Laravel session API. Debug builds default to
-`API_BASE_URL=http://127.0.0.1:8000` and `AUTH_ORIGIN=http://localhost:5173`.
-Override either origin when the app cannot reach the backend at those addresses;
-neither value includes a path:
+The app selects API origins automatically from the build mode; no environment
+flags are needed for the normal workflow:
 
 ```sh
-flutter run -d <device-id> \
-  --dart-define=API_BASE_URL=http://<backend-host>:8000 \
-  --dart-define=AUTH_ORIGIN=http://localhost:5173
+flutter run -d <iphone-id>       # debug/local API
+flutter run --release -d <iphone-id>  # production API
 ```
 
-- `API_BASE_URL` is the HTTP(S) origin serving the Laravel API, such as
-  `http://10.0.2.2:8000` for an Android emulator reaching a backend on the
-  development host. The default `127.0.0.1` works for desktop and iOS simulator
-  development, but on a physical iPhone it points back to the phone itself. Use
-  the development computer's LAN IP instead, and run Laravel with
-  `php artisan serve --host=0.0.0.0 --port=8000` so the phone can reach it over
-  the same network. Accept iOS's Local Network permission prompt when it
-  appears.
-- `AUTH_ORIGIN` must match a frontend origin whose host and port are listed in
-  the backend's Sanctum stateful domains. The current local backend config
-  includes `localhost:5173` and `localhost:3000`; native requests send the
-  configured origin and are not subject to browser CORS enforcement. Flutter
-  Web instead uses its browser-controlled origin and requires that origin to be
-  enabled in both the Sanctum stateful-domain and CORS allowlists; the current
-  backend CORS allowlist is empty, so web auth needs backend CORS configuration.
-- Both values must be valid HTTP(S) origins without a URL path, query, or
-  fragment. They are configuration, not credentials. The app persists Laravel
-  session cookies in platform secure storage; it does not store passwords or
-  bearer tokens. Local HTTP is enabled only for Android debug builds and local
-  networking on iOS; production deployments must use HTTPS and explicitly
-  provide both origins.
+- iOS debug uses `http://thaws-mac-mini.local:8000` and
+  `AUTH_ORIGIN=http://localhost:5173`. Android debug uses
+  `http://10.0.2.2:8000` for the standard emulator host bridge; desktop debug
+  uses `http://127.0.0.1:8000`.
+- For a physical iPhone, the Mac and phone must be on the same Wi-Fi, and the
+  Mac's Laravel server must listen on its network interfaces. Start it with
+  `php artisan serve --host=0.0.0.0 --port=8000`; accept iOS's Local Network
+  permission prompt when shown. The iOS debug hostname is the Mac's Bonjour
+  local hostname and may need updating if the Mac's LocalHostName changes.
+- Release automatically uses `https://dsfapi.protechmm.com` with
+  `AUTH_ORIGIN=https://dsfapi.protechmm.com`, matching the deployment settings
+  in `frontend/README.md` and the backend's Sanctum configuration.
+- Developers can override either origin with `--dart-define=API_BASE_URL=...`
+  or `--dart-define=AUTH_ORIGIN=...` when using a nonstandard local server.
+  Overrides must be valid HTTP(S) origins without a path. These values are not
+  credentials. The app persists Laravel session cookies in platform secure
+  storage; it does not store passwords or bearer tokens.
 
 With the backend running and reachable:
 
@@ -94,6 +87,9 @@ With the backend running and reachable:
    authenticated profile.
 4. Restart the app while signed in and confirm the session is restored; sign out
    and confirm the guest actions return.
+
+Flutter Web uses the browser-controlled origin and therefore still requires
+that origin in both the Sanctum stateful-domain and backend CORS allowlists.
 
 Run the auth flow and API client tests from `dsf_mobile_client/`:
 
