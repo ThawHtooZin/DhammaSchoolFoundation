@@ -15,6 +15,12 @@ Thumbs.db
 **/dist/
 **/dist-ssr/
 **/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.pub-cache/
+**/.pub/
 **/coverage/
 **/.phpunit.cache/
 **/.phpunit.result.cache
