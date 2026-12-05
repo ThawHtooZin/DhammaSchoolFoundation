@@ -20,7 +20,7 @@
         </form>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($items as $item)
                         <tr>
@@ -30,6 +30,7 @@
                             </td>
                             <td>{{ $item->category }}</td>
                             <td>{{ number_format($item->price) }} MMK</td>
+                            <td>{{ number_format($item->availableStock()) }}</td>
                             <td><span class="badge">{{ $item->is_active ? 'Active' : 'Inactive' }}</span></td>
                             <td class="actions">
                                 <a class="button" href="{{ route('admin.items.show', $item) }}">View</a>
@@ -46,7 +47,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-muted">No items found.</td></tr>
+                        <tr><td colspan="6" class="text-muted">No items found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

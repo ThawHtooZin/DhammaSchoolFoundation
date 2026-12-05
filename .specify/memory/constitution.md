@@ -1,25 +1,15 @@
 <!--
 Sync Impact Report:
-- Version change: 1.4.0 -> 1.5.0
-- Modified principles: II. Laravel Blade Admin and Visual Consistency (preserve the original Shop,
- Cart, checkout/payment, and Orders designs while integrating ecommerce APIs); V. Review, Testing,
- and Incremental Delivery (make the bounded customer ecommerce integration explicit)
-- Added sections: none
-- Removed constraints: the prior restriction against persistent customer carts and backend cart
- APIs is replaced by a bounded approval for the existing customer cart/checkout/order flow; UI
- redesign, admin cart management, and unrelated client changes remain prohibited
-- Follow-up TODOs: RATIFICATION_DATE requires the project's actual adoption date.
+- Version change: 1.5.0 -> 1.6.0
+- Modified principles: none; existing principles I-V are retained
+- Added sections: Principle VI. Flutter Mobile Clean Architecture
+- Removed sections: none
+- Follow-up TODOs: RATIFICATION_DATE remains unknown and requires the project's original adoption
+  date.
 
-**Amendment rationale**: The approved item/order/payment feature is expanded to require
-authenticated persistent carts and server-validated checkout, with API integration across existing
-Shop, Cart, checkout/payment, and Orders screens while preserving their designs.
-
-**Migration impact**: Add customer cart persistence and authenticated cart/checkout APIs, and
-connect the existing Shop, Cart, checkout/payment, and Orders screens to those APIs without
-redesigning them. The existing card action becomes a persistent-cart action. No admin cart
-management, new item-detail page/route, unrelated React screen changes, Flutter UI changes, or
-authentication behavior changes are allowed. Existing item/order/payment administration remains
-unchanged.
+**Amendment rationale**: Formalize feature-first Clean Architecture, routing, state management,
+and API-layer boundaries for the Flutter application while retaining existing Laravel, Blade
+admin, authentication, authorization, API, database-reuse, and testing requirements.
 -->
 
 # Dhamma School Foundation Constitution
@@ -71,6 +61,65 @@ alone does not expand public website or mobile UI surfaces. Public website and m
 remain unchanged unless separately requested and explicitly bounded by the approved feature. The
 feature MUST preserve all client surfaces and behavior outside that declared boundary.
 
+### VI. Flutter Mobile Clean Architecture
+When Flutter application work is within an approved feature scope, its code MUST use feature-first
+Clean Architecture with Presentation, Domain, and Data layers. Dependencies MUST point from
+Presentation to Domain and from Data to Domain; Domain MUST NOT depend on Flutter widgets, Dio,
+Firebase, JSON serialization, HTTP clients, or other external frameworks. Presentation MUST contain
+pages, widgets, UI state, and presentation-specific behavior. Domain MUST contain entities,
+repository contracts, use cases, and business rules. Data MUST contain remote and local data
+sources, API models, DTO conversion, and repository implementations. Pages and widgets MUST NOT
+call APIs, Dio, Firebase, databases, or data sources directly, and business logic MUST NOT reside
+in widgets.
+
+Flutter code MUST be organized by business feature, not only by technical type. The recommended
+top-level organization is:
+
+```text
+lib/
+├── app/
+├── config/
+├── core/
+├── routing/
+├── shared/
+└── features/
+    ├── auth/
+    ├── home/
+    ├── activities/
+    ├── announcements/
+    ├── learn/
+    ├── media/
+    ├── management_guidebooks/
+    ├── shop/
+    ├── cart/
+    ├── checkout/
+    ├── payments/
+    ├── orders/
+    ├── account/
+    └── about/
+```
+
+API-backed features SHOULD use `data/datasources`, `data/models`, `data/repositories`,
+`domain/entities`, `domain/repositories`, `domain/usecases`, and
+`presentation/pages`, `presentation/providers`, and `presentation/widgets` within each feature.
+This keeps feature responsibilities together while maintaining the layer boundaries. Code MUST
+only be placed in `core` or `shared` when it is genuinely reusable by multiple features.
+
+The application MUST use `go_router` as its only application-level navigation system. All
+application routes MUST be registered through a central router or route modules composed by it.
+Raw `Navigator.push` and `Navigator.pop` MUST NOT be used for application-level route navigation.
+The router MUST centrally handle public, authentication, protected, and guest-only routes;
+authentication redirects; deep links; and route parameters.
+
+Riverpod SHOULD be the primary state-management and dependency-injection solution. The project
+MUST use one consistent primary state-management approach. Riverpod providers or notifiers SHOULD
+manage API-driven and authentication state, feature workflows, loading, success, empty, and error
+states, and dependency injection. `setState` MAY manage small local UI state such as password
+visibility, expansion state, temporary selections, or animation state.
+
+Dio SHOULD be used for HTTP communication in data-layer remote data sources. Widgets and pages
+MUST access remote data through presentation and domain abstractions, not through Dio directly.
+
 ## Technology and Scope Constraints
 
 - The admin dashboard MUST use Laravel Blade, TailAdmin Laravel components and patterns, and the
@@ -94,6 +143,9 @@ feature MUST preserve all client surfaces and behavior outside that declared bou
   NOT modify public website or mobile UI unless separately requested and specifically scoped.
   Existing authentication behavior MUST remain unchanged. For this feature, authenticated cart and
   checkout APIs and their explicitly identified existing React customer screens are in scope.
+- Approved Flutter application changes MUST comply with Principle VI. This architecture guidance
+  does not independently authorize changes to mobile UI; the affected surfaces and acceptance
+  criteria MUST be included in the approved feature scope.
 
 ## Development Workflow and Quality Gates
 
@@ -106,6 +158,8 @@ feature MUST preserve all client surfaces and behavior outside that declared bou
   match the signed-in user's permissions.
 - Verify authentication compatibility, route middleware, sidebar permissions, responsive Blade
   views, and that public/mobile changes remain within the explicitly approved feature surface.
+- For approved Flutter changes, verify feature and layer boundaries, central `go_router` routing,
+  consistent state management, and that UI code does not access data sources directly.
 - Prefer the smallest complete change that satisfies the requirement and preserves existing
   architecture.
 
@@ -118,8 +172,9 @@ principles; a MINOR change adds or materially expands a principle or section; a 
 clarifies wording without changing governance intent.
 
 All implementation plans and reviews MUST verify compliance with authentication preservation,
-authorization, scope boundaries, visual requirements, architecture reuse, testing, and review gates.
-Violations require either a constitution amendment or a revised implementation.
+authorization, scope boundaries, visual requirements, architecture reuse, Flutter architecture
+when applicable, testing, and review gates. Violations require either a constitution amendment or a
+revised implementation.
 
-**Version**: 1.5.0 | **Ratified**: TODO(RATIFICATION_DATE): set the original adoption date |
-**Last Amended**: 2026-12-03
+**Version**: 1.6.0 | **Ratified**: TODO(RATIFICATION_DATE): set the original adoption date |
+**Last Amended**: 2026-12-04

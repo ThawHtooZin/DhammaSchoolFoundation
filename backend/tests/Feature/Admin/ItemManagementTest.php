@@ -51,7 +51,10 @@ class ItemManagementTest extends TestCase
         $this->actingAs($admin, 'management');
 
         $this->get(route('admin.items.index'))->assertOk();
-        $this->get(route('admin.items.create'))->assertOk();
+        $this->get(route('admin.items.create'))
+            ->assertOk()
+            ->assertSee('name="stock_quantity"', false)
+            ->assertSee('value="0"', false);
         $response = $this->post(route('admin.items.store'), [
             'name' => 'Foundation Book',
             'category' => 'Clothing',
@@ -61,21 +64,35 @@ class ItemManagementTest extends TestCase
         $item = Item::query()->where('name', 'Foundation Book')->firstOrFail();
         $this->assertTrue($item->is_active);
         $this->assertSame('Clothing', $item->category);
+        $this->assertSame(0, $item->stock_quantity);
 
         $this->get(route('admin.items.show', $item))
             ->assertOk()
             ->assertSee('Clothing')
+            ->assertSee('<strong>Available stock:</strong> 0', false)
             ->assertSee('9,500 MMK');
-        $this->get(route('admin.items.edit', $item))->assertOk();
+        $this->get(route('admin.items.edit', $item))
+            ->assertOk()
+            ->assertSee('name="stock_quantity"', false)
+            ->assertSee('value="0"', false);
 
         $this->patch(route('admin.items.update', $item), [
             'name' => 'Updated Foundation Book',
             'category' => 'Towels',
             'description' => 'Updated description.',
             'price' => 10000,
+            'stock_quantity' => 12,
         ])->assertRedirect(route('admin.items.show', $item));
         $this->assertSame('Updated Foundation Book', $item->fresh()->name);
         $this->assertSame('Towels', $item->fresh()->category);
+        $this->assertSame(12, $item->fresh()->stock_quantity);
+        $this->get(route('admin.items.index'))
+            ->assertOk()
+            ->assertSee('<th>Stock</th>', false)
+            ->assertSee('12');
+        $this->get(route('admin.items.edit', $item))
+            ->assertOk()
+            ->assertSee('value="12"', false);
 
         $this->post(route('admin.items.activation', $item), ['is_active' => false])
             ->assertRedirect(route('admin.items.show', $item));
@@ -83,6 +100,22 @@ class ItemManagementTest extends TestCase
         $this->post(route('admin.items.activation', $item), ['is_active' => true])
             ->assertRedirect(route('admin.items.show', $item));
         $this->assertTrue($item->fresh()->is_active);
+    }
+
+    public function test_stock_quantity_must_be_a_non_negative_integer_within_column_range(): void
+    {
+        $admin = $this->managementAccountWith(['items.create']);
+        $this->actingAs($admin, 'management');
+
+        foreach ([-1, 1.5, 4294967296] as $stockQuantity) {
+            $this->post(route('admin.items.store'), [
+                'name' => 'Invalid stock item',
+                'category' => 'Materials',
+                'description' => 'Description',
+                'price' => 1000,
+                'stock_quantity' => $stockQuantity,
+            ])->assertSessionHasErrors('stock_quantity');
+        }
     }
 
     public function test_item_mutations_are_hidden_and_denied_without_permissions(): void

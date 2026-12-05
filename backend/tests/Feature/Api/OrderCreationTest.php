@@ -18,6 +18,7 @@ class OrderCreationTest extends TestCase
         $item = Item::factory()->create([
             'name' => 'Original Name',
             'price' => 12500,
+            'stock_quantity' => 3,
         ]);
         $this->actingAs($user, 'web');
 
@@ -54,6 +55,26 @@ class OrderCreationTest extends TestCase
             'item_name' => 'Original Name',
             'unit_price' => 12500,
         ]);
+        $this->assertSame(1, $item->fresh()->stock_quantity);
+    }
+
+    public function test_order_creation_rejects_quantities_above_stock_without_decrementing_or_creating_orders(): void
+    {
+        $user = User::factory()->create();
+        $item = Item::factory()->create(['stock_quantity' => 1]);
+        $this->actingAs($user, 'web');
+
+        $this->postJson('/api/orders', [
+            'items' => [['item_id' => $item->id, 'quantity' => 2]],
+            'delivery_name' => 'Test Recipient',
+            'phone' => '09123456789',
+            'address' => '1 Example Road',
+            'township' => 'Sanchaung',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('items.0.quantity');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertSame(1, $item->fresh()->stock_quantity);
     }
 
     public function test_order_creation_rejects_inactive_items_and_non_positive_quantities(): void

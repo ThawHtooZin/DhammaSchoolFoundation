@@ -9,6 +9,8 @@ use Illuminate\Validation\ValidationException;
 
 class OrderStatusService
 {
+    public function __construct(private readonly InventoryService $inventory) {}
+
     /**
      * @var array<string, list<OrderStatus>>
      */
@@ -50,6 +52,7 @@ class OrderStatusService
         DB::transaction(function () use ($order): void {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $this->transition($lockedOrder, OrderStatus::Cancelled);
+            $this->inventory->restoreCancelledOrder($lockedOrder);
         });
     }
 

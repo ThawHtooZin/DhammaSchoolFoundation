@@ -24,6 +24,7 @@ class CartItemResource extends JsonResource
             'category' => $item->getAttribute('category'),
             'image_url' => $item->imageUrl(),
             'is_active' => $item->getAttribute('is_active'),
+            'max_stock' => $item->availableStock(),
             'unit_price' => $price,
             'quantity' => $quantity,
             'subtotal' => $price * $quantity,

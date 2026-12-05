@@ -4,7 +4,6 @@ namespace Tests\Feature\Api;
 
 use App\Enums\OrderStatus;
 use App\Models\Item;
-use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,12 +14,13 @@ class CheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_checkout_uses_cart_and_current_prices_then_clears_the_cart(): void
+    public function test_successful_checkout_creates_pending_order_and_clears_the_cart(): void
     {
         $user = User::factory()->create();
         $item = Item::factory()->create([
             'name' => 'Original item',
             'price' => 9000,
+            'stock_quantity' => 2,
         ]);
         $this->actingAs($user, 'web');
         $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 2])->assertOk();
@@ -46,6 +46,32 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseCount('order_items', 1);
         $this->assertDatabaseCount('cart_items', 0);
         $this->assertDatabaseHas('carts', ['user_id' => $user->id]);
+        $this->assertSame(0, $item->fresh()->stock_quantity);
+    }
+
+    public function test_checkout_stock_conflict_does_not_create_order_or_clear_cart(): void
+    {
+        $user = User::factory()->create();
+        $item = Item::factory()->create(['stock_quantity' => 2]);
+        $this->actingAs($user, 'web');
+        $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 2])
+            ->assertOk();
+        $item->update(['stock_quantity' => 1]);
+
+        $this->postJson('/api/checkout', [
+            'delivery_name' => 'Test Recipient',
+            'phone' => '09123456789',
+            'address' => '1 Example Road',
+            'township' => 'Sanchaung',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('items.0.quantity');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseHas('cart_items', [
+            'item_id' => $item->id,
+            'quantity' => 2,
+        ]);
+        $this->assertSame(1, $item->fresh()->stock_quantity);
     }
 
     public function test_checkout_rejects_empty_or_inactive_carts_without_clearing_existing_items(): void

@@ -7,6 +7,10 @@
         <label for="item-price">Price (MMK)</label>
         <input class="form-control" id="item-price" name="price" type="number" min="1" step="1" value="{{ old('price', $item->price ?? '') }}" required>
     </div>
+    <div class="form-field">
+        <label for="item-stock-quantity">Available stock</label>
+        <input class="form-control" id="item-stock-quantity" name="stock_quantity" type="number" min="0" max="4294967295" step="1" value="{{ old('stock_quantity', $item->stock_quantity ?? 0) }}" required>
+    </div>
     <div class="form-field full">
         <label for="item-category">Category</label>
         <input class="form-control" id="item-category" name="category" value="{{ old('category', $item->category ?? '') }}" maxlength="100" required>

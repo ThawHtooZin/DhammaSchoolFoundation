@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class CartService
 {
+    public function __construct(private readonly InventoryService $inventory) {}
+
     public function getForUser(User $user): Cart
     {
         return DB::transaction(function () use ($user): Cart {
@@ -44,15 +46,16 @@ class CartService
                 ->lockForUpdate()
                 ->first();
 
-            if ($cartItem) {
-                $cartItem->quantity += $quantity;
-                $cartItem->save();
-            } else {
-                $cart->cartItems()->create([
+            $requestedQuantity = $quantity + (int) ($cartItem?->quantity ?? 0);
+            $this->inventory->assertAvailable($item, $requestedQuantity, 'quantity');
+
+            if ($cartItem === null) {
+                $cartItem = $cart->cartItems()->make([
                     'item_id' => $item->getKey(),
-                    'quantity' => $quantity,
                 ]);
             }
+            $cartItem->quantity = $requestedQuantity;
+            $cartItem->save();
 
             return $this->loadCart($cart);
         });
@@ -62,11 +65,19 @@ class CartService
     {
         return DB::transaction(function () use ($user, $itemId, $quantity): Cart {
             $cart = $this->lockCartFor($user);
+            $item = Item::query()->whereKey($itemId)->lockForUpdate()->first();
+            if (! $item || ! $item->is_active) {
+                throw ValidationException::withMessages([
+                    'item_id' => 'The selected item is not available.',
+                ]);
+            }
+
             /** @var CartItem $cartItem */
             $cartItem = $cart->cartItems()
                 ->where('item_id', $itemId)
                 ->lockForUpdate()
                 ->firstOrFail();
+            $this->inventory->assertAvailable($item, $quantity, 'quantity');
             $cartItem->quantity = $quantity;
             $cartItem->save();
 

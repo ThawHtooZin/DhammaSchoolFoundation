@@ -20,6 +20,7 @@ class ItemController extends Controller
 
         $items = Item::query()
             ->where('is_active', true)
+            ->where('stock_quantity', '>', 0)
             ->orderBy('name')
             ->paginate((int) $perPage)
             ->withQueryString();
@@ -29,7 +30,7 @@ class ItemController extends Controller
 
     public function show(Item $item): ItemResource
     {
-        abort_unless($item->is_active, 404);
+        abort_unless($item->is_active && $item->availableStock() > 0, 404);
 
         return new ItemResource($item);
     }
