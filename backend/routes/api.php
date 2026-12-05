@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ActivityController;
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ItemController;
@@ -18,6 +20,16 @@ Route::get('/items', [ItemController::class, 'index'])->name('api.items.index');
 Route::get('/items/{item}', [ItemController::class, 'show'])
     ->whereNumber('item')
     ->name('api.items.show');
+
+Route::get('/announcements', [AnnouncementController::class, 'index'])->name('api.announcements.index');
+Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])
+    ->whereNumber('announcement')
+    ->name('api.announcements.show');
+
+Route::get('/activities', [ActivityController::class, 'index'])->name('api.activities.index');
+Route::get('/activities/{activity}', [ActivityController::class, 'show'])
+    ->whereNumber('activity')
+    ->name('api.activities.show');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'currentUser']);

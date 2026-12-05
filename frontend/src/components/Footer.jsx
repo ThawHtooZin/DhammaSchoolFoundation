@@ -1,7 +1,7 @@
-import { useLanguage } from "../i18n/LanguageContext.jsx";
+import { useLanguage } from "../i18n/useLanguage.js";
 
 const Footer = () => {
-    const { language, t } = useLanguage();
+    const { t } = useLanguage();
 
     return (
         <footer className="bg-green-700 text-white px-2 md:px-10 lg:px-42 xl:px-52 py-5">
