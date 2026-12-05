@@ -1,25 +1,33 @@
-import { useLanguage } from "../../i18n/LanguageContext.jsx";
-
-const highlights = [
-  {
-    title: 'DSF 14th Anniversary in News - Part 1',
-    description: 'ရန်ကုန်တိုင်းဒေသကြီး၊ မရမ်းကုန်းမြို့နယ်ရှိ ဇမ္ဗူသီရိဗိမာန်တော်ကြီးတွင် ကျင်းပပြုလုပ်ခဲ့သည့် ဓမ္မစကူးဖောင်ဒေးရှင်း (ဗဟို) တည်ထောင်ခြင်း ၁၄ နှစ်ပြည့် နှစ်ပတ်လည်အခမ်းအနား သတင်းမှတ်တမ်း (အပိုင်း - ၁) ဖြစ်ပါသည်',
-    embedUrl: 'https://www.youtube.com/embed/6MK_y9Xttnc?si=4_Zk4VeEUBsMB_SQ',
-  },
-  {
-    title: 'DSF 14th Anniversary in News - Part 2',
-    description: 'ရန်ကုန်တိုင်းဒေသကြီး၊ မရမ်းကုန်းမြို့နယ်ရှိ ဇမ္ဗူသီရိဗိမာန်တော်ကြီးတွင် ကျင်းပပြုလုပ်ခဲ့သည့် ဓမ္မစကူးဖောင်ဒေးရှင်း (ဗဟို) တည်ထောင်ခြင်း ၁၄ နှစ်ပြည့် နှစ်ပတ်လည်အခမ်းအနား သတင်းမှတ်တမ်း (အပိုင်း - ၂) ဖြစ်ပါသည်',
-    embedUrl: 'https://www.youtube.com/embed/jxLRkC5MQTU?si=ckLdfHo7oDKYSptY',
-  },
-  {
-    title: 'DSF 14th Anniversary in News - Part 3',
-    description: 'ရန်ကုန်တိုင်းဒေသကြီး၊ မရမ်းကုန်းမြို့နယ်ရှိ ဇမ္ဗူသီရိဗိမာန်တော်ကြီးတွင် ကျင်းပပြုလုပ်ခဲ့သည့် ဓမ္မစကူးဖောင်ဒေးရှင်း (ဗဟို) တည်ထောင်ခြင်း ၁၄ နှစ်ပြည့် နှစ်ပတ်လည်အခမ်းအနား သတင်းမှတ်တမ်း (အပိုင်း - ၃) ဖြစ်ပါသည်',
-    embedUrl: 'https://www.youtube.com/embed/tFmovodH9Ts?si=Gg_pKvpeoyV6vlGl',
-  },
-]
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { useLanguage } from "../../i18n/useLanguage.js"
+import { fetchLatestActivities } from "../../services/activitiesApi.js"
+import { PublicImage, YouTubeEmbed } from "../PublicContentMedia.jsx"
 
 function HighlightsSection() {
-  const { t } = useLanguage();
+  const { t } = useLanguage()
+  const [activities, setActivities] = useState([])
+  const [status, setStatus] = useState("loading")
+  const [errorMessage, setErrorMessage] = useState("")
+  const [retryCount, setRetryCount] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchLatestActivities({ signal: controller.signal })
+      .then((latestActivities) => {
+        if (!controller.signal.aborted) {
+          setActivities(latestActivities.slice(0, 3))
+          setStatus("success")
+        }
+      })
+      .catch((error) => {
+        if (controller.signal.aborted || error.name === "AbortError") return
+        setActivities([])
+        setErrorMessage(error.message)
+        setStatus("error")
+      })
+    return () => controller.abort()
+  }, [retryCount])
 
   return (
     <section
@@ -35,47 +43,76 @@ function HighlightsSection() {
         </h2>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-13">
-        {highlights.map((highlight) => (
-          <article
-            key={highlight.title}
-            className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+      {status === "loading" ? (
+        <div role="status" className="rounded-2xl border border-green-100 bg-white px-6 py-12 text-center text-gray-600">
+          Loading activities...
+        </div>
+      ) : status === "error" ? (
+        <div className="rounded-2xl border border-red-100 bg-white px-6 py-12 text-center">
+          <p role="alert" className="text-gray-700">{errorMessage}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("loading")
+              setRetryCount((count) => count + 1)
+            }}
+            className="mt-5 rounded-lg bg-green-800 px-5 py-2.5 font-semibold text-white hover:bg-green-900"
           >
-            <div className="aspect-video w-full bg-slate-950">
-              <iframe
-                className="h-full w-full"
-                src={highlight.embedUrl}
-                title={highlight.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
-            <div className="flex flex-1 flex-col p-5">
-              <h3 className="line-clamp-2 min-h-12 font-serif text-lg font-bold leading-6 text-green-700">
-                {highlight.title}
-              </h3>
-              <p className="mt-2 line-clamp-4 text-sm leading-6 text-slate-600">
-                {highlight.description}
-              </p>
-
-              <footer className="mt-auto flex items-center justify-between border-t border-slate-200 pt-3">
-                <span className="flex items-center gap-2 text-sm text-slate-600">
-                  DSF Admin
-                </span>
-                <a
-                  href={highlight.embedUrl.replace('/embed/', '/watch?v=').split('?')[0]}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold"
-                >
-                  {t("Details")} <span aria-hidden="true">→</span>
-                </a>
-              </footer>
-            </div>
-          </article>
-        ))}
-      </div>
+            Try again
+          </button>
+        </div>
+      ) : activities.length === 0 ? (
+        <div className="rounded-2xl border border-green-100 bg-white px-6 py-12 text-center text-gray-600">
+          No activities are available right now.
+        </div>
+      ) : (
+        <div
+          className={
+            activities.length === 3
+              ? "mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-13"
+              : "mt-8 flex flex-wrap items-stretch justify-center gap-5 md:gap-13"
+          }
+        >
+          {activities.map((activity) => (
+            <article
+              key={activity.id}
+              className={`flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)] ${
+                activities.length < 3 ? "md:w-[calc((100%-6.5rem)/3)]" : ""
+              }`}
+            >
+              {activity.media_type === "image" ? (
+                activity.image_url ? (
+                  <PublicImage alt={activity.title} className="aspect-video w-full object-cover" src={activity.image_url} />
+                ) : (
+                  <div className="flex aspect-video items-center justify-center bg-green-50 text-sm font-medium text-green-800">
+                    No image
+                  </div>
+                )
+              ) : (
+                <YouTubeEmbed embedUrl={activity.youtube_embed_url} videoUrl={activity.video_url} title={`${activity.title} video`} />
+              )}
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="line-clamp-2 min-h-12 font-serif text-lg font-bold leading-6 text-green-700">
+                  {activity.title}
+                </h3>
+                {activity.description && (
+                  <p className="mt-2 line-clamp-4 text-sm leading-6 text-slate-600">
+                    {activity.description}
+                  </p>
+                )}
+                <footer className="mt-auto flex items-center justify-between border-t border-slate-200 pt-3">
+                  <span className="text-sm text-slate-600">
+                    {activity.created_at ? new Date(activity.created_at).toLocaleDateString() : ""}
+                  </span>
+                  <Link to={`/activities/${activity.id}`} className="font-semibold">
+                    {t("Details")} <span aria-hidden="true">→</span>
+                  </Link>
+                </footer>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

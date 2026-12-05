@@ -9,6 +9,8 @@ import PublicationsPage from './pages/Media/PublicationsPage.jsx'
 import ShopPage from './pages/ShopPage.jsx'
 import ActivitiesPage from './pages/ActivitiesPage.jsx'
 import AnnouncementPage from './pages/AnnouncementPage.jsx'
+import AnnouncementDetailPage from './pages/AnnouncementDetailPage.jsx'
+import ActivityDetailPage from './pages/ActivityDetailPage.jsx'
 import GuidePage from './pages/GuidePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
@@ -69,7 +71,9 @@ function App() {
       {/* Other navigation pages */}
       <Route path="/shop" element={<ShopPage />} />
       <Route path="/activities" element={<ActivitiesPage />} />
+      <Route path="/activities/:id" element={<ActivityDetailPage />} />
       <Route path="/announcement" element={<AnnouncementPage />} />
+      <Route path="/announcement/:id" element={<AnnouncementDetailPage />} />
       <Route path="/guide" element={<GuidePage />} />
 
       <Route path="*" element={<NotFoundPage />} />
