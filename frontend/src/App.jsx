@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import HomePage from './pages/HomePage.jsx'
 import ToTPrimaryPage from './pages/ToT/ToTPrimaryPage.jsx'
 import ToTMiddlePage from './pages/ToT/ToTMiddlePage.jsx'
@@ -21,6 +22,37 @@ import OrdersPage from './pages/OrdersPage.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 
 function App() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const titles = [
+      [/^\/$/, 'Home'],
+      [/^\/login$/, 'Login'],
+      [/^\/register$/, 'Register'],
+      [/^\/cart$/, 'Cart'],
+      [/^\/payment$/, 'Payment'],
+      [/^\/profile$/, 'Profile'],
+      [/^\/orders$/, 'Orders'],
+      [/^\/tot\/totprimary$/, 'Primary School'],
+      [/^\/tot\/totmiddle$/, 'Middle School'],
+      [/^\/tot\/tothigh$/, 'High School'],
+      [/^\/media\/photos$/, 'Photo Gallery'],
+      [/^\/media\/videos$/, 'Videos & Sermons'],
+      [/^\/media\/publications$/, 'Publications'],
+      [/^\/shop$/, 'Shop'],
+      [/^\/activities\/[^/]+$/, 'Activity Details'],
+      [/^\/activities$/, 'Activities'],
+      [/^\/announcement\/[^/]+$/, 'Announcement Details'],
+      [/^\/announcement$/, 'Announcements'],
+      [/^\/guide$/, 'Management Guide Book'],
+    ]
+    const match = titles.find(([pattern]) => pattern.test(pathname))
+    const pageTitle = match?.[1] || 'Page Not Found'
+    document.title = pathname === '/'
+      ? 'Dhamma School Foundation'
+      : `${pageTitle} | Dhamma School Foundation`
+  }, [pathname])
+
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
