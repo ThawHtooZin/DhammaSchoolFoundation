@@ -33,5 +33,19 @@
                 <p class="text-muted">Group dashboard permissions and assign them to admin accounts.</p>
             </a>
         @endcan
+        @can('announcements.view')
+            <a class="card card-body" href="{{ route('admin.announcements.index') }}">
+                <span class="badge">Announcements</span>
+                <h2>Announcements</h2>
+                <p class="text-muted">Create and manage announcements for users.</p>
+            </a>
+        @endcan
+        @can('activities.view')
+            <a class="card card-body" href="{{ route('admin.activities.index') }}">
+                <span class="badge">Activities</span>
+                <h2>Activities</h2>
+                <p class="text-muted">Manage activity images and external video links.</p>
+            </a>
+        @endcan
     </div>
 @endsection

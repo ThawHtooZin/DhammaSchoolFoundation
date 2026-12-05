@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ItemController;
 use App\Http\Controllers\Admin\ManagementAccountController;
 use App\Http\Controllers\Admin\ManagementAuthController;
@@ -23,8 +25,64 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [ManagementAuthController::class, 'destroy'])->name('logout');
 
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view|announcements.view|activities.view')
             ->name('dashboard');
+
+        Route::get('/activities', [ActivityController::class, 'index'])
+            ->middleware('permission:activities.view')
+            ->name('activities.index');
+        Route::get('/activities/create', [ActivityController::class, 'create'])
+            ->middleware('permission:activities.create')
+            ->name('activities.create');
+        Route::post('/activities', [ActivityController::class, 'store'])
+            ->middleware('permission:activities.create')
+            ->name('activities.store');
+        Route::post('/activities/{activity}/activation', [ActivityController::class, 'updateStatus'])
+            ->whereNumber('activity')
+            ->middleware('permission:activities.activate')
+            ->name('activities.activation');
+        Route::get('/activities/{activity}/edit', [ActivityController::class, 'edit'])
+            ->whereNumber('activity')
+            ->middleware('permission:activities.update')
+            ->name('activities.edit');
+        Route::patch('/activities/{activity}', [ActivityController::class, 'update'])
+            ->whereNumber('activity')
+            ->middleware('permission:activities.update')
+            ->name('activities.update');
+        Route::delete('/activities/{activity}', [ActivityController::class, 'destroy'])
+            ->whereNumber('activity')
+            ->middleware('permission:activities.delete')
+            ->name('activities.destroy');
+        Route::get('/activities/{activity}', [ActivityController::class, 'show'])
+            ->whereNumber('activity')
+            ->middleware('permission:activities.view')
+            ->name('activities.show');
+
+        Route::get('/announcements', [AnnouncementController::class, 'index'])
+            ->middleware('permission:announcements.view')
+            ->name('announcements.index');
+        Route::get('/announcements/create', [AnnouncementController::class, 'create'])
+            ->middleware('permission:announcements.create')
+            ->name('announcements.create');
+        Route::post('/announcements', [AnnouncementController::class, 'store'])
+            ->middleware('permission:announcements.create')
+            ->name('announcements.store');
+        Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])
+            ->whereNumber('announcement')
+            ->middleware('permission:announcements.update')
+            ->name('announcements.edit');
+        Route::patch('/announcements/{announcement}', [AnnouncementController::class, 'update'])
+            ->whereNumber('announcement')
+            ->middleware('permission:announcements.update')
+            ->name('announcements.update');
+        Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])
+            ->whereNumber('announcement')
+            ->middleware('permission:announcements.delete')
+            ->name('announcements.destroy');
+        Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])
+            ->whereNumber('announcement')
+            ->middleware('permission:announcements.view')
+            ->name('announcements.show');
 
         Route::get('/orders', [OrderController::class, 'index'])
             ->middleware('permission:orders.view')

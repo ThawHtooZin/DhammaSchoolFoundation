@@ -31,6 +31,15 @@ class PermissionCatalogTest extends TestCase
             'payment-methods.create',
             'payment-methods.update',
             'payment-methods.activate',
+            'announcements.view',
+            'announcements.create',
+            'announcements.update',
+            'announcements.delete',
+            'activities.view',
+            'activities.create',
+            'activities.update',
+            'activities.activate',
+            'activities.delete',
         ] as $permission) {
             $this->assertDatabaseHas('permissions', [
                 'name' => $permission,
@@ -41,6 +50,14 @@ class PermissionCatalogTest extends TestCase
         $this->assertSame(
             'Items',
             Permission::query()->where('name', 'items.view')->value('module'),
+        );
+        $this->assertSame(
+            'Announcements',
+            Permission::query()->where('name', 'announcements.view')->value('module'),
+        );
+        $this->assertSame(
+            'Activities',
+            Permission::query()->where('name', 'activities.view')->value('module'),
         );
     }
 }

@@ -34,6 +34,15 @@ class PermissionCatalog
             'payment-methods.create' => ['label' => 'Create payment methods', 'module' => 'Payment Methods'],
             'payment-methods.update' => ['label' => 'Edit payment methods', 'module' => 'Payment Methods'],
             'payment-methods.activate' => ['label' => 'Activate or deactivate payment methods', 'module' => 'Payment Methods'],
+            'announcements.view' => ['label' => 'View announcements', 'module' => 'Announcements'],
+            'announcements.create' => ['label' => 'Create announcements', 'module' => 'Announcements'],
+            'announcements.update' => ['label' => 'Edit announcements', 'module' => 'Announcements'],
+            'announcements.delete' => ['label' => 'Delete announcements', 'module' => 'Announcements'],
+            'activities.view' => ['label' => 'View activities', 'module' => 'Activities'],
+            'activities.create' => ['label' => 'Create activities', 'module' => 'Activities'],
+            'activities.update' => ['label' => 'Edit activities', 'module' => 'Activities'],
+            'activities.activate' => ['label' => 'Activate or deactivate activities', 'module' => 'Activities'],
+            'activities.delete' => ['label' => 'Delete activities', 'module' => 'Activities'],
         ];
     }
 
