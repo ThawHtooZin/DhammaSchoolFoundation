@@ -142,11 +142,21 @@ export default function CartPage() {
                       </p>
                       <button
                         type="button"
+                        aria-label={`Remove ${item.name} from cart`}
                         disabled={cartSaving}
                         onClick={() => removeItem(item.id)}
-                        className="mt-1 text-sm text-red-700 underline-offset-2 hover:underline disabled:opacity-50"
+                        className="mt-1 inline-flex rounded p-1 text-red-700 hover:bg-red-50 disabled:opacity-50"
                       >
-                        Remove
+                        <svg
+                          aria-hidden="true"
+                          className="h-5 w-5"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path d="M20 6h-3.155a.949.949 0 0 0-.064-.125l-1.7-2.124A1.989 1.989 0 0 0 13.519 3h-3.038a1.987 1.987 0 0 0-1.562.75l-1.7 2.125A.949.949 0 0 0 7.155 6H4a1 1 0 0 0 0 2h1v11a2 2 0 0 0 1.994 2h10.011A2 2 0 0 0 19 19V8h1a1 1 0 0 0 0-2zm-9.519-1h3.038l.8 1H9.681zm6.524 14H7V8h10z" />
+                          <path d="M14 18a1 1 0 0 1-1-1v-7a1 1 0 0 1 2 0v7a1 1 0 0 1-1 1zM10 18a1 1 0 0 1-1-1v-7a1 1 0 0 1 2 0v7a1 1 0 0 1-1 1z" />
+                        </svg>
                       </button>
                     </div>
                   </article>
