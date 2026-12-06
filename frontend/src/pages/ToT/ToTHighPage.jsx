@@ -1,12 +1,5 @@
-import PageLayout from "../../components/PageLayout";
+import ToTSectionPage from './ToTSectionPage.jsx'
 
-const ToTHighPage = () => {
-  return (
-    <PageLayout
-      title="High School Video Lessons"
-      breadcrumbItems={["ToT", "High"]}
-    />
-  );
-};
-
-export default ToTHighPage;
+export default function ToTHighPage() {
+  return <ToTSectionPage section="high" title="High" />
+}

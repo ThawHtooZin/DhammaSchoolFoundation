@@ -20,6 +20,8 @@ import PaymentPage from './pages/PaymentPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import OrdersPage from './pages/OrdersPage.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
+import ToTGradeDetailPage from './pages/ToT/ToTGradeDetailPage.jsx'
+import ToTLessonDetailPage from './pages/ToT/ToTLessonDetailPage.jsx'
 
 function App() {
   const { pathname } = useLocation()
@@ -36,6 +38,8 @@ function App() {
       [/^\/tot\/totprimary$/, 'Primary School'],
       [/^\/tot\/totmiddle$/, 'Middle School'],
       [/^\/tot\/tothigh$/, 'High School'],
+      [/^\/tot\/grade\/[^/]+$/, 'Grade Lessons'],
+      [/^\/tot\/grade\/[^/]+\/lesson\/[^/]+$/, 'Lesson'],
       [/^\/media\/photos$/, 'Photo Gallery'],
       [/^\/media\/videos$/, 'Videos & Sermons'],
       [/^\/media\/publications$/, 'Publications'],
@@ -94,6 +98,8 @@ function App() {
       <Route path="/tot/totprimary" element={<ToTPrimaryPage />} />
       <Route path="/tot/totmiddle" element={<ToTMiddlePage />} />
       <Route path="/tot/tothigh" element={<ToTHighPage />} />
+      <Route path="/tot/grade/:gradeId" element={<ToTGradeDetailPage />} />
+      <Route path="/tot/grade/:gradeId/lesson/:lessonId" element={<ToTLessonDetailPage />} />
 
       {/* Media */}
       <Route path="/media/photos" element={<PhotoGalleryPage />} />

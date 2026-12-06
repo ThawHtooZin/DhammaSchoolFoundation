@@ -76,6 +76,27 @@
                 <span>Announcements</span>
             </a>
         @endcan
+        @canany(['tot-grades.view', 'tot-lessons.view'])
+            <div>
+                <p id="tot-management-nav-label" class="admin-nav-label">ToT Management</p>
+                <div class="admin-nav" role="group" aria-labelledby="tot-management-nav-label">
+                    @can('tot-grades.view')
+                        <a @class(['active' => request()->routeIs('admin.tot.grades.*')])
+                            href="{{ route('admin.tot.grades.index') }}">
+                            <span class="admin-nav-icon" aria-hidden="true">G</span>
+                            <span>ToT Grades</span>
+                        </a>
+                    @endcan
+                    @can('tot-lessons.view')
+                        <a @class(['active' => request()->routeIs('admin.tot.lessons.*')])
+                            href="{{ route('admin.tot.lessons.index') }}">
+                            <span class="admin-nav-icon" aria-hidden="true">L</span>
+                            <span>ToT Lessons</span>
+                        </a>
+                    @endcan
+                </div>
+            </div>
+        @endcanany
         @can('activities.view')
             <a @class(['active' => request()->routeIs('admin.activities.*')])
                 href="{{ route('admin.activities.index') }}">

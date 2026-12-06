@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Support\TotSection;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class TotGradeResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'section' => $this->section,
+            'section_label' => TotSection::label($this->section),
+            'title' => $this->title,
+            'description' => $this->description,
+            'lesson_count' => $this->lessons()->where('is_published', true)->count(),
+            'sort_order' => $this->sort_order,
+            'is_published' => $this->is_published,
+        ];
+    }
+}

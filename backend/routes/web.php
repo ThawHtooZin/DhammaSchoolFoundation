@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\PaymentSlipController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\TotGradeController;
+use App\Http\Controllers\Admin\TotLessonController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,7 +27,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [ManagementAuthController::class, 'destroy'])->name('logout');
 
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view|announcements.view|activities.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view')
             ->name('dashboard');
 
         Route::get('/activities', [ActivityController::class, 'index'])
@@ -159,6 +161,74 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('paymentMethod')
             ->middleware('permission:payment-methods.view')
             ->name('payment-methods.show');
+
+        Route::get('/tot/grades', [TotGradeController::class, 'index'])
+            ->middleware('permission:tot-grades.view')
+            ->name('tot.grades.index');
+        Route::get('/tot/grades/create', [TotGradeController::class, 'create'])
+            ->middleware('permission:tot-grades.create')
+            ->name('tot.grades.create');
+        Route::post('/tot/grades', [TotGradeController::class, 'store'])
+            ->middleware('permission:tot-grades.create')
+            ->name('tot.grades.store');
+        Route::get('/tot/grades/{grade}', [TotGradeController::class, 'show'])
+            ->whereNumber('grade')
+            ->middleware('permission:tot-grades.view')
+            ->name('tot.grades.show');
+        Route::get('/tot/grades/{grade}/edit', [TotGradeController::class, 'edit'])
+            ->whereNumber('grade')
+            ->middleware('permission:tot-grades.update')
+            ->name('tot.grades.edit');
+        Route::patch('/tot/grades/{grade}', [TotGradeController::class, 'update'])
+            ->whereNumber('grade')
+            ->middleware('permission:tot-grades.update')
+            ->name('tot.grades.update');
+        Route::post('/tot/grades/{grade}/publication', [TotGradeController::class, 'updateStatus'])
+            ->whereNumber('grade')
+            ->middleware('permission:tot-grades.publish')
+            ->name('tot.grades.publication');
+        Route::post('/tot/grades/{grade}/reorder', [TotGradeController::class, 'reorder'])
+            ->whereNumber('grade')
+            ->middleware('permission:tot-grades.reorder')
+            ->name('tot.grades.reorder');
+        Route::delete('/tot/grades/{grade}', [TotGradeController::class, 'destroy'])
+            ->whereNumber('grade')
+            ->middleware('permission:tot-grades.delete')
+            ->name('tot.grades.destroy');
+
+        Route::get('/tot/lessons', [TotLessonController::class, 'index'])
+            ->middleware('permission:tot-lessons.view')
+            ->name('tot.lessons.index');
+        Route::get('/tot/lessons/create', [TotLessonController::class, 'create'])
+            ->middleware('permission:tot-lessons.create')
+            ->name('tot.lessons.create');
+        Route::post('/tot/lessons', [TotLessonController::class, 'store'])
+            ->middleware('permission:tot-lessons.create')
+            ->name('tot.lessons.store');
+        Route::get('/tot/lessons/{lesson}', [TotLessonController::class, 'show'])
+            ->whereNumber('lesson')
+            ->middleware('permission:tot-lessons.view')
+            ->name('tot.lessons.show');
+        Route::get('/tot/lessons/{lesson}/edit', [TotLessonController::class, 'edit'])
+            ->whereNumber('lesson')
+            ->middleware('permission:tot-lessons.update')
+            ->name('tot.lessons.edit');
+        Route::patch('/tot/lessons/{lesson}', [TotLessonController::class, 'update'])
+            ->whereNumber('lesson')
+            ->middleware('permission:tot-lessons.update')
+            ->name('tot.lessons.update');
+        Route::post('/tot/lessons/{lesson}/publication', [TotLessonController::class, 'updateStatus'])
+            ->whereNumber('lesson')
+            ->middleware('permission:tot-lessons.publish')
+            ->name('tot.lessons.publication');
+        Route::post('/tot/lessons/{lesson}/reorder', [TotLessonController::class, 'reorder'])
+            ->whereNumber('lesson')
+            ->middleware('permission:tot-lessons.reorder')
+            ->name('tot.lessons.reorder');
+        Route::delete('/tot/lessons/{lesson}', [TotLessonController::class, 'destroy'])
+            ->whereNumber('lesson')
+            ->middleware('permission:tot-lessons.delete')
+            ->name('tot.lessons.destroy');
 
         Route::get('/users', [NormalUserController::class, 'index'])
             ->middleware('permission:users.view')

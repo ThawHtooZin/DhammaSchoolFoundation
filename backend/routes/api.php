@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentSlipController;
+use App\Http\Controllers\Api\TotController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:5,1')->group(function () {
@@ -30,6 +31,18 @@ Route::get('/activities', [ActivityController::class, 'index'])->name('api.activ
 Route::get('/activities/{activity}', [ActivityController::class, 'show'])
     ->whereNumber('activity')
     ->name('api.activities.show');
+
+Route::get('/tot/sections', [TotController::class, 'sections'])->name('api.tot.sections');
+Route::get('/tot/grades', [TotController::class, 'grades'])->name('api.tot.grades.index');
+Route::get('/tot/grades/{grade}', [TotController::class, 'grade'])
+    ->whereNumber('grade')
+    ->name('api.tot.grades.show');
+Route::get('/tot/grades/{grade}/lessons', [TotController::class, 'gradeLessons'])
+    ->whereNumber('grade')
+    ->name('api.tot.grades.lessons');
+Route::get('/tot/lessons/{lesson}', [TotController::class, 'lesson'])
+    ->whereNumber('lesson')
+    ->name('api.tot.lessons.show');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'currentUser']);
