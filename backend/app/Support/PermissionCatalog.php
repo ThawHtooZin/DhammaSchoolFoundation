@@ -43,6 +43,18 @@ class PermissionCatalog
             'activities.update' => ['label' => 'Edit activities', 'module' => 'Activities'],
             'activities.activate' => ['label' => 'Activate or deactivate activities', 'module' => 'Activities'],
             'activities.delete' => ['label' => 'Delete activities', 'module' => 'Activities'],
+            'tot-grades.view' => ['label' => 'View ToT grades', 'module' => 'ToT'],
+            'tot-grades.create' => ['label' => 'Create ToT grades', 'module' => 'ToT'],
+            'tot-grades.update' => ['label' => 'Edit ToT grades', 'module' => 'ToT'],
+            'tot-grades.publish' => ['label' => 'Publish or unpublish ToT grades', 'module' => 'ToT'],
+            'tot-grades.delete' => ['label' => 'Delete ToT grades', 'module' => 'ToT'],
+            'tot-grades.reorder' => ['label' => 'Reorder ToT grades', 'module' => 'ToT'],
+            'tot-lessons.view' => ['label' => 'View ToT lessons', 'module' => 'ToT'],
+            'tot-lessons.create' => ['label' => 'Create ToT lessons', 'module' => 'ToT'],
+            'tot-lessons.update' => ['label' => 'Edit ToT lessons', 'module' => 'ToT'],
+            'tot-lessons.publish' => ['label' => 'Publish or unpublish ToT lessons', 'module' => 'ToT'],
+            'tot-lessons.delete' => ['label' => 'Delete ToT lessons', 'module' => 'ToT'],
+            'tot-lessons.reorder' => ['label' => 'Reorder ToT lessons', 'module' => 'ToT'],
         ];
     }
 

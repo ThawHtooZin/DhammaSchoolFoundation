@@ -1,12 +1,5 @@
-import PageLayout from "../../components/PageLayout";
+import ToTSectionPage from './ToTSectionPage.jsx'
 
-const ToTMiddlePage = () => {
-  return (
-    <PageLayout
-      title="Middle School Video Lessons"
-      breadcrumbItems={["ToT", "Middle"]}
-    />
-  );
-};
-
-export default ToTMiddlePage;
+export default function ToTMiddlePage() {
+  return <ToTSectionPage section="middle" title="Middle" />
+}

@@ -74,3 +74,53 @@ php artisan management:create-admin
 
 This command creates a new record in `management_accounts`; it never promotes a public user from
 `users`. Public login, registration, and API authentication remain unchanged.
+
+## ToT Grades and Lessons
+
+### Dashboard
+
+The management dashboard provides grade and lesson management at:
+
+- `/admin/tot/grades`
+- `/admin/tot/lessons`
+
+Routes require the management guard and the matching `tot-grades.*` or `tot-lessons.*`
+permissions. Update, publication, and ordering are separate actions: `*.update` edits content,
+`*.publish` controls public visibility, and `*.reorder` changes display order. Assign each action
+permission independently when creating roles.
+
+Grades use their section, title, and optional description; there is no numeric grade-number field.
+Use `sort_order` to control grade display order.
+
+### Lesson media
+
+Each lesson must use exactly one media source:
+
+- **Uploaded video**: MP4 or WebM, stored on Laravel's `public` disk in `tot-lessons/`.
+- **YouTube**: a supported YouTube watch, short, or embed URL; the application normalizes it to a
+  trusted embed URL and rejects other hosts.
+
+The upload limit is controlled by `TOT_VIDEO_MAX_KB` and defaults to `102400` KB. Set up the public
+storage symlink with `php artisan storage:link`. When editing an uploaded lesson, no replacement
+file is required unless changing to uploaded-video media without an existing video.
+
+### Public API
+
+All endpoints are unauthenticated and expose published content only:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/tot/sections` | Fixed Primary, Middle, and High sections |
+| `GET` | `/api/tot/grades` | Published grades; supports `section`, `search`, `page`, and `per_page` |
+| `GET` | `/api/tot/grades/{grade}` | Published grade details and ordered published lessons |
+| `GET` | `/api/tot/grades/{grade}/lessons` | Published lessons for a published grade |
+| `GET` | `/api/tot/lessons/{lesson}` | Published lesson, media URL, parent grade, and previous/next lessons |
+
+Collections follow the existing `data`, `links`, and `meta` response convention. Unpublished
+grades and lessons return 404 on detail routes and are excluded from public collections.
+
+### Verification
+
+From the backend directory, run `php artisan test`. From the frontend directory, run `npm test`,
+`npm run lint`, and `npm run build`. For the complete dashboard-to-public and responsive browser
+checklist, see [`specs/006-tot-course-lessons/quickstart.md`](../../specs/006-tot-course-lessons/quickstart.md).

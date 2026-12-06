@@ -8,7 +8,7 @@
     <style>
         :root {
             color-scheme: light;
-            --dsf-green: #14532d;
+            --dsf-green: #126B36;
             --dsf-green-dark: #0e542a;
             --light-green: #05c150;
             --ink: #1f2937;
