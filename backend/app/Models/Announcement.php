@@ -6,9 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['title', 'content', 'image', 'status', 'publish_at', 'created_by'])]
+#[Fillable(['title', 'content', 'thumbnail', 'status', 'publish_at', 'created_by'])]
 class Announcement extends Model
 {
     use HasFactory;
@@ -26,12 +27,22 @@ class Announcement extends Model
         return $this->belongsTo(ManagementAccount::class, 'created_by');
     }
 
-    public function imageUrl(): ?string
+    public function media(): MorphMany
     {
-        if ($this->image && Storage::disk('public')->exists($this->image)) {
-            return url(Storage::disk('public')->url($this->image));
+        return $this->morphMany(ContentMedia::class, 'owner')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function thumbnailUrl(): ?string
+    {
+        if ($this->thumbnail && Storage::disk('public')->exists($this->thumbnail)) {
+            return url(Storage::disk('public')->url($this->thumbnail));
         }
 
         return null;
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->thumbnailUrl();
     }
 }

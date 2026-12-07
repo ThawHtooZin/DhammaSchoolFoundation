@@ -5,9 +5,12 @@ namespace App\Http\Requests\Admin;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Support\YouTubeUrl;
 use Illuminate\Validation\Rule;
+use App\Http\Requests\Admin\Concerns\ValidatesContentMedia;
 
 class UpdateActivityRequest extends FormRequest
 {
+    use ValidatesContentMedia;
+
     public function authorize(): bool
     {
         return true;
@@ -18,10 +21,15 @@ class UpdateActivityRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:10000'],
-            'type' => ['required', Rule::in(['image', 'video'])],
-            'image_file' => ['exclude_unless:type,image', 'nullable', 'image', 'max:5120'],
+            'type' => ['nullable', Rule::in(['image', 'video'])],
+            'media_files' => ['sometimes', 'array', 'max:20'],
+            'media_files.*' => ['file'],
+            'media_order' => ['sometimes', 'array'],
+            'media_order.*' => ['integer', 'min:0'],
+            'thumbnail_selection' => ['nullable', 'string', 'max:64'],
+            'remove_media_ids' => ['sometimes', 'array'],
+            'remove_media_ids.*' => ['integer', 'min:1'],
             'file_url' => [
-                'exclude_unless:type,video',
                 'nullable',
                 'url',
                 'max:2048',
@@ -31,14 +39,13 @@ class UpdateActivityRequest extends FormRequest
                     }
                 },
             ],
-            'remove_image' => ['sometimes', 'boolean'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'image_file.max' => 'Image must be 5 MB or smaller.',
+            'media_files.max' => 'A post can contain no more than 20 attachments.',
         ];
     }
 }

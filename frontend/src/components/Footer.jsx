@@ -18,16 +18,16 @@ const Footer = () => {
                     </div>
 
                     {/* Contact Info */}
-                    <div className="md:col-span-4 space-y-1.5 text-left lg:text-center">
+                    <div className="min-w-0 space-y-1.5 text-left md:col-span-4 lg:text-center">
                         <p className="font-semibold text-2xl mb-2">{t("FooterContactInfo")}</p>
-                        <div className="grid gap-1 text-base">
+                        <div className="grid min-w-0 grid-cols-1 gap-1 text-base">
                             <span>+95 9 755 944 247</span>
-                            <span>Contact@DhammaSchoolFoundation.com</span>
+                            <span className="[overflow-wrap:anywhere]">Contact@DhammaSchoolFoundation.com</span>
                             <a
                                 href="https://www.DhammaSchoolFoundation.com"
                                 target="_blank"
                                 rel="noreferrer"
-                                className=" hover:underline"
+                                className="[overflow-wrap:anywhere] hover:underline"
                             >
                                 DhammaSchoolFoundation.com
                             </a>

@@ -34,14 +34,22 @@ class ActivityManagementTest extends TestCase
             'title' => 'Community clean-up',
             'description' => 'Volunteers cleaned the school grounds.',
             'type' => 'image',
-            'image_file' => UploadedFile::fake()->image('clean-up.jpg'),
+            'media_files' => [
+                UploadedFile::fake()->image('clean-up.jpg'),
+                UploadedFile::fake()->create('clean-up.mp4', 2, 'video/mp4'),
+            ],
+            'media_order' => ['upload:0' => 0, 'upload:1' => 1],
+            'thumbnail_selection' => 'upload:0',
         ])->assertRedirect();
 
         $activity = Activity::query()->where('title', 'Community clean-up')->firstOrFail();
         $this->assertSame('image', $activity->type);
         $this->assertTrue($activity->status);
         Storage::disk('public')->assertExists($activity->file_url);
-        $imagePath = $activity->file_url;
+        $this->assertCount(2, $activity->media);
+        $this->assertSame($activity->media[0]->storage_path, $activity->thumbnail);
+        $imagePath = $activity->media[0]->storage_path;
+        $videoPath = $activity->media[1]->storage_path;
 
         $this->get(route('admin.activities.show', $activity))
             ->assertOk()
@@ -54,13 +62,18 @@ class ActivityManagementTest extends TestCase
             'description' => '',
             'type' => 'video',
             'file_url' => $videoUrl,
+            'remove_media_ids' => $activity->media->pluck('id')->all(),
+            'thumbnail_selection' => '',
         ])->assertRedirect(route('admin.activities.show', $activity));
 
         $activity->refresh();
         $this->assertSame('video', $activity->type);
         $this->assertSame($videoUrl, $activity->file_url);
         $this->assertNull($activity->description);
+        $this->assertNull($activity->thumbnail);
+        $this->assertCount(1, $activity->media);
         Storage::disk('public')->assertMissing($imagePath);
+        Storage::disk('public')->assertMissing($videoPath);
         $this->get(route('admin.activities.show', $activity))
             ->assertOk()
             ->assertSee($videoUrl);
@@ -108,8 +121,8 @@ class ActivityManagementTest extends TestCase
         $this->post(route('admin.activities.store'), [
             'title' => 'Invalid image upload',
             'type' => 'image',
-            'image_file' => UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain'),
-        ])->assertSessionHasErrors('image_file');
+            'media_files' => [UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain')],
+        ])->assertSessionHasErrors('media_files.0');
 
         $this->post(route('admin.activities.store'), [
             'title' => 'Invalid video URL',

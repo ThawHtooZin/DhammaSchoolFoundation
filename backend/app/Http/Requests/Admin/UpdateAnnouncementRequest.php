@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\ValidatesContentMedia;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAnnouncementRequest extends FormRequest
 {
+    use ValidatesContentMedia;
+
     public function authorize(): bool
     {
         return true;
@@ -16,8 +19,13 @@ class UpdateAnnouncementRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string', 'max:20000'],
-            'image' => ['nullable', 'image', 'max:5120'],
-            'remove_image' => ['sometimes', 'boolean'],
+            'media_files' => ['sometimes', 'array', 'max:20'],
+            'media_files.*' => ['file'],
+            'media_order' => ['sometimes', 'array'],
+            'media_order.*' => ['integer', 'min:0'],
+            'thumbnail_selection' => ['nullable', 'string', 'max:64'],
+            'remove_media_ids' => ['sometimes', 'array'],
+            'remove_media_ids.*' => ['integer', 'min:1'],
             'status' => ['required', 'boolean'],
             'publish_at' => ['nullable', 'date'],
         ];
@@ -26,7 +34,7 @@ class UpdateAnnouncementRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'image.max' => 'Image must be 5 MB or smaller.',
+            'media_files.max' => 'A post can contain no more than 20 attachments.',
         ];
     }
 }

@@ -29,6 +29,8 @@ class AnnouncementController extends Controller
     {
         abort_unless((bool) $announcement->status, 404);
 
+        $announcement->load('media');
+
         return new AnnouncementResource($announcement);
     }
 }

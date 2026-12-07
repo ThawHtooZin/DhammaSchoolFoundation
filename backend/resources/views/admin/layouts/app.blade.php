@@ -77,6 +77,18 @@
         .form-field { display: grid; gap: 6px; }
         .form-field.full { grid-column: 1 / -1; }
         .form-field label { color: #374151; font-size: 12px; font-weight: 650; }
+        .content-media-list { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+        .content-media-row {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px;
+            border: 1px solid var(--line); border-radius: 8px; background: #f9faf9;
+        }
+        .content-media-row label { display: inline-flex; align-items: center; gap: 6px; }
+        .content-media-row input[type="number"] { width: 76px; min-height: 34px; padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 6px; }
+        .content-media-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px; margin-top: 24px;
+        }
+        .content-media-grid > div { min-width: 0; }
         .form-control {
             width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 7px;
             background: #fff; color: var(--ink); outline: none;
@@ -162,6 +174,7 @@
             .card-body { padding: 17px; }
             .permission-toolbar { align-items: flex-start; flex-direction: column; gap: 4px; }
             .permission-grid { grid-template-columns: 1fr; }
+            .content-media-grid { grid-template-columns: 1fr; }
         }
     </style>
     @stack('styles')

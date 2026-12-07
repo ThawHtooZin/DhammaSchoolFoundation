@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { useLanguage } from "../../i18n/useLanguage.js"
 import { fetchAnnouncements } from "../../services/announcementsApi.js"
 import { PublicImage } from "../PublicContentMedia.jsx"
+import { getPublicContentThumbnail } from "../../utils/publicContentCards.js"
 
 function AnnouncementSection() {
   const { t } = useLanguage()
@@ -70,16 +71,19 @@ function AnnouncementSection() {
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-13">
-          {announcements.map((announcement) => (
+          {announcements.map((announcement) => {
+            const thumbnail = getPublicContentThumbnail(announcement)
+
+            return (
             <article
               key={announcement.id}
               className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
             >
-              {announcement.image_url ? (
+              {thumbnail ? (
                 <PublicImage
                   alt={announcement.title}
-                  className="aspect-video w-full object-cover"
-                  src={announcement.image_url}
+                  className="aspect-video w-full bg-white object-contain"
+                  src={thumbnail}
                 />
               ) : (
                 <div className="flex aspect-video items-center justify-center bg-green-50 text-sm font-medium text-green-800">
@@ -87,11 +91,11 @@ function AnnouncementSection() {
                 </div>
               )}
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="line-clamp-2 min-h-12 font-serif text-lg font-bold leading-6 text-green-700">
+                <h3 className="line-clamp-2 min-h-14 font-serif text-lg font-bold leading-7 text-green-700">
                   {announcement.title}
                 </h3>
                 {announcement.content && (
-                  <p className="mt-2 line-clamp-4 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 line-clamp-4 text-sm leading-7 text-slate-600">
                     {announcement.content}
                   </p>
                 )}
@@ -107,7 +111,8 @@ function AnnouncementSection() {
                 </footer>
               </div>
             </article>
-          ))}
+            )
+          })}
         </div>
       )}
     </section>

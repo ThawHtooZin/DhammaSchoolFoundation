@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PageLayout from '../components/PageLayout.jsx'
 import { PublicImage } from '../components/PublicContentMedia.jsx'
 import { fetchAnnouncements } from '../services/announcementsApi.js'
+import { getPublicContentThumbnail } from '../utils/publicContentCards.js'
 
 function formatDate(value) {
   if (!value) return ''
@@ -41,7 +42,7 @@ export default function AnnouncementPage() {
 
   return (
     <PageLayout title="Announcements" breadcrumbItems={['Announcements']}>
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section className="px-2 py-10 md:px-10 lg:px-42 xl:px-52">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-green-950">Announcements</h1>
@@ -87,14 +88,17 @@ export default function AnnouncementPage() {
           </div>
         ) : (
           <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {announcements.map((announcement) => (
+            <div className="grid gap-5 md:grid-cols-3">
+              {announcements.map((announcement) => {
+                const thumbnail = getPublicContentThumbnail(announcement)
+
+                return (
                 <article key={announcement.id} className="overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm">
-                  {announcement.image_url ? (
+                  {thumbnail ? (
                     <PublicImage
                       alt={announcement.title}
-                      className="aspect-[16/9] w-full object-cover"
-                      src={announcement.image_url}
+                      className="aspect-[16/9] w-full bg-white object-contain"
+                      src={thumbnail}
                     />
                   ) : (
                     <div className="flex aspect-[16/9] items-center justify-center bg-green-50 text-sm font-medium text-green-800">
@@ -105,9 +109,9 @@ export default function AnnouncementPage() {
                     <p className="text-xs font-semibold uppercase tracking-wide text-green-700">
                       {formatDate(announcement.publish_at || announcement.created_at)}
                     </p>
-                    <h2 className="mt-2 text-lg font-bold text-green-950">{announcement.title}</h2>
+                    <h2 className="mt-2 text-lg font-bold leading-7 text-green-950">{announcement.title}</h2>
                     {announcement.content && (
-                      <p className="mt-2 line-clamp-3 text-sm leading-6 text-gray-600">{announcement.content}</p>
+                      <p className="mt-2 line-clamp-3 text-sm leading-7 text-gray-600">{announcement.content}</p>
                     )}
                     <Link
                       className="mt-4 inline-flex rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-white hover:bg-green-900"
@@ -117,7 +121,8 @@ export default function AnnouncementPage() {
                     </Link>
                   </div>
                 </article>
-              ))}
+                )
+              })}
             </div>
             {meta?.last_page > 1 && (
               <nav aria-label="Announcement pagination" className="mt-8 flex items-center justify-center gap-3">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PageLayout from '../components/PageLayout.jsx'
 import { PublicImage, YouTubeEmbed } from '../components/PublicContentMedia.jsx'
 import { fetchActivities } from '../services/activitiesApi.js'
+import { getPublicContentThumbnail } from '../utils/publicContentCards.js'
 
 export default function ActivitiesPage() {
   const [activities, setActivities] = useState([])
@@ -34,7 +35,7 @@ export default function ActivitiesPage() {
 
   return (
     <PageLayout title="Activities" breadcrumbItems={['Activities']}>
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section className="px-2 py-10 md:px-10 lg:px-42 xl:px-52">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-green-950">Activities</h1>
@@ -72,18 +73,15 @@ export default function ActivitiesPage() {
           <div className="rounded-2xl border border-green-100 bg-white px-6 py-12 text-center text-gray-600">No activities are available right now.</div>
         ) : (
           <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {activities.map((activity) => (
+            <div className="grid gap-5 md:grid-cols-3">
+              {activities.map((activity) => {
+                const thumbnail = getPublicContentThumbnail(activity)
+
+                return (
                 <article key={activity.id} className="overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm">
-                  {activity.media_type === 'image' ? (
-                    activity.image_url ? (
-                      <PublicImage alt={activity.title} className="aspect-[16/9] w-full object-cover" src={activity.image_url} />
-                    ) : (
-                      <div className="flex aspect-[16/9] items-center justify-center bg-green-50 text-sm font-medium text-green-800">
-                        No image
-                      </div>
-                    )
-                  ) : activity.media_type === 'video' ? (
+                  {thumbnail ? (
+                    <PublicImage alt={activity.title} className="aspect-[16/9] w-full bg-white object-contain" src={thumbnail} />
+                  ) : activity.youtube_embed_url ? (
                     <YouTubeEmbed
                       embedUrl={activity.youtube_embed_url}
                       videoUrl={activity.video_url}
@@ -91,21 +89,22 @@ export default function ActivitiesPage() {
                     />
                   ) : (
                     <div className="flex aspect-[16/9] items-center justify-center bg-green-50 text-sm font-medium text-green-800">
-                      No media
+                      No media preview
                     </div>
                   )}
                   <div className="p-5">
                     <p className="text-xs font-semibold uppercase tracking-wide text-green-700">
                       {activity.created_at ? new Date(activity.created_at).toLocaleDateString() : ''}
                     </p>
-                    <h2 className="mt-2 text-lg font-bold text-green-950">{activity.title}</h2>
-                    {activity.description && <p className="mt-2 line-clamp-3 text-sm leading-6 text-gray-600">{activity.description}</p>}
+                    <h2 className="mt-2 text-lg font-bold leading-7 text-green-950">{activity.title}</h2>
+                    {activity.description && <p className="mt-2 line-clamp-3 text-sm leading-7 text-gray-600">{activity.description}</p>}
                     <Link className="mt-4 inline-flex rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-white hover:bg-green-900" to={`/activities/${activity.id}`}>
                       View activity
                     </Link>
                   </div>
                 </article>
-              ))}
+                )
+              })}
             </div>
             {meta?.last_page > 1 && (
               <nav aria-label="Activity pagination" className="mt-8 flex items-center justify-center gap-3">
