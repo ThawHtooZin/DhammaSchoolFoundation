@@ -21,9 +21,7 @@ export function PublicImage({ src, alt, className = '' }) {
 
 export function YouTubeEmbed({ embedUrl, videoUrl, title = 'Activity video' }) {
   const safeEmbedUrl = normalizeYouTubeEmbedUrl(embedUrl)
-  const safeVideoUrl = normalizeYouTubeEmbedUrl(videoUrl)
-    ? videoUrl
-    : null
+  const safeVideoUrl = normalizeYouTubeEmbedUrl(videoUrl) ? videoUrl : null
 
   if (!safeEmbedUrl) {
     return (

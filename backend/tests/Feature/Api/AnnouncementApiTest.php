@@ -19,9 +19,16 @@ class AnnouncementApiTest extends TestCase
         $visible = Announcement::query()->create([
             'title' => 'Published School News',
             'content' => 'Full public content.',
-            'image' => 'announcements/public.jpg',
+            'thumbnail' => 'announcements/public.jpg',
             'status' => true,
             'publish_at' => '2026-12-05 10:00:00',
+        ]);
+        $visible->media()->create([
+            'kind' => 'image',
+            'storage_path' => 'announcements/public.jpg',
+            'mime_type' => 'image/jpeg',
+            'file_size' => 5,
+            'sort_order' => 0,
         ]);
         Announcement::query()->create([
             'title' => 'Hidden School News',
@@ -36,16 +43,22 @@ class AnnouncementApiTest extends TestCase
             ->assertJsonMissing(['title' => 'Hidden School News'])
             ->assertJsonStructure([
                 'data' => [[
-                    'id', 'title', 'content', 'image_url', 'status',
+                    'id', 'title', 'content', 'thumbnail_url', 'image_url', 'status',
                     'publish_at', 'created_at', 'updated_at',
                 ]],
                 'links', 'meta',
             ]);
 
+        $this->getJson('/api/announcements')
+            ->assertJsonPath('data.0.thumbnail_url', url('/storage/announcements/public.jpg'))
+            ->assertJsonMissingPath('data.0.media');
         $this->getJson("/api/announcements/{$visible->id}")
             ->assertOk()
             ->assertJsonPath('data.id', $visible->id)
-            ->assertJsonPath('data.image_url', url('/storage/announcements/public.jpg'));
+            ->assertJsonPath('data.thumbnail_url', url('/storage/announcements/public.jpg'))
+            ->assertJsonPath('data.image_url', url('/storage/announcements/public.jpg'))
+            ->assertJsonPath('data.media.0.kind', 'image')
+            ->assertJsonPath('data.media.0.sort_order', 0);
 
         $hidden = Announcement::query()->where('status', false)->firstOrFail();
         $this->getJson("/api/announcements/{$hidden->id}")->assertNotFound();
@@ -78,12 +91,14 @@ class AnnouncementApiTest extends TestCase
         $announcement = Announcement::query()->create([
             'title' => 'No Media',
             'content' => 'Text only.',
-            'image' => 'announcements/missing.jpg',
+            'thumbnail' => 'announcements/missing.jpg',
             'status' => true,
         ]);
 
         $this->getJson("/api/announcements/{$announcement->id}")
             ->assertOk()
-            ->assertJsonPath('data.image_url', null);
+            ->assertJsonPath('data.thumbnail_url', null)
+            ->assertJsonPath('data.image_url', null)
+            ->assertJsonPath('data.media', []);
     }
 }

@@ -29,6 +29,8 @@ class ActivityController extends Controller
     {
         abort_unless((bool) $activity->status, 404);
 
+        $activity->load('media');
+
         return new ActivityResource($activity);
     }
 }

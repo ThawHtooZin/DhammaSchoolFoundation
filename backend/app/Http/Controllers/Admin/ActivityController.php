@@ -7,11 +7,10 @@ use App\Http\Requests\Admin\StoreActivityRequest;
 use App\Http\Requests\Admin\UpdateActivityRequest;
 use App\Http\Requests\Admin\UpdateActivityStatusRequest;
 use App\Models\Activity;
+use App\Services\ContentMediaManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use RuntimeException;
 
 class ActivityController extends Controller
 {
@@ -37,18 +36,23 @@ class ActivityController extends Controller
         return view('admin.activities.create');
     }
 
-    public function store(StoreActivityRequest $request): RedirectResponse
+    public function store(
+        StoreActivityRequest $request,
+        ContentMediaManager $mediaManager,
+    ): RedirectResponse
     {
-        $attributes = $request->safe()->except(['image_file', 'file_url']);
+        $attributes = $request->safe()->except([
+            'media_files',
+            'media_order',
+            'thumbnail_selection',
+            'remove_media_ids',
+            'file_url',
+            'type',
+        ]);
         $attributes['status'] = true;
-
-        if ($request->input('type') === 'image' && $request->hasFile('image_file')) {
-            $attributes['file_url'] = $this->storeImage($request);
-        } elseif ($request->input('type') === 'video') {
-            $attributes['file_url'] = $request->validated()['file_url'] ?? null;
-        }
-
-        $activity = Activity::query()->create($attributes);
+        $attributes['type'] = $request->input('type', 'image');
+        $activity = new Activity();
+        $mediaManager->create($activity, $attributes, $request);
 
         return redirect()->route('admin.activities.show', $activity)
             ->with('success', 'Activity created.');
@@ -56,38 +60,33 @@ class ActivityController extends Controller
 
     public function show(Activity $activity): View
     {
+        $activity->load('media');
+
         return view('admin.activities.show', compact('activity'));
     }
 
     public function edit(Activity $activity): View
     {
+        $activity->load('media');
+
         return view('admin.activities.edit', compact('activity'));
     }
 
-    public function update(UpdateActivityRequest $request, Activity $activity): RedirectResponse
+    public function update(
+        UpdateActivityRequest $request,
+        Activity $activity,
+        ContentMediaManager $mediaManager,
+    ): RedirectResponse
     {
-        $attributes = $request->safe()->except(['image_file', 'file_url', 'remove_image']);
-        $oldType = $activity->type;
-        $oldFileUrl = $activity->file_url;
-
-        if ($request->input('type') === 'image') {
-            if ($request->hasFile('image_file')) {
-                $attributes['file_url'] = $this->storeImage($request);
-            } elseif ($oldType !== 'image' || $request->boolean('remove_image')) {
-                $attributes['file_url'] = null;
-            }
-        } else {
-            $attributes['file_url'] = $request->validated()['file_url'] ?? null;
-        }
-
-        $activity->update($attributes);
-
-        if ($oldType === 'image'
-            && $oldFileUrl
-            && array_key_exists('file_url', $attributes)
-            && $attributes['file_url'] !== $oldFileUrl) {
-            $this->deleteImage($oldFileUrl);
-        }
+        $attributes = $request->safe()->except([
+            'media_files',
+            'media_order',
+            'thumbnail_selection',
+            'remove_media_ids',
+            'file_url',
+            'type',
+        ]);
+        $mediaManager->update($activity, $attributes, $request);
 
         return redirect()->route('admin.activities.show', $activity)
             ->with('success', 'Activity updated.');
@@ -103,33 +102,12 @@ class ActivityController extends Controller
             ->with('success', 'Activity status updated.');
     }
 
-    public function destroy(Activity $activity): RedirectResponse
+    public function destroy(Activity $activity, ContentMediaManager $mediaManager): RedirectResponse
     {
-        if ($activity->type === 'image' && $activity->file_url) {
-            $this->deleteImage($activity->file_url);
-        }
-
-        $activity->delete();
+        $mediaManager->deletePost($activity);
 
         return redirect()->route('admin.activities.index')
             ->with('success', 'Activity deleted.');
     }
 
-    private function storeImage(StoreActivityRequest|UpdateActivityRequest $request): string
-    {
-        $path = $request->file('image_file')->store('activities', 'public');
-
-        if (! is_string($path) || $path === '') {
-            throw new RuntimeException('The activity image could not be stored.');
-        }
-
-        return $path;
-    }
-
-    private function deleteImage(string $path): void
-    {
-        if (Storage::disk('public')->exists($path) && ! Storage::disk('public')->delete($path)) {
-            throw new RuntimeException('The activity image could not be removed.');
-        }
-    }
 }

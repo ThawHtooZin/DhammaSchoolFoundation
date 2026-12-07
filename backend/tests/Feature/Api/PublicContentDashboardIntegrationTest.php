@@ -21,9 +21,16 @@ class PublicContentDashboardIntegrationTest extends TestCase
         $announcement = Announcement::query()->create([
             'title' => 'Dashboard Announcement',
             'content' => 'Managed through the dashboard.',
-            'image' => 'announcements/published.jpg',
+            'thumbnail' => 'announcements/published.jpg',
             'status' => true,
             'publish_at' => '2026-12-05 10:00:00',
+        ]);
+        $announcement->media()->create([
+            'kind' => 'image',
+            'storage_path' => 'announcements/published.jpg',
+            'mime_type' => 'image/jpeg',
+            'file_size' => 5,
+            'sort_order' => 0,
         ]);
         $hiddenAnnouncement = Announcement::query()->create([
             'title' => 'Hidden Dashboard Announcement',

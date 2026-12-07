@@ -34,7 +34,7 @@ class ActivityApiTest extends TestCase
             ->assertJsonStructure([
                 'data' => [[
                     'id', 'title', 'description', 'media_type', 'image_url',
-                    'video_url', 'youtube_embed_url', 'created_at', 'updated_at',
+                    'thumbnail_url', 'video_url', 'youtube_embed_url', 'created_at', 'updated_at',
                 ]],
                 'links', 'meta',
             ]);
@@ -42,7 +42,9 @@ class ActivityApiTest extends TestCase
         $this->getJson("/api/activities/{$activeVideo->id}")
             ->assertOk()
             ->assertJsonPath('data.media_type', 'video')
-            ->assertJsonPath('data.youtube_embed_url', 'https://www.youtube.com/embed/abcd1234');
+            ->assertJsonPath('data.youtube_embed_url', 'https://www.youtube.com/embed/abcd1234')
+            ->assertJsonPath('data.media.0.kind', 'video')
+            ->assertJsonPath('data.media.0.url', 'https://youtu.be/abcd1234');
 
         $inactive = Activity::query()->where('status', false)->firstOrFail();
         $this->getJson("/api/activities/{$inactive->id}")->assertNotFound();
@@ -57,7 +59,15 @@ class ActivityApiTest extends TestCase
             'title' => 'Community Image',
             'type' => 'image',
             'file_url' => 'activities/community.jpg',
+            'thumbnail' => 'activities/community.jpg',
             'status' => true,
+        ]);
+        $image->media()->create([
+            'kind' => 'image',
+            'storage_path' => 'activities/community.jpg',
+            'mime_type' => 'image/jpeg',
+            'file_size' => 5,
+            'sort_order' => 0,
         ]);
         $invalidVideo = Activity::query()->create([
             'title' => 'Invalid Video',
@@ -70,11 +80,15 @@ class ActivityApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.media_type', 'image')
             ->assertJsonPath('data.image_url', url('/storage/activities/community.jpg'))
+            ->assertJsonPath('data.thumbnail_url', url('/storage/activities/community.jpg'))
+            ->assertJsonPath('data.media.0.url', url('/storage/activities/community.jpg'))
             ->assertJsonPath('data.video_url', null)
             ->assertJsonPath('data.youtube_embed_url', null);
 
         $this->getJson("/api/activities/{$invalidVideo->id}")
             ->assertOk()
+            ->assertJsonPath('data.media', [])
+            ->assertJsonPath('data.thumbnail_url', null)
             ->assertJsonPath('data.youtube_embed_url', null);
     }
 

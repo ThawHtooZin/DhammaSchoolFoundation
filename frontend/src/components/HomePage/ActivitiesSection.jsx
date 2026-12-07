@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { useLanguage } from "../../i18n/useLanguage.js"
 import { fetchLatestActivities } from "../../services/activitiesApi.js"
 import { PublicImage, YouTubeEmbed } from "../PublicContentMedia.jsx"
+import { getPublicContentThumbnail } from "../../utils/publicContentCards.js"
 
 function ActivitiesSection() {
   const { t } = useLanguage()
@@ -73,30 +74,31 @@ function ActivitiesSection() {
               : "mt-8 flex flex-wrap items-stretch justify-center gap-5 md:gap-13"
           }
         >
-          {activities.map((activity) => (
+          {activities.map((activity) => {
+            const thumbnail = getPublicContentThumbnail(activity)
+
+            return (
             <article
               key={activity.id}
               className={`flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)] ${
                 activities.length < 3 ? "md:w-[calc((100%-6.5rem)/3)]" : ""
               }`}
             >
-              {activity.media_type === "image" ? (
-                activity.image_url ? (
-                  <PublicImage alt={activity.title} className="aspect-video w-full object-cover" src={activity.image_url} />
-                ) : (
-                  <div className="flex aspect-video items-center justify-center bg-green-50 text-sm font-medium text-green-800">
-                    No image
-                  </div>
-                )
-              ) : (
+              {thumbnail ? (
+                <PublicImage alt={activity.title} className="aspect-video w-full bg-white object-contain" src={thumbnail} />
+              ) : activity.youtube_embed_url ? (
                 <YouTubeEmbed embedUrl={activity.youtube_embed_url} videoUrl={activity.video_url} title={`${activity.title} video`} />
+              ) : (
+                <div className="flex aspect-video items-center justify-center bg-green-50 text-sm font-medium text-green-800">
+                  No media preview
+                </div>
               )}
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="line-clamp-2 min-h-12 font-serif text-lg font-bold leading-6 text-green-700">
+                <h3 className="line-clamp-2 min-h-14 font-serif text-lg font-bold leading-7 text-green-700">
                   {activity.title}
                 </h3>
                 {activity.description && (
-                  <p className="mt-2 line-clamp-4 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 line-clamp-4 text-sm leading-7 text-slate-600">
                     {activity.description}
                   </p>
                 )}
@@ -110,7 +112,8 @@ function ActivitiesSection() {
                 </footer>
               </div>
             </article>
-          ))}
+            )
+          })}
         </div>
       )}
     </section>
