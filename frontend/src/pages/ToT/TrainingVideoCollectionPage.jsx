@@ -36,9 +36,7 @@ export default function TrainingVideoCollectionPage({ collectionId }) {
     <PageLayout title={title} breadcrumbItems={['Training', title]}>
       <TrainingContentContainer>
         <header className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-green-700">{t('Learning library')}</p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-green-950 sm:text-3xl">{t('Choose a school level')}</h2>
-          <p className="mt-3 leading-7 text-gray-600">{t('Browse video courses by school level.')}</p>
+          <h2 className="text-2xl font-bold tracking-tight text-green-950 sm:text-3xl">{t('Choose a school level')}</h2>
         </header>
         <div className="mt-8"><TrainingCategoryTabs /></div>
         <section id="video-course-list" role="tabpanel" aria-labelledby={`training-category-${category}`} className="mt-8">
@@ -56,9 +54,9 @@ export default function TrainingVideoCollectionPage({ collectionId }) {
           {status === 'ready' && courses.length > 0 && (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {courses.map((course) => (
-                <Link key={course.id} to={`${basePath}/${course.id}`} className="group overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-green-300 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800">
+                <Link key={course.id} to={`${basePath}/${course.id}/lessons${String(course.id) === '2' ? '/2' : ''}`} className="group overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-green-300 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800">
                   <img src={course.thumbnail_url || '/images/training-course-placeholder.svg'} alt="" loading="lazy" onError={(event) => { event.currentTarget.src = '/images/training-course-placeholder.svg' }} className="aspect-video w-full bg-green-50 object-cover" />
-                  <div className="p-5"><p className="text-xs font-semibold uppercase tracking-wide text-green-700">{t(course.section === 'high' ? 'High School' : course.section === 'middle' ? 'Middle' : 'Primary')}</p><h3 className="mt-2 text-lg font-bold leading-snug text-green-950 group-hover:text-green-800">{course.title}</h3>{course.description && <p className="mt-2 line-clamp-3 text-sm leading-6 text-gray-600">{course.description}</p>}<span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-green-800">{t('View course')} <span aria-hidden="true">→</span></span></div>
+                  <div className="p-5"><p className="text-xs font-semibold uppercase tracking-wide text-green-700">{t(course.section === 'high' ? 'High School' : course.section === 'middle' ? 'Middle' : 'Primary')}</p><h3 className="mt-2 text-lg font-bold leading-snug text-green-950 group-hover:text-green-800">{course.title}</h3><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-green-800">{t('View lessons')} <span aria-hidden="true">→</span></span></div>
                 </Link>
               ))}
             </div>
