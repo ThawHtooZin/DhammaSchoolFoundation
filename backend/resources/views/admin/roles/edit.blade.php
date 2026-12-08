@@ -12,7 +12,7 @@
     </div>
 
     @can('roles.update')
-        <section class="card" style="margin-bottom: 20px;">
+        <section class="card mb-5">
             <div class="card-header"><h2>Role details</h2></div>
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.roles.update', $role) }}">
@@ -22,7 +22,7 @@
                         <label for="name">Role name</label>
                         <input class="form-control" id="name" name="name" value="{{ old('name', $role->name) }}" maxlength="255" required>
                     </div>
-                    <div class="actions" style="margin-top: 18px;">
+                    <div class="actions mt-5">
                         <button class="button button-primary" type="submit">Save role</button>
                         <a class="button" href="{{ route('admin.roles.index') }}">Back to roles</a>
                     </div>

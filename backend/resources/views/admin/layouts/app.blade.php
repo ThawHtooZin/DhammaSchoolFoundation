@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') | Dhamma School Foundation</title>
+    @hasSection('body')
     <style>
         :root {
             color-scheme: light;
@@ -182,6 +183,9 @@
             .content-media-grid { grid-template-columns: 1fr; }
         }
     </style>
+    @else
+        @vite('resources/css/app.css')
+    @endif
     @stack('styles')
 </head>
 <body>
@@ -189,10 +193,15 @@
         @yield('body')
     @else
         <div class="admin-shell">
+            <a class="sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:px-4 focus:py-2 focus:text-ink focus:underline" href="#admin-main-content">Skip to main content</a>
             @include('layouts.admin-sidebar')
-            <main class="admin-main">
+            <main class="admin-main" id="admin-main-content" tabindex="-1">
                 <header class="admin-topbar">
-                    <p class="admin-topbar-title">@yield('page-title', 'Dashboard')</p>
+                    <div class="admin-topbar-context" aria-label="Page location">
+                        <span>Administration</span>
+                        <span aria-hidden="true">/</span>
+                        <p class="admin-topbar-title">@yield('page-title', 'Dashboard')</p>
+                    </div>
                     <div class="admin-account">
                         <span class="admin-account-name">{{ auth('management')->user()->name }}</span>
                         <form method="POST" action="{{ route('admin.logout') }}">
@@ -210,7 +219,7 @@
                     @endif
                     @if ($errors->any())
                         <div class="alert alert-error" role="alert">
-                            <ul style="margin: 0; padding-left: 18px;">
+                            <ul class="m-0 ps-[18px]">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach

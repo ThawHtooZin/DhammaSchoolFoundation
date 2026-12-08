@@ -13,7 +13,7 @@
 
     <section class="card">
         <form class="filter-row" method="GET" action="{{ route('admin.users.index') }}">
-            <div class="form-field" style="flex: 1 1 240px;">
+            <div class="form-field min-w-[240px] grow">
                 <label for="search">Search name or email</label>
                 <input class="form-control" id="search" name="search" type="search" value="{{ $filters['search'] ?? '' }}">
             </div>

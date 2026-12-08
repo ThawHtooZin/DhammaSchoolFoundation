@@ -38,7 +38,7 @@
     </div>
     <section class="card"><div class="card-body">
         @if ($activity->description)
-            <p style="white-space: pre-line;">{{ $activity->description }}</p>
+            <p class="whitespace-pre-line">{{ $activity->description }}</p>
         @endif
         <p><strong>Created:</strong> {{ $activity->created_at->format('Y-m-d H:i') }}</p>
         <p><strong>Last updated:</strong> {{ $activity->updated_at->format('Y-m-d H:i') }}</p>
@@ -46,11 +46,9 @@
             @forelse ($activity->media as $attachment)
                 <div>
                     @if ($attachment->kind === 'image' && $attachment->url())
-                        <img src="{{ $attachment->url() }}" alt="{{ $activity->title }} attachment"
-                            style="width: 100%; max-height: 320px; object-fit: contain;">
+                        <img src="{{ $attachment->url() }}" alt="{{ $activity->title }} attachment" class="max-h-80 w-full object-contain">
                     @elseif ($attachment->kind === 'video' && $attachment->storage_path && $attachment->url())
-                        <video src="{{ $attachment->url() }}" controls preload="metadata"
-                            style="width: 100%; max-height: 320px;"></video>
+                        <video src="{{ $attachment->url() }}" controls preload="metadata" class="max-h-80 w-full"></video>
                     @elseif ($attachment->url())
                         <a href="{{ $attachment->url() }}" target="_blank" rel="noopener noreferrer">
                             {{ $attachment->url() }}
@@ -62,8 +60,7 @@
                 </div>
             @empty
                 @if ($activity->type === 'image' && $activity->mediaUrl())
-                    <img src="{{ $activity->mediaUrl() }}" alt="{{ $activity->title }}"
-                        style="max-width: 480px; max-height: 360px; object-fit: contain;">
+                    <img src="{{ $activity->mediaUrl() }}" alt="{{ $activity->title }}" class="max-h-[22.5rem] max-w-[30rem] object-contain">
                 @elseif ($activity->type === 'video' && $activity->mediaUrl())
                     <p><strong>External video:</strong>
                         <a href="{{ $activity->mediaUrl() }}" target="_blank" rel="noopener noreferrer">

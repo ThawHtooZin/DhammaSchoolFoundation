@@ -14,7 +14,7 @@
         </div>
     </div>
     <section class="card"><div class="card-body">
-        <img src="{{ $item->imageUrl() }}" alt="{{ $item->name }}" style="max-width: 240px; max-height: 240px; object-fit: contain;">
+        <img src="{{ $item->imageUrl() }}" alt="{{ $item->name }}" class="max-h-60 max-w-60 object-contain">
         <p><strong>Category:</strong> {{ $item->category }}</p>
         <p>{{ $item->description }}</p>
         <p><strong>{{ number_format($item->price) }} MMK</strong></p>

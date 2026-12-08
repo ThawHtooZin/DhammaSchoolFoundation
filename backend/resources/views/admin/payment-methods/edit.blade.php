@@ -10,7 +10,7 @@
             @csrf
             @method('PATCH')
             @include('admin.payment-methods.partials.form')
-            <div class="actions" style="margin-top: 20px;">
+            <div class="actions mt-5">
                 <button class="button button-primary" type="submit">Save changes</button>
                 <a class="button" href="{{ route('admin.payment-methods.show', $paymentMethod) }}">Cancel</a>
             </div>

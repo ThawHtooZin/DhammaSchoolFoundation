@@ -60,7 +60,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="text-muted" style="margin: 0; padding: 14px 18px; border-top: 1px solid #eef0ef;">
+        <p class="text-muted m-0 border-t border-rule px-[18px] py-3.5">
             Reassign admin accounts from a role before deleting it.
         </p>
         <div class="pagination">{{ $roles->links() }}</div>

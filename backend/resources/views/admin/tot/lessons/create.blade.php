@@ -20,7 +20,7 @@
 <div class="form-field"><label for="sort_order">Sort order</label><input class="form-control" id="sort_order" name="sort_order" type="number" value="{{ old('sort_order',0) }}"></div>
 <div class="form-field"><label>Publication</label><label><input type="hidden" name="is_published" value="0"><input type="checkbox" name="is_published" value="1" @checked(old('is_published',1))> Published</label></div>
 </div>
-<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Create Lesson</button><a class="button" href="{{ route('admin.tot.lessons.index',['collection'=>$collection]) }}">Cancel</a></div>
+<div class="actions mt-5"><button class="button button-primary" type="submit">Create Lesson</button><a class="button" href="{{ route('admin.tot.lessons.index',['collection'=>$collection]) }}">Cancel</a></div>
 </form>
 </section>
 @endsection
