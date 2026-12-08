@@ -23,12 +23,15 @@ class TotController extends Controller
     public function grades(Request $request): AnonymousResourceCollection
     {
         $request->validate([
+            'collection' => ['nullable', 'in:student,teacher'],
             'section' => ['nullable', 'in:primary,middle,high'],
             'search' => ['nullable', 'string', 'max:255'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
+        $collection = $request->input('collection', 'student');
         $grades = TotGrade::query()
+            ->where('collection', $collection)
             ->where('is_published', true)
             ->when($request->filled('section'), fn ($query) => $query->where('section', $request->string('section')->toString()))
             ->when($request->filled('search'), function ($query) use ($request): void {
@@ -44,16 +47,16 @@ class TotController extends Controller
         return TotGradeResource::collection($grades);
     }
 
-    public function grade(TotGrade $grade): TotGradeDetailResource
+    public function grade(Request $request, TotGrade $grade): TotGradeDetailResource
     {
-        abort_unless((bool) $grade->is_published, 404);
+        abort_unless((bool) $grade->is_published && $grade->collection === $this->collection($request), 404);
 
         return new TotGradeDetailResource($grade);
     }
 
-    public function gradeLessons(TotGrade $grade): AnonymousResourceCollection
+    public function gradeLessons(Request $request, TotGrade $grade): AnonymousResourceCollection
     {
-        abort_unless((bool) $grade->is_published, 404);
+        abort_unless((bool) $grade->is_published && $grade->collection === $this->collection($request), 404);
 
         $lessons = $grade->lessons()
             ->where('is_published', true)
@@ -64,12 +67,20 @@ class TotController extends Controller
         return TotLessonResource::collection($lessons);
     }
 
-    public function lesson(TotLesson $lesson): TotLessonDetailResource
+    public function lesson(Request $request, TotLesson $lesson): TotLessonDetailResource
     {
         abort_unless((bool) $lesson->is_published, 404);
         $lesson->load('grade');
-        abort_unless((bool) $lesson->grade?->is_published, 404);
+        abort_unless((bool) $lesson->grade?->is_published && $lesson->grade?->collection === $this->collection($request), 404);
 
         return new TotLessonDetailResource($lesson);
+    }
+
+    private function collection(Request $request): string
+    {
+        $collection = $request->query('collection', 'student');
+        abort_unless(in_array($collection, ['student', 'teacher'], true), 404);
+
+        return $collection;
     }
 }

@@ -25,6 +25,7 @@ class TotManagementTest extends TestCase
             'tot-grades.view', 'tot-grades.create', 'tot-grades.update',
             'tot-grades.publish', 'tot-grades.delete', 'tot-grades.reorder',
         ]);
+        Storage::fake('public');
         $this->actingAs($admin, 'management');
 
         $this->get(route('admin.tot.grades.index'))->assertOk();
@@ -34,6 +35,7 @@ class TotManagementTest extends TestCase
             'description' => 'Primary lessons',
             'sort_order' => 1,
             'is_published' => '1',
+            'thumbnail_file' => UploadedFile::fake()->image('course.jpg'),
         ])->assertRedirect();
 
         $grade = TotGrade::query()->where('title', 'KG')->firstOrFail();
@@ -105,6 +107,7 @@ class TotManagementTest extends TestCase
             'section' => 'primary',
             'title' => 'KG',
             'description' => 'Kindergarten',
+            'thumbnail_file' => UploadedFile::fake()->image('kg.jpg'),
         ])->assertRedirect();
         $grade = TotGrade::query()->where('title', 'KG')->firstOrFail();
         $this->assertSame('Kindergarten', $grade->description);
@@ -158,6 +161,52 @@ class TotManagementTest extends TestCase
             ->assertSee('KG')
             ->assertDontSee('Early Learning')
             ->assertDontSee('Middle One');
+    }
+
+    public function test_collection_entry_pages_and_course_queries_are_scoped(): void
+    {
+        $admin = $this->managementAccountWith(['tot-grades.view', 'tot-grades.create', 'tot-grades.update', 'tot-lessons.view', 'tot-lessons.create']);
+        $this->actingAs($admin, 'management');
+        $student = TotGrade::query()->create(['collection' => 'student', 'section' => 'primary', 'title' => 'Student Course']);
+        $teacher = TotGrade::query()->create(['collection' => 'teacher', 'section' => 'primary', 'title' => 'Teacher Course']);
+
+        $this->get(route('admin.tot.student.index'))->assertOk()->assertSee('Student Course')->assertDontSee('Teacher Course');
+        $this->get(route('admin.tot.teacher.index'))->assertOk()->assertSee('Teacher Course')->assertDontSee('Student Course');
+        $this->get(route('admin.tot.grades.index', ['collection' => 'student']))->assertOk()->assertSee('Student Course')->assertDontSee('Teacher Course');
+        $this->get(route('admin.tot.grades.show', ['grade' => $teacher, 'collection' => 'student']))->assertNotFound();
+        $this->post(route('admin.tot.lessons.store', ['collection' => 'student']), [
+            'tot_grade_id' => $teacher->id,
+            'lesson_number' => 1,
+            'title' => 'Wrong collection lesson',
+            'media_type' => 'youtube',
+            'youtube_url' => 'https://youtu.be/abcd1234',
+        ])->assertSessionHasErrors('tot_grade_id');
+        $this->assertDatabaseMissing('tot_lessons', ['title' => 'Wrong collection lesson']);
+        $this->assertDatabaseHas('tot_grades', ['id' => $student->id, 'collection' => 'student']);
+    }
+
+    public function test_course_thumbnail_is_uploaded_and_preserved_when_edit_has_no_replacement(): void
+    {
+        Storage::fake('public');
+        $admin = $this->managementAccountWith(['tot-grades.create', 'tot-grades.update']);
+        $this->actingAs($admin, 'management');
+
+        $this->post(route('admin.tot.grades.store'), [
+            'section' => 'primary',
+            'title' => 'Thumbnail Course',
+            'thumbnail_file' => UploadedFile::fake()->image('course.jpg'),
+        ])->assertRedirect();
+        $course = TotGrade::query()->where('title', 'Thumbnail Course')->firstOrFail();
+        $this->assertNotNull($course->thumbnail_path);
+        Storage::disk('public')->assertExists($course->thumbnail_path);
+
+        $path = $course->thumbnail_path;
+        $this->patch(route('admin.tot.grades.update', $course), [
+            'section' => 'primary',
+            'title' => 'Thumbnail Course Updated',
+        ])->assertRedirect();
+        $this->assertSame($path, $course->fresh()->thumbnail_path);
+        Storage::disk('public')->assertExists($path);
     }
 
     public function test_grade_number_migration_preserves_existing_grade_content(): void

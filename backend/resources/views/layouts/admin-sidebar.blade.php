@@ -78,21 +78,22 @@
         @endcan
         @canany(['tot-grades.view', 'tot-lessons.view'])
             <div>
-                <p id="tot-management-nav-label" class="admin-nav-label">ToT Management</p>
+                <p id="tot-management-nav-label" class="admin-nav-label">Training Videos</p>
                 <div class="admin-nav" role="group" aria-labelledby="tot-management-nav-label">
                     @can('tot-grades.view')
-                        <a @class(['active' => request()->routeIs('admin.tot.grades.*')])
-                            href="{{ route('admin.tot.grades.index') }}">
+                        <a @class(['active' => request()->routeIs('admin.tot.student.index') || (request()->routeIs('admin.tot.grades.*') && request('collection', 'student') === 'student')])
+                            href="{{ route('admin.tot.student.index') }}">
                             <span class="admin-nav-icon" aria-hidden="true">G</span>
-                            <span>ToT Grades</span>
+                            <span>Student Teaching Videos</span>
                         </a>
+                        <a @class(['active' => request()->routeIs('admin.tot.teacher.index') || (request()->routeIs('admin.tot.grades.*') && request('collection') === 'teacher')]) href="{{ route('admin.tot.teacher.index') }}"><span class="admin-nav-icon" aria-hidden="true">T</span><span>Teacher Training Videos</span></a>
                     @endcan
                     @can('tot-lessons.view')
-                        <a @class(['active' => request()->routeIs('admin.tot.lessons.*')])
-                            href="{{ route('admin.tot.lessons.index') }}">
+                        <a @class(['active' => request()->routeIs('admin.tot.student.lessons') || (request()->routeIs('admin.tot.lessons.*') && request('collection', 'student') === 'student')]) href="{{ route('admin.tot.student.lessons') }}">
                             <span class="admin-nav-icon" aria-hidden="true">L</span>
-                            <span>ToT Lessons</span>
+                            <span>Student Video Lessons</span>
                         </a>
+                        <a @class(['active' => request()->routeIs('admin.tot.teacher.lessons') || (request()->routeIs('admin.tot.lessons.*') && request('collection') === 'teacher')]) href="{{ route('admin.tot.teacher.lessons') }}"><span class="admin-nav-icon" aria-hidden="true">L</span><span>Teacher Video Lessons</span></a>
                     @endcan
                 </div>
             </div>

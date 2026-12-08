@@ -20,9 +20,10 @@ class TotSidebarTest extends TestCase
 
         $this->get(route('admin.tot.grades.index'))
             ->assertOk()
-            ->assertSee('ToT Management')
-            ->assertSee('ToT Grades')
-            ->assertDontSee('ToT Lessons')
+            ->assertSee('Training Videos')
+            ->assertSee('Student Teaching Videos')
+            ->assertSee('Teacher Training Videos')
+            ->assertDontSee('Student Video Lessons')
             ->assertSee('class="active"', false);
     }
 
@@ -33,9 +34,10 @@ class TotSidebarTest extends TestCase
 
         $this->get(route('admin.tot.lessons.index'))
             ->assertOk()
-            ->assertSee('ToT Management')
-            ->assertSee('ToT Lessons')
-            ->assertDontSee('ToT Grades')
+            ->assertSee('Training Videos')
+            ->assertSee('Student Video Lessons')
+            ->assertSee('Teacher Video Lessons')
+            ->assertDontSee('Student Teaching Videos')
             ->assertSee('class="active"', false);
     }
 
@@ -46,9 +48,9 @@ class TotSidebarTest extends TestCase
 
         $this->get(route('admin.users.index'))
             ->assertOk()
-            ->assertDontSee('ToT Management')
-            ->assertDontSee('ToT Grades')
-            ->assertDontSee('ToT Lessons');
+            ->assertDontSee('Training Videos')
+            ->assertDontSee('Student Teaching Videos')
+            ->assertDontSee('Student Video Lessons');
     }
 
     public function test_tot_sidebar_group_shows_both_links_when_both_view_permissions_are_granted(): void
@@ -58,9 +60,11 @@ class TotSidebarTest extends TestCase
 
         $this->get(route('admin.tot.lessons.index'))
             ->assertOk()
-            ->assertSee('ToT Management')
-            ->assertSee('ToT Grades')
-            ->assertSee('ToT Lessons');
+            ->assertSee('Training Videos')
+            ->assertSee('Student Teaching Videos')
+            ->assertSee('Teacher Training Videos')
+            ->assertSee('Student Video Lessons')
+            ->assertSee('Teacher Video Lessons');
     }
 
     private function managementAccountWith(array $permissions): ManagementAccount

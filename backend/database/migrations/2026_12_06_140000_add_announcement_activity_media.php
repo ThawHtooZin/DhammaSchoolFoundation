@@ -11,26 +11,38 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('announcements', function (Blueprint $table): void {
-            $table->renameColumn('image', 'thumbnail');
-        });
+        if (Schema::hasTable('announcements')) {
+            if (Schema::hasColumn('announcements', 'image') && ! Schema::hasColumn('announcements', 'thumbnail')) {
+                Schema::table('announcements', function (Blueprint $table): void {
+                    $table->renameColumn('image', 'thumbnail');
+                });
+            } elseif (! Schema::hasColumn('announcements', 'thumbnail')) {
+                Schema::table('announcements', function (Blueprint $table): void {
+                    $table->string('thumbnail')->nullable();
+                });
+            }
+        }
 
-        Schema::table('activities', function (Blueprint $table): void {
-            $table->string('thumbnail')->nullable();
-        });
+        if (Schema::hasTable('activities') && ! Schema::hasColumn('activities', 'thumbnail')) {
+            Schema::table('activities', function (Blueprint $table): void {
+                $table->string('thumbnail')->nullable();
+            });
+        }
 
-        Schema::create('content_media', function (Blueprint $table): void {
-            $table->id();
-            $table->morphs('owner');
-            $table->string('kind', 16);
-            $table->string('storage_path')->nullable();
-            $table->text('external_url')->nullable();
-            $table->string('mime_type')->nullable();
-            $table->unsignedBigInteger('file_size')->nullable();
-            $table->unsignedInteger('sort_order')->default(0);
-            $table->timestamps();
-            $table->index(['owner_type', 'owner_id', 'sort_order']);
-        });
+        if (! Schema::hasTable('content_media')) {
+            Schema::create('content_media', function (Blueprint $table): void {
+                $table->id();
+                $table->morphs('owner');
+                $table->string('kind', 16);
+                $table->string('storage_path')->nullable();
+                $table->text('external_url')->nullable();
+                $table->string('mime_type')->nullable();
+                $table->unsignedBigInteger('file_size')->nullable();
+                $table->unsignedInteger('sort_order')->default(0);
+                $table->timestamps();
+                $table->index(['owner_type', 'owner_id', 'sort_order']);
+            });
+        }
 
         foreach (DB::table('announcements')->whereNotNull('thumbnail')->get(['id', 'thumbnail']) as $row) {
             $this->createStoredMedia(
@@ -57,7 +69,14 @@ return new class extends Migration
             }
 
             if (is_string($row->file_url) && YouTubeUrl::normalize($row->file_url) !== null) {
-                DB::table('content_media')->insert([
+                $existing = DB::table('content_media')
+                    ->where('owner_type', 'App\\Models\\Activity')
+                    ->where('owner_id', $row->id)
+                    ->where('kind', 'video')
+                    ->where('external_url', $row->file_url)
+                    ->exists();
+
+                if (! $existing) DB::table('content_media')->insert([
                     'owner_type' => 'App\\Models\\Activity',
                     'owner_id' => $row->id,
                     'kind' => 'video',
@@ -77,12 +96,16 @@ return new class extends Migration
         }
 
         Schema::dropIfExists('content_media');
-        Schema::table('activities', function (Blueprint $table): void {
-            $table->dropColumn('thumbnail');
-        });
-        Schema::table('announcements', function (Blueprint $table): void {
-            $table->renameColumn('thumbnail', 'image');
-        });
+        if (Schema::hasTable('activities') && Schema::hasColumn('activities', 'thumbnail')) {
+            Schema::table('activities', function (Blueprint $table): void {
+                $table->dropColumn('thumbnail');
+            });
+        }
+        if (Schema::hasTable('announcements') && Schema::hasColumn('announcements', 'thumbnail') && ! Schema::hasColumn('announcements', 'image')) {
+            Schema::table('announcements', function (Blueprint $table): void {
+                $table->renameColumn('thumbnail', 'image');
+            });
+        }
     }
 
     private function createStoredMedia(
@@ -94,6 +117,15 @@ return new class extends Migration
     ): void {
         $disk = Storage::disk('public');
         $exists = $disk->exists($path);
+
+        $alreadyMigrated = DB::table('content_media')
+            ->where('owner_type', $ownerType)
+            ->where('owner_id', $ownerId)
+            ->where('kind', $kind)
+            ->where('storage_path', $path)
+            ->exists();
+
+        if ($alreadyMigrated) return;
 
         DB::table('content_media')->insert([
             'owner_type' => $ownerType,

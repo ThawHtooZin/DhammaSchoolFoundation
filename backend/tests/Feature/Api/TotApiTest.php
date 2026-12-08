@@ -173,4 +173,25 @@ class TotApiTest extends TestCase
             ->assertJsonPath('data.video_url', url('/storage/tot-lessons/sample.mp4'))
             ->assertJsonPath('data.previous_lesson.id', $youtube->id);
     }
+
+    public function test_student_and_teacher_collections_are_isolated_on_lists_and_details(): void
+    {
+        $student = TotGrade::query()->create(['collection' => 'student', 'section' => 'primary', 'title' => 'Student course', 'is_published' => true]);
+        $teacher = TotGrade::query()->create(['collection' => 'teacher', 'section' => 'primary', 'title' => 'Teacher course', 'is_published' => true]);
+        $lesson = TotLesson::query()->create([
+            'tot_grade_id' => $teacher->id,
+            'lesson_number' => 1,
+            'title' => 'Teacher lesson',
+            'media_type' => 'youtube',
+            'youtube_url' => 'https://youtu.be/abcd1234',
+            'is_published' => true,
+        ]);
+
+        $this->getJson('/api/tot/grades')->assertOk()->assertJsonFragment(['title' => 'Student course'])->assertJsonMissing(['title' => 'Teacher course']);
+        $this->getJson('/api/tot/grades?collection=teacher')->assertOk()->assertJsonFragment(['title' => 'Teacher course'])->assertJsonMissing(['title' => 'Student course']);
+        $this->getJson("/api/tot/grades/{$teacher->id}")->assertNotFound();
+        $this->getJson("/api/tot/grades/{$student->id}?collection=teacher")->assertNotFound();
+        $this->getJson("/api/tot/lessons/{$lesson->id}")->assertNotFound();
+        $this->getJson("/api/tot/lessons/{$lesson->id}?collection=teacher")->assertOk()->assertJsonPath('data.title', 'Teacher lesson');
+    }
 }
