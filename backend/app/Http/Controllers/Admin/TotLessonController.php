@@ -18,11 +18,12 @@ class TotLessonController extends Controller
 {
     public function index(Request $request): View
     {
+        $collection = $this->collection($request);
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'tot_grade_id' => ['nullable', 'integer', 'exists:tot_grades,id'],
         ]);
-        $lessons = TotLesson::query()
+        $lessons = TotLesson::query()->whereHas('grade', fn ($query) => $query->where('collection', $collection))
             ->with('grade')
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where('title', 'like', "%{$search}%"))
             ->when($filters['tot_grade_id'] ?? null, fn ($query, int $gradeId) => $query->where('tot_grade_id', $gradeId))
@@ -35,22 +36,26 @@ class TotLessonController extends Controller
         return view('admin.tot.lessons.index', [
             'lessons' => $lessons,
             'filters' => $filters,
-            'grades' => TotGrade::query()->orderBy('title')->get(),
+            'grades' => TotGrade::query()->where('collection', $collection)->orderBy('title')->get(),
+            'collection' => $collection,
         ]);
     }
 
     public function create(Request $request): View
     {
+        $collection = $this->collection($request);
         $selectedGrade = $request->integer('tot_grade_id');
 
         return view('admin.tot.lessons.create', [
-            'grades' => TotGrade::query()->orderBy('title')->get(),
+            'grades' => TotGrade::query()->where('collection', $collection)->orderBy('title')->get(),
             'selectedGrade' => $selectedGrade ?: null,
+            'collection' => $collection,
         ]);
     }
 
     public function store(StoreTotLessonRequest $request): RedirectResponse
     {
+        $collection = $this->collection($request);
         $attributes = $request->safe()->except(['video_file']);
         if ($request->input('media_type') === 'video_upload') {
             $attributes['video_path'] = $this->storeVideo($request);
@@ -62,28 +67,35 @@ class TotLessonController extends Controller
 
         $lesson = TotLesson::query()->create($attributes);
 
-        return redirect()->route('admin.tot.lessons.show', $lesson)->with('success', 'ToT lesson created.');
+        return redirect()->route('admin.tot.lessons.show', ['lesson' => $lesson, 'collection' => $collection])->with('success', 'ToT lesson created.');
     }
 
-    public function show(TotLesson $lesson): View
+    public function show(TotLesson $lesson, Request $request): View
     {
+        $collection = $this->collection($request);
+        abort_unless($lesson->grade()->where('collection', $collection)->exists(), 404);
         $lesson->load('grade');
 
-        return view('admin.tot.lessons.show', compact('lesson'));
+        return view('admin.tot.lessons.show', compact('lesson', 'collection'));
     }
 
-    public function edit(TotLesson $lesson): View
+    public function edit(TotLesson $lesson, Request $request): View
     {
+        $collection = $this->collection($request);
+        abort_unless($lesson->grade()->where('collection', $collection)->exists(), 404);
         $lesson->load('grade');
 
         return view('admin.tot.lessons.edit', [
             'lesson' => $lesson,
-            'grades' => TotGrade::query()->orderBy('title')->get(),
+            'grades' => TotGrade::query()->where('collection', $collection)->orderBy('title')->get(),
+            'collection' => $collection,
         ]);
     }
 
     public function update(UpdateTotLessonRequest $request, TotLesson $lesson): RedirectResponse
     {
+        $collection = $this->collection($request);
+        abort_unless($lesson->grade()->where('collection', $collection)->exists(), 404);
         $attributes = $request->safe()->except(['video_file']);
         $oldPath = $lesson->video_path;
 
@@ -103,11 +115,12 @@ class TotLessonController extends Controller
             throw new RuntimeException('The replaced ToT video could not be removed.');
         }
 
-        return redirect()->route('admin.tot.lessons.show', $lesson)->with('success', 'ToT lesson updated.');
+        return redirect()->route('admin.tot.lessons.show', ['lesson' => $lesson, 'collection' => $collection])->with('success', 'ToT lesson updated.');
     }
 
     public function updateStatus(Request $request, TotLesson $lesson): RedirectResponse
     {
+        abort_unless($lesson->grade()->where('collection', $this->collection($request))->exists(), 404);
         $request->validate(['is_published' => ['required', 'boolean']]);
         $lesson->update(['is_published' => $request->boolean('is_published')]);
 
@@ -116,14 +129,17 @@ class TotLessonController extends Controller
 
     public function reorder(Request $request, TotLesson $lesson): RedirectResponse
     {
+        abort_unless($lesson->grade()->where('collection', $this->collection($request))->exists(), 404);
         $request->validate(['sort_order' => ['required', 'integer', 'min:0']]);
         $lesson->update(['sort_order' => (int) $request->input('sort_order')]);
 
         return back()->with('success', 'ToT lesson reordered.');
     }
 
-    public function destroy(TotLesson $lesson): RedirectResponse
+    public function destroy(TotLesson $lesson, Request $request): RedirectResponse
     {
+        $collection = $this->collection($request);
+        abort_unless($lesson->grade()->where('collection', $collection)->exists(), 404);
         $oldPath = $lesson->video_path;
         if ($oldPath
             && Storage::disk('public')->exists($oldPath)
@@ -132,7 +148,7 @@ class TotLessonController extends Controller
         }
         $lesson->delete();
 
-        return redirect()->route('admin.tot.lessons.index')->with('success', 'ToT lesson deleted.');
+        return redirect()->route('admin.tot.lessons.index', ['collection' => $collection])->with('success', 'ToT lesson deleted.');
     }
 
     private function storeVideo(StoreTotLessonRequest|UpdateTotLessonRequest $request): string
@@ -143,5 +159,12 @@ class TotLessonController extends Controller
         }
 
         return $path;
+    }
+
+    private function collection(Request $request): string
+    {
+        $collection = $request->route('collection') ?? $request->query('collection', 'student');
+        abort_unless(in_array($collection, ['student', 'teacher'], true), 404);
+        return $collection;
     }
 }

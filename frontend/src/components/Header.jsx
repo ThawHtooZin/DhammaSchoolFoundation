@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useLanguage } from "../i18n/useLanguage.js";
 import { useAuth } from "../auth/useAuth.js";
 import { useShop } from "../shop/useShop.js";
@@ -6,12 +7,12 @@ import { useShop } from "../shop/useShop.js";
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
   {
-    label: "ToT",
+    label: "Training",
     href: null,
     subItems: [
-      { label: "Primary School Video Lessons", href: "/tot/totprimary" },
-      { label: "Middle School Video Lessons", href: "/tot/totmiddle" },
-      { label: "High School Video Lessons", href: "/tot/tothigh" },
+      { label: "ToT", href: "/training/tot" },
+      { label: "Student Teaching Videos", href: "/training/student-videos" },
+      { label: "Teacher Training Videos", href: "/training/teacher-videos" },
     ],
   },
   {
@@ -116,7 +117,7 @@ function NotificationsMenu({ align = "right" }) {
         <section
           role="dialog"
           aria-label="Notifications"
-          className={`absolute ${align === "right" ? "right-0" : "left-0"} top-full z-[60] mt-3 flex max-h-[min(26rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-green-100 bg-white text-gray-800 shadow-xl`}
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} top-full z-[60] mt-3 flex max-h-[min(26rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white text-gray-800 shadow-xl`}
         >
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
             <div>
@@ -153,6 +154,7 @@ function getVerticalDirection(event, element) {
 }
 
 export default function Header() {
+  const { pathname } = useLocation();
   const { language, toggleLanguage, t } = useLanguage();
   const { user, status, error, refreshUser, logout } = useAuth();
   const { cartItems } = useShop();
@@ -248,7 +250,7 @@ export default function Header() {
 
           <div className="flex flex-col items-center text-center gap-1 sm:gap-2 text-green-700 flex-1 min-w-0">
             <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-[3rem] leading-snug font-myanmar font-extrabold">
-              ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟို)
+              ဓမ္မစကူးလ်ဖောင်ဒေးရှင်း(ဗဟို)
             </h1>
             <h2 className="text-sm sm:text-lg md:text-xl lg:text-[2rem] font-bold leading-tight font-eng">
               Dhamma School Foundation
@@ -360,9 +362,10 @@ export default function Header() {
                           : "opacity-0 -translate-y-2 scale-y-95 pointer-events-none"
                       }`}
                     >
-                      <ul className="bg-green-700 shadow-lg text-sm lg:text-base border-t border-green-600">
+                      <ul className="bg-green-700 shadow-lg text-sm lg:text-base">
                         {item.subItems.map((subItem, idx) => {
                           const subKey = `${key}-${idx}`;
+                          const isCurrentPage = subItem.href && (pathname === subItem.href || pathname.startsWith(`${subItem.href}/`));
                           return (
                             <li key={subItem.href || subItem.action}>
                               {subItem.action === "logout" ? (
@@ -393,6 +396,7 @@ export default function Header() {
                                 <a
                                   ref={(el) => (itemRefs.current[subKey] = el)}
                                   href={subItem.href}
+                                  aria-current={isCurrentPage ? "page" : undefined}
                                   onMouseEnter={(e) =>
                                     setHoverState(subKey, true, e)
                                   }
@@ -438,7 +442,7 @@ export default function Header() {
             >
               <CartIcon />
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#d6b66e] px-1 text-[10px] font-bold leading-none text-green-950 ring-2 ring-green-700">
+                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#d6b66e] px-1 text-[10px] font-bold leading-none text-green-950">
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
               )}
@@ -465,7 +469,7 @@ export default function Header() {
                   <span aria-hidden="true">▾</span>
                 </button>
                 {openDesktopMenu === "User Account" && (
-                  <ul className="absolute right-0 top-full z-50 w-56 border-t border-green-600 bg-green-700 text-sm shadow-lg">
+                  <ul className="absolute right-0 top-full z-50 w-56 bg-green-700 text-sm shadow-lg">
                     {ACCOUNT_ITEMS.map((item) => (
                       <li key={item.href || item.action}>
                         {item.action === "logout" ? (
@@ -552,8 +556,8 @@ export default function Header() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="xl:hidden border-t border-green-600/60">
-            <div className="flex items-center justify-between gap-4 px-4 py-2.5 border-b border-green-600/50">
+          <div className="xl:hidden">
+            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
               <div className="flex items-center gap-5">
                 <a
                   href="/cart"
@@ -563,7 +567,7 @@ export default function Header() {
                 >
                   <CartIcon />
                   {cartCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#d6b66e] px-1 text-[10px] font-bold leading-none text-green-950 ring-2 ring-green-700">
+                    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#d6b66e] px-1 text-[10px] font-bold leading-none text-green-950">
                       {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
@@ -609,10 +613,7 @@ export default function Header() {
                 const isOpen = openMobileMenu === item.label;
 
                 return (
-                  <li
-                    key={item.label}
-                    className="border-b border-green-600/50 last:border-none"
-                  >
+                  <li key={item.label}>
                     {hasDropdown ? (
                       <>
                         <button
@@ -631,7 +632,9 @@ export default function Header() {
 
                         {isOpen && (
                           <ul className="bg-green-800/80 pl-4">
-                            {item.subItems.map((subItem) => (
+                            {item.subItems.map((subItem) => {
+                              const isCurrentPage = subItem.href && (pathname === subItem.href || pathname.startsWith(`${subItem.href}/`));
+                              return (
                               <li key={subItem.href || subItem.action}>
                                 {subItem.action === "logout" ? (
                                   <button
@@ -647,13 +650,15 @@ export default function Header() {
                                 ) : (
                                   <a
                                     href={subItem.href}
+                                    aria-current={isCurrentPage ? "page" : undefined}
                                     className="block px-4 py-2.5 text-sm text-green-50 hover:bg-green-900/50 hover:text-white"
                                   >
                                     {t(subItem.label)}
                                   </a>
                                 )}
                               </li>
-                            ))}
+                              )
+                            })}
                             {logoutError && (
                               <li
                                 role="alert"

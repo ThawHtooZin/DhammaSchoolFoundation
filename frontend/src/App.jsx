@@ -1,9 +1,6 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import HomePage from './pages/HomePage.jsx'
-import ToTPrimaryPage from './pages/ToT/ToTPrimaryPage.jsx'
-import ToTMiddlePage from './pages/ToT/ToTMiddlePage.jsx'
-import ToTHighPage from './pages/ToT/ToTHighPage.jsx'
 import PhotoGalleryPage from './pages/Media/PhotoGalleryPage.jsx'
 import VideosSermonsPage from './pages/Media/VideosSermonsPage.jsx'
 import PublicationsPage from './pages/Media/PublicationsPage.jsx'
@@ -22,6 +19,10 @@ import OrdersPage from './pages/OrdersPage.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import ToTGradeDetailPage from './pages/ToT/ToTGradeDetailPage.jsx'
 import ToTLessonDetailPage from './pages/ToT/ToTLessonDetailPage.jsx'
+import ToTInfoPage from './pages/ToT/ToTInfoPage.jsx'
+import TrainingVideoCollectionPage from './pages/ToT/TrainingVideoCollectionPage.jsx'
+import TrainingVideoCoursePage from './pages/ToT/TrainingVideoCoursePage.jsx'
+import TrainingVideoLessonPage from './pages/ToT/TrainingVideoLessonPage.jsx'
 
 function App() {
   const { pathname } = useLocation()
@@ -35,6 +36,9 @@ function App() {
       [/^\/payment$/, 'Payment'],
       [/^\/profile$/, 'Profile'],
       [/^\/orders$/, 'Orders'],
+      [/^\/training\/tot$/, 'ToT Information'],
+      [/^\/training\/student-videos(?:\/.*)?$/, 'Student Teaching Videos'],
+      [/^\/training\/teacher-videos(?:\/.*)?$/, 'Teacher Training Videos'],
       [/^\/tot\/totprimary$/, 'Primary School'],
       [/^\/tot\/totmiddle$/, 'Middle School'],
       [/^\/tot\/tothigh$/, 'High School'],
@@ -94,10 +98,17 @@ function App() {
           </RequireAuth>
         }
       />
-      {/* ToT */}
-      <Route path="/tot/totprimary" element={<ToTPrimaryPage />} />
-      <Route path="/tot/totmiddle" element={<ToTMiddlePage />} />
-      <Route path="/tot/tothigh" element={<ToTHighPage />} />
+      {/* Training */}
+      <Route path="/training/tot" element={<ToTInfoPage />} />
+      <Route path="/training/student-videos" element={<TrainingVideoCollectionPage collectionId="student" />} />
+      <Route path="/training/student-videos/:courseId" element={<TrainingVideoCoursePage collectionId="student" />} />
+      <Route path="/training/student-videos/:courseId/lessons/:lessonId" element={<TrainingVideoLessonPage collectionId="student" />} />
+      <Route path="/training/teacher-videos" element={<TrainingVideoCollectionPage collectionId="teacher" />} />
+      <Route path="/training/teacher-videos/:courseId" element={<TrainingVideoCoursePage collectionId="teacher" />} />
+      <Route path="/training/teacher-videos/:courseId/lessons/:lessonId" element={<TrainingVideoLessonPage collectionId="teacher" />} />
+      <Route path="/tot/totprimary" element={<Navigate to="/training/student-videos?category=primary" replace />} />
+      <Route path="/tot/totmiddle" element={<Navigate to="/training/student-videos?category=middle" replace />} />
+      <Route path="/tot/tothigh" element={<Navigate to="/training/student-videos?category=high" replace />} />
       <Route path="/tot/grade/:gradeId" element={<ToTGradeDetailPage />} />
       <Route path="/tot/grade/:gradeId/lesson/:lessonId" element={<ToTLessonDetailPage />} />
 

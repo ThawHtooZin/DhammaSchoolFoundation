@@ -162,6 +162,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->middleware('permission:payment-methods.view')
             ->name('payment-methods.show');
 
+        foreach (['student' => 'Student Teaching Videos', 'teacher' => 'Teacher Training Videos'] as $collection => $label) {
+            Route::get("/tot/{$collection}-videos", [TotGradeController::class, 'index'])
+                ->middleware('permission:tot-grades.view')
+                ->defaults('collection', $collection)
+                ->name("tot.{$collection}.index");
+            Route::get("/tot/{$collection}-videos/lessons", [TotLessonController::class, 'index'])
+                ->middleware('permission:tot-lessons.view')
+                ->defaults('collection', $collection)
+                ->name("tot.{$collection}.lessons");
+        }
+
         Route::get('/tot/grades', [TotGradeController::class, 'index'])
             ->middleware('permission:tot-grades.view')
             ->name('tot.grades.index');

@@ -1,17 +1,18 @@
 @extends('admin.layouts.app')
-@section('title','Edit ToT Grade')
-@section('page-title','ToT Grades')
+@section('title','Edit Training Course')
+@section('page-title', $collection === 'teacher' ? 'Teacher Training Videos' : 'Student Teaching Videos')
 @section('content')
 <div class="page-heading"><div><h1>Edit {{ $grade->title }}</h1></div></div>
 <section class="card card-body">
-<form method="POST" action="{{ route('admin.tot.grades.update',$grade) }}">
+<form method="POST" enctype="multipart/form-data" action="{{ route('admin.tot.grades.update',['grade'=>$grade,'collection'=>$collection]) }}">
 @csrf @method('PATCH')
 <div class="form-grid">
 <div class="form-field"><label for="section">Section</label><select class="form-control" id="section" name="section" required>@foreach($sections as $section)<option value="{{ $section['value'] }}" @selected(old('section',$grade->section)===$section['value'])>{{ $section['label'] }}</option>@endforeach</select></div>
 <div class="form-field full"><label for="title">Title</label><input class="form-control" id="title" name="title" value="{{ old('title',$grade->title) }}" required maxlength="255"></div>
 <div class="form-field full"><label for="description">Description</label><textarea class="form-control" id="description" name="description" maxlength="10000">{{ old('description',$grade->description) }}</textarea></div>
+<div class="form-field full">@if($grade->thumbnail_path)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($grade->thumbnail_path) }}" alt="Current thumbnail" width="180"><br>@endif<label for="thumbnail_file">Replace course thumbnail (optional)</label><input class="form-control" id="thumbnail_file" name="thumbnail_file" type="file" accept="image/jpeg,image/png,image/webp"></div>
 </div>
-<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Save Grade</button><a class="button" href="{{ route('admin.tot.grades.show',$grade) }}">Cancel</a></div>
+<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Save Course</button><a class="button" href="{{ route('admin.tot.grades.show',['grade'=>$grade,'collection'=>$collection]) }}">Cancel</a></div>
 </form>
 </section>
 @endsection

@@ -46,6 +46,10 @@ class UpdateTotLessonRequest extends FormRequest
         $validator->after(function ($validator) use ($lesson): void {
             $gradeId = $this->input('tot_grade_id');
             $number = $this->input('lesson_number');
+            $collection = $this->query('collection', 'student');
+            if (is_numeric($gradeId) && ! \App\Models\TotGrade::query()->whereKey((int) $gradeId)->where('collection', $collection)->exists()) {
+                $validator->errors()->add('tot_grade_id', 'Choose a course from the selected video collection.');
+            }
             if ($lesson instanceof \App\Models\TotLesson && is_numeric($gradeId) && is_numeric($number)
                 && \App\Models\TotLesson::query()->whereKeyNot($lesson->getKey())->where('tot_grade_id', (int) $gradeId)->where('lesson_number', (int) $number)->exists()) {
                 $validator->errors()->add('lesson_number', 'A lesson number is already used in this grade.');

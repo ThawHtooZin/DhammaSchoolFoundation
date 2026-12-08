@@ -29,7 +29,11 @@
         button, input, select, textarea { font: inherit; }
         .admin-shell { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
         .admin-sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
             min-height: 100vh;
+            overflow-y: auto;
             padding: 24px 16px;
             background: var(--surface);
             border-right: 1px solid var(--line);
@@ -50,7 +54,8 @@
             border-radius: 8px; color: #4b5563; font-weight: 500;
         }
         .admin-nav a:hover { background: var(--light-green); color: #fff; }
-        .admin-nav a.active { background: var(--light-green); color: var(--page); font-weight: 650; }
+        .admin-nav a.active { background: var(--light-green); color: #fff; font-weight: 650; }
+        .admin-nav a:focus-visible { outline: 2px solid var(--dsf-green); outline-offset: 2px; }
         .admin-nav-icon { display: inline-flex; width: 18px; height: 18px; flex: 0 0 18px; align-items: center; justify-content: center; }
         .admin-nav-icon svg { display: block; width: 18px; height: 18px; }
         .admin-main { min-width: 0; }
@@ -157,7 +162,7 @@
         .permission-option input, .permission-select-all input { margin-top: 2px; accent-color: var(--dsf-green); }
         @media (max-width: 850px) {
             .admin-shell { grid-template-columns: 1fr; }
-            .admin-sidebar { min-height: auto; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+            .admin-sidebar { position: static; height: auto; min-height: auto; overflow: visible; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
             .admin-brand { padding: 0 8px 12px; }
             .admin-nav-label { display: none; }
             .admin-nav { display: flex; overflow-x: auto; }

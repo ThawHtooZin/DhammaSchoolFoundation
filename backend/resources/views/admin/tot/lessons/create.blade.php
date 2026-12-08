@@ -1,11 +1,12 @@
 @extends('admin.layouts.app')
 @section('title','Create ToT Lesson')
-@section('page-title','ToT Lessons')
+@section('page-title', ucfirst($collection).' Video Lessons')
 @section('content')
 <div class="page-heading"><div><h1>Create ToT Lesson</h1><p>Add a lesson and choose uploaded video or YouTube.</p></div></div>
 <section class="card card-body">
-<form method="POST" action="{{ route('admin.tot.lessons.store') }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('admin.tot.lessons.store',['collection'=>$collection]) }}" enctype="multipart/form-data">
 @csrf
+<input type="hidden" name="collection" value="{{ $collection }}">
 @php($selectedMediaType = old('media_type', 'video_upload'))
 <div class="form-grid">
 <div class="form-field"><label for="tot_grade_id">Grade</label><select class="form-control" id="tot_grade_id" name="tot_grade_id" required><option value="">Select grade</option>@foreach($grades as $grade)<option value="{{ $grade->id }}" @selected((string)$selectedGrade === (string)$grade->id)>{{ $grade->title }}</option>@endforeach</select></div>
@@ -19,7 +20,7 @@
 <div class="form-field"><label for="sort_order">Sort order</label><input class="form-control" id="sort_order" name="sort_order" type="number" value="{{ old('sort_order',0) }}"></div>
 <div class="form-field"><label>Publication</label><label><input type="hidden" name="is_published" value="0"><input type="checkbox" name="is_published" value="1" @checked(old('is_published',1))> Published</label></div>
 </div>
-<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Create Lesson</button><a class="button" href="{{ route('admin.tot.lessons.index') }}">Cancel</a></div>
+<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Create Lesson</button><a class="button" href="{{ route('admin.tot.lessons.index',['collection'=>$collection]) }}">Cancel</a></div>
 </form>
 </section>
 @endsection

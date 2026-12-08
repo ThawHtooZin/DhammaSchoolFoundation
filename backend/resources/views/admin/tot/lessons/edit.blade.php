@@ -1,11 +1,12 @@
 @extends('admin.layouts.app')
 @section('title','Edit ToT Lesson')
-@section('page-title','ToT Lessons')
+@section('page-title', ucfirst($collection).' Video Lessons')
 @section('content')
 <div class="page-heading"><div><h1>Edit {{ $lesson->title }}</h1></div></div>
 <section class="card card-body">
-<form method="POST" action="{{ route('admin.tot.lessons.update',$lesson) }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('admin.tot.lessons.update',['lesson'=>$lesson,'collection'=>$collection]) }}" enctype="multipart/form-data">
 @csrf @method('PATCH')
+<input type="hidden" name="collection" value="{{ $collection }}">
 @php($selectedMediaType = old('media_type', $lesson->media_type))
 <div class="form-grid">
 <div class="form-field"><label for="tot_grade_id">Grade</label><select class="form-control" id="tot_grade_id" name="tot_grade_id" required>@foreach($grades as $grade)<option value="{{ $grade->id }}" @selected(old('tot_grade_id',$lesson->tot_grade_id)===$grade->id)>{{ $grade->title }}</option>@endforeach</select></div>
@@ -17,7 +18,7 @@
 <div class="form-field full" data-media-field="youtube" @if($selectedMediaType !== 'youtube') hidden @endif><label for="youtube_url">YouTube URL</label><input class="form-control" id="youtube_url" name="youtube_url" type="url" value="{{ old('youtube_url',$lesson->media_type==='youtube'?$lesson->youtube_url:'') }}" placeholder="https://www.youtube.com/watch?v=..." @required($selectedMediaType === 'youtube') @disabled($selectedMediaType !== 'youtube')>@if($lesson->media_type === 'youtube')<span class="text-muted">The current URL will be retained unless you change it.</span>@endif</div>
 <div class="form-field"><label for="duration_seconds">Duration seconds</label><input class="form-control" id="duration_seconds" name="duration_seconds" type="number" min="0" value="{{ old('duration_seconds',$lesson->duration_seconds) }}"></div>
 </div>
-<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Save Lesson</button><a class="button" href="{{ route('admin.tot.lessons.show',$lesson) }}">Cancel</a></div>
+<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Save Lesson</button><a class="button" href="{{ route('admin.tot.lessons.show',['lesson'=>$lesson,'collection'=>$collection]) }}">Cancel</a></div>
 </form>
 </section>
 @endsection
