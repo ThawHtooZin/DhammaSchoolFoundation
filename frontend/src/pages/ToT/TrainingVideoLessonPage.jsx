@@ -30,17 +30,10 @@ export default function TrainingVideoLessonPage({ collectionId }) {
   const currentResult = result?.key === requestKey ? result : { status: 'loading', course: null }
   const { course, status, errorMessage } = currentResult
   const lessons = course?.lessons || []
-<<<<<<< HEAD
-  const lesson = lessons.find((item) => String(item.id) === lessonId) || null
-  const lessonIndex = lesson ? lessons.findIndex((item) => item.id === lesson.id) : -1
-  const collectionPath = collectionId === 'teacher' ? '/training/teacher-videos' : '/training/student-videos'
-  const returnPath = `${collectionPath}/${courseId}`
-=======
   const lesson = lessons.find((item) => String(item.id) === lessonId) || (!lessonId ? lessons[0] : null)
   const lessonIndex = lesson ? lessons.findIndex((item) => item.id === lesson.id) : -1
   const collectionPath = collectionId === 'teacher' ? '/training/teacher-videos' : '/training/student-videos'
   const returnPath = collectionPath
->>>>>>> dc6be67 (Change: changes in courses)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -128,11 +121,7 @@ export default function TrainingVideoLessonPage({ collectionId }) {
                   </div>
                 </>
               ) : (
-<<<<<<< HEAD
-                <div className="grid aspect-video w-full place-items-center rounded-xl bg-gray-950 px-6 text-center text-white shadow-lg"><div><span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-white/30 text-2xl text-white/80"><PlayIcon /></span><p className="mt-4 text-lg font-semibold">{lessons.length ? t('Lesson not found') : t('Lessons coming soon')}</p><Link to={returnPath} className="mt-3 inline-flex text-sm font-semibold text-green-200 underline">{t('Back to course details')}</Link></div></div>
-=======
                 <div className="grid aspect-video w-full place-items-center rounded-xl bg-gray-950 px-6 text-center text-white shadow-lg"><div><span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-white/30 text-2xl text-white/80"><PlayIcon /></span><p className="mt-4 text-lg font-semibold">{lessons.length ? t('Lesson not found') : t('Lessons coming soon')}</p><Link to={returnPath} className="mt-3 inline-flex text-sm font-semibold text-green-200 underline">{t('Back to courses')}</Link></div></div>
->>>>>>> dc6be67 (Change: changes in courses)
               )}
             </div>
           </section>

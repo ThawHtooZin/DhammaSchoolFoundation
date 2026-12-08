@@ -19,19 +19,9 @@ import OrdersPage from './pages/OrdersPage.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import ToTGradeDetailPage from './pages/ToT/ToTGradeDetailPage.jsx'
 import ToTLessonDetailPage from './pages/ToT/ToTLessonDetailPage.jsx'
-<<<<<<< HEAD
-import ToTInfoPage from './pages/ToT/ToTInfoPage.jsx'
-import TrainingVideoCollectionPage from './pages/ToT/TrainingVideoCollectionPage.jsx'
-import TrainingVideoCoursePage from './pages/ToT/TrainingVideoCoursePage.jsx'
-import TrainingVideoLessonPage from './pages/ToT/TrainingVideoLessonPage.jsx'
-=======
-<<<<<<< Updated upstream
-=======
 import ToTInfoPage from './pages/ToT/ToTInfoPage.jsx'
 import TrainingVideoCollectionPage from './pages/ToT/TrainingVideoCollectionPage.jsx'
 import TrainingVideoLessonPage from './pages/ToT/TrainingVideoLessonPage.jsx'
->>>>>>> Stashed changes
->>>>>>> dc6be67 (Change: changes in courses)
 
 function App() {
   const { pathname } = useLocation()
@@ -107,25 +97,6 @@ function App() {
           </RequireAuth>
         }
       />
-<<<<<<< HEAD
-      {/* Training */}
-      <Route path="/training/tot" element={<ToTInfoPage />} />
-      <Route path="/training/student-videos" element={<TrainingVideoCollectionPage collectionId="student" />} />
-      <Route path="/training/student-videos/:courseId" element={<TrainingVideoCoursePage collectionId="student" />} />
-      <Route path="/training/student-videos/:courseId/lessons/:lessonId" element={<TrainingVideoLessonPage collectionId="student" />} />
-      <Route path="/training/teacher-videos" element={<TrainingVideoCollectionPage collectionId="teacher" />} />
-      <Route path="/training/teacher-videos/:courseId" element={<TrainingVideoCoursePage collectionId="teacher" />} />
-      <Route path="/training/teacher-videos/:courseId/lessons/:lessonId" element={<TrainingVideoLessonPage collectionId="teacher" />} />
-      <Route path="/tot/totprimary" element={<Navigate to="/training/student-videos?category=primary" replace />} />
-      <Route path="/tot/totmiddle" element={<Navigate to="/training/student-videos?category=middle" replace />} />
-      <Route path="/tot/tothigh" element={<Navigate to="/training/student-videos?category=high" replace />} />
-=======
-<<<<<<< Updated upstream
-      {/* ToT */}
-      <Route path="/tot/totprimary" element={<ToTPrimaryPage />} />
-      <Route path="/tot/totmiddle" element={<ToTMiddlePage />} />
-      <Route path="/tot/tothigh" element={<ToTHighPage />} />
-=======
       {/* Training */}
       <Route path="/training/tot" element={<ToTInfoPage />} />
       <Route path="/training/student-videos" element={<TrainingVideoCollectionPage collectionId="student" />} />
@@ -135,8 +106,6 @@ function App() {
       <Route path="/tot/totprimary" element={<Navigate to="/training/student-videos?category=primary" replace />} />
       <Route path="/tot/totmiddle" element={<Navigate to="/training/student-videos?category=middle" replace />} />
       <Route path="/tot/tothigh" element={<Navigate to="/training/student-videos?category=high" replace />} />
->>>>>>> Stashed changes
->>>>>>> dc6be67 (Change: changes in courses)
       <Route path="/tot/grade/:gradeId" element={<ToTGradeDetailPage />} />
       <Route path="/tot/grade/:gradeId/lesson/:lessonId" element={<ToTLessonDetailPage />} />
 
