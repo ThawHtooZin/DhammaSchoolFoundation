@@ -14,13 +14,13 @@
         @endcan
     </div>
 
-    <section class="card" style="margin-bottom: 20px;">
+    <section class="card mb-5">
         <div class="card-header"><h2>Assigned roles</h2></div>
         <div class="card-body">
             @forelse ($account->roles as $role)
-                <div style="margin-bottom: 12px;">
+                <div class="mb-3">
                     <strong>{{ $role->name }}</strong>
-                    <div class="actions" style="margin-top: 7px;">
+                    <div class="actions mt-2">
                         @foreach ($role->permissions as $permission)
                             <span class="badge">{{ \App\Support\PermissionCatalog::all()[$permission->name]['label'] ?? 'Predefined capability' }}</span>
                         @endforeach
@@ -41,13 +41,13 @@
                     @method('PUT')
                     <div class="form-grid">
                         @foreach ($roles as $role)
-                            <label style="display: flex; align-items: center; gap: 8px;">
+                            <label class="flex items-center gap-2">
                                 <input name="roles[]" type="checkbox" value="{{ $role->id }}" @checked($account->roles->contains('id', $role->id))>
                                 {{ $role->name }}
                             </label>
                         @endforeach
                     </div>
-                    <div class="actions" style="margin-top: 20px;">
+                    <div class="actions mt-5">
                         <button class="button button-primary" type="submit">Save role assignments</button>
                     </div>
                 </form>

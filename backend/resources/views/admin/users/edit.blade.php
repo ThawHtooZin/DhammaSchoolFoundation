@@ -29,7 +29,7 @@
                         @error('email') <span class="text-error">{{ $message }}</span> @enderror
                     </div>
                 </div>
-                <div class="actions" style="margin-top: 22px;">
+                <div class="actions mt-6">
                     <button class="button button-primary" type="submit">Save changes</button>
                     <a class="button" href="{{ route('admin.users.show', $user) }}">Cancel</a>
                 </div>

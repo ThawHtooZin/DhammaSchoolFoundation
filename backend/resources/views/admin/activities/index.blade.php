@@ -40,8 +40,7 @@
                         <tr>
                             <td>
                                 @if ($activity->type === 'image' && $activity->mediaUrl())
-                                    <img src="{{ $activity->mediaUrl() }}" alt=""
-                                        style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;">
+                                    <img src="{{ $activity->mediaUrl() }}" alt="" class="size-12 rounded-sm object-cover">
                                 @endif
                                 <a href="{{ route('admin.activities.show', $activity) }}">{{ $activity->title }}</a>
                             </td>

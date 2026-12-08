@@ -36,7 +36,7 @@
                         <input class="form-control" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password">
                     </div>
                 </div>
-                <div class="actions" style="margin-top: 22px;">
+                <div class="actions mt-6">
                     <button class="button button-primary" type="submit">Save changes</button>
                     <a class="button" href="{{ route('admin.management-accounts.show', $account) }}">Cancel</a>
                 </div>

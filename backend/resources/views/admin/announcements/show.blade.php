@@ -30,16 +30,14 @@
         <p><strong>Created:</strong> {{ $announcement->created_at->format('Y-m-d H:i') }}</p>
         <p><strong>Last updated:</strong> {{ $announcement->updated_at->format('Y-m-d H:i') }}</p>
         <hr>
-        <div style="white-space: pre-line;">{{ $announcement->content }}</div>
+        <div class="whitespace-pre-line">{{ $announcement->content }}</div>
         <div class="content-media-grid">
             @forelse ($announcement->media as $attachment)
                 <div>
                     @if ($attachment->kind === 'image' && $attachment->url())
-                        <img src="{{ $attachment->url() }}" alt="{{ $announcement->title }} attachment"
-                            style="width: 100%; max-height: 320px; object-fit: contain;">
+                        <img src="{{ $attachment->url() }}" alt="{{ $announcement->title }} attachment" class="max-h-80 w-full object-contain">
                     @elseif ($attachment->kind === 'video' && $attachment->storage_path && $attachment->url())
-                        <video src="{{ $attachment->url() }}" controls preload="metadata"
-                            style="width: 100%; max-height: 320px;"></video>
+                        <video src="{{ $attachment->url() }}" controls preload="metadata" class="max-h-80 w-full"></video>
                     @elseif ($attachment->url())
                         <a href="{{ $attachment->url() }}" target="_blank" rel="noopener noreferrer">
                             Open attached video
@@ -51,8 +49,7 @@
                 </div>
             @empty
                 @if ($announcement->thumbnailUrl())
-                    <img src="{{ $announcement->thumbnailUrl() }}" alt="{{ $announcement->title }}"
-                        style="max-width: 320px; max-height: 320px; object-fit: contain;">
+                    <img src="{{ $announcement->thumbnailUrl() }}" alt="{{ $announcement->title }}" class="max-h-80 max-w-80 object-contain">
                 @else
                     <p class="text-muted">No attachments have been added.</p>
                 @endif

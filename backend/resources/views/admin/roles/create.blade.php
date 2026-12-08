@@ -23,7 +23,7 @@
                     'permissionGroups' => $permissionGroups,
                     'selectedPermissionIds' => old('permissions', []),
                 ])
-                <div class="actions" style="margin-top: 20px;">
+                <div class="actions mt-5">
                     <button class="button button-primary" type="submit">Create role</button>
                     <a class="button" href="{{ route('admin.roles.index') }}">Cancel</a>
                 </div>

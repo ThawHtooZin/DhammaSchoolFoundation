@@ -25,7 +25,7 @@
                     @forelse ($items as $item)
                         <tr>
                             <td>
-                                <img src="{{ $item->imageUrl() }}" alt="" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;">
+                                <img src="{{ $item->imageUrl() }}" alt="" class="size-12 rounded-sm object-cover">
                                 <a href="{{ route('admin.items.show', $item) }}">{{ $item->name }}</a>
                             </td>
                             <td>{{ $item->category }}</td>

@@ -18,7 +18,7 @@
 <div class="form-field full" data-media-field="youtube" @if($selectedMediaType !== 'youtube') hidden @endif><label for="youtube_url">YouTube URL</label><input class="form-control" id="youtube_url" name="youtube_url" type="url" value="{{ old('youtube_url',$lesson->media_type==='youtube'?$lesson->youtube_url:'') }}" placeholder="https://www.youtube.com/watch?v=..." @required($selectedMediaType === 'youtube') @disabled($selectedMediaType !== 'youtube')>@if($lesson->media_type === 'youtube')<span class="text-muted">The current URL will be retained unless you change it.</span>@endif</div>
 <div class="form-field"><label for="duration_seconds">Duration seconds</label><input class="form-control" id="duration_seconds" name="duration_seconds" type="number" min="0" value="{{ old('duration_seconds',$lesson->duration_seconds) }}"></div>
 </div>
-<div class="actions" style="margin-top:18px"><button class="button button-primary" type="submit">Save Lesson</button><a class="button" href="{{ route('admin.tot.lessons.show',['lesson'=>$lesson,'collection'=>$collection]) }}">Cancel</a></div>
+<div class="actions mt-5"><button class="button button-primary" type="submit">Save Lesson</button><a class="button" href="{{ route('admin.tot.lessons.show',['lesson'=>$lesson,'collection'=>$collection]) }}">Cancel</a></div>
 </form>
 </section>
 @endsection

@@ -33,13 +33,11 @@
         <div class="form-field full">
             <span>Current attachments</span>
             @forelse ($announcement->media as $attachment)
-                <div class="content-media-row" style="margin-top: 12px;">
+                <div class="content-media-row mt-3">
                     @if ($attachment->kind === 'image' && $attachment->url())
-                        <img src="{{ $attachment->url() }}" alt="Attached image"
-                            style="width: 96px; height: 72px; object-fit: cover;">
+                        <img src="{{ $attachment->url() }}" alt="Attached image" class="h-18 w-24 object-cover">
                     @elseif ($attachment->kind === 'video' && $attachment->storage_path && $attachment->url())
-                        <video src="{{ $attachment->url() }}" controls preload="metadata"
-                            style="width: 128px; max-height: 72px;"></video>
+                        <video src="{{ $attachment->url() }}" controls preload="metadata" class="max-h-18 w-32"></video>
                     @else
                         <a href="{{ $attachment->url() }}" target="_blank" rel="noopener noreferrer">Open attached video</a>
                     @endif
@@ -65,7 +63,7 @@
             @empty
                 <p class="text-muted">No attachments have been added.</p>
             @endforelse
-            <label style="display: block; margin-top: 12px;">
+            <label class="mt-3 block">
                 <input type="radio" name="thumbnail_selection" value=""
                     @checked(old('thumbnail_selection', $announcement->thumbnail ? 'existing:'.$announcement->media->firstWhere('storage_path', $announcement->thumbnail)?->id : '') === '')>
                 No thumbnail

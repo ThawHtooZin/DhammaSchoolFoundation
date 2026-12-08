@@ -1,15 +1,15 @@
 <!--
 Sync Impact Report:
-- Version change: 1.5.0 -> 1.6.0
-- Modified principles: none; existing principles I-V are retained
-- Added sections: Principle VI. Flutter Mobile Clean Architecture
+- Version change: 1.6.0 -> 2.0.0
+- Modified principles: II. Laravel Blade Admin and Visual Consistency (replaced TailAdmin and green-led visual requirements with the approved Tailwind CSS Swiss Modernist direction)
+- Added sections: none
 - Removed sections: none
-- Follow-up TODOs: RATIFICATION_DATE remains unknown and requires the project's original adoption
-  date.
+- Follow-up TODOs: RATIFICATION_DATE remains unknown and requires the project's original adoption date.
 
-**Amendment rationale**: Formalize feature-first Clean Architecture, routing, state management,
-and API-layer boundaries for the Flutter application while retaining existing Laravel, Blade
-admin, authentication, authorization, API, database-reuse, and testing requirements.
+**Amendment rationale**: Authorize the requested complete redesign of the authenticated admin
+experience with Tailwind CSS and a Swiss Modernist visual system. Preserve DSF identity as a
+restrained accent and retain all authentication, authorization, client-scope, and Flutter
+requirements.
 -->
 
 # Dhamma School Foundation Constitution
@@ -24,9 +24,11 @@ features. Any authentication-adjacent change requires compatibility verification
 public frontend login/register flow and backend API authentication contracts.
 
 ### II. Laravel Blade Admin and Visual Consistency
-The admin dashboard MUST be implemented in Laravel Blade using the TailAdmin Laravel visual style.
-Dashboard views MUST use deep DSF green `#126B36`, white cards, light grey backgrounds, and subtle
-shadows. Public website and mobile UI MUST remain unchanged unless an approved feature explicitly
+The admin dashboard MUST be implemented in Laravel Blade and use the project's existing Tailwind
+CSS build pipeline. Its visual direction MUST follow Swiss Modernist principles: disciplined grids
+and alignment, clear typographic hierarchy, restrained decoration, purposeful spacing, and readable
+contrast. The palette MUST favor neutral paper/off-white, white, charcoal, and gray; DSF green
+`#126B36` MAY be used as a restrained identity accent. Public website and mobile UI MUST remain unchanged unless an approved feature explicitly
 identifies the affected client surfaces and acceptance criteria. For this feature, changes are
 limited to preserving and connecting the existing React Shop, Cart, checkout/payment, and Orders
 designs to the item, cart, checkout, order, and payment APIs. Existing layout, cards, category
@@ -122,10 +124,10 @@ MUST access remote data through presentation and domain abstractions, not throug
 
 ## Technology and Scope Constraints
 
-- The admin dashboard MUST use Laravel Blade, TailAdmin Laravel components and patterns, and the
-  project's existing Laravel frontend toolchain.
-- The visual palette MUST include deep DSF green `#126B36`, white cards, light grey backgrounds,
-  and subtle shadows.
+- The admin dashboard MUST use Laravel Blade, Tailwind CSS, and the project's existing Laravel
+  frontend toolchain.
+- The admin visual system MUST follow Swiss Modernist principles, using a restrained neutral palette
+  with DSF green `#126B36` available as a limited identity accent.
 - Authorization MUST use Laravel middleware and Spatie Laravel Permission.
 - Permissions MUST be the source of truth for admin authorization.
 - Every dashboard route MUST use permission middleware.
@@ -176,5 +178,5 @@ authorization, scope boundaries, visual requirements, architecture reuse, Flutte
 when applicable, testing, and review gates. Violations require either a constitution amendment or a
 revised implementation.
 
-**Version**: 1.6.0 | **Ratified**: TODO(RATIFICATION_DATE): set the original adoption date |
-**Last Amended**: 2026-12-04
+**Version**: 2.0.0 | **Ratified**: TODO(RATIFICATION_DATE): set the original adoption date |
+**Last Amended**: 2026-12-08

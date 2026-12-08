@@ -72,7 +72,7 @@
             <div class="card-header"><h2>Payment attempts</h2></div>
             <div class="card-body">
                 @forelse ($order->payments->sortBy('id') as $payment)
-                    <article style="padding: 0 0 18px; margin-bottom: 18px; border-bottom: 1px solid #eef0ef;">
+                    <article class="mb-[18px] border-b border-rule pb-[18px]">
                         <p>
                             <strong>{{ $payment->paymentMethod->name }}</strong> · {{ number_format($payment->amount) }} MMK
                             · <span class="badge">{{ $payment->status->label() }}</span>
@@ -89,17 +89,17 @@
                         @endcan
                         @if ($payment->status === \App\Enums\PaymentStatus::Pending && $order->status === \App\Enums\OrderStatus::PaymentSubmitted)
                             @can('orders.approve-payment')
-                                <form style="display:inline" method="POST" action="{{ route('admin.orders.payments.approve', [$order, $payment]) }}">
+                                <form method="POST" action="{{ route('admin.orders.payments.approve', [$order, $payment]) }}" class="inline">
                                     @csrf
                                     <button class="button button-primary" type="submit">Approve payment</button>
                                 </form>
                             @endcan
                             @can('orders.reject-payment')
-                                <form method="POST" action="{{ route('admin.orders.payments.reject', [$order, $payment]) }}" style="margin-top: 12px;">
+                                <form method="POST" action="{{ route('admin.orders.payments.reject', [$order, $payment]) }}" class="mt-3">
                                     @csrf
                                     <label for="reason-{{ $payment->id }}">Reason for rejection</label>
                                     <textarea class="form-control" id="reason-{{ $payment->id }}" name="rejection_reason" required minlength="3" maxlength="2000"></textarea>
-                                    <button class="button button-danger" type="submit" style="margin-top: 8px;">Reject payment</button>
+                                    <button class="button button-danger mt-2" type="submit">Reject payment</button>
                                 </form>
                             @endcan
                         @endif

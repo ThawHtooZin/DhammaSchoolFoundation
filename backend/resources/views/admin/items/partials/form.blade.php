@@ -23,7 +23,7 @@
         <label for="item-image">Image (optional)</label>
         <input class="form-control" id="item-image" name="image" type="file" accept="image/*">
         @if (isset($item))
-            <img src="{{ $item->imageUrl() }}" alt="" style="width: 72px; height: 72px; object-fit: cover;">
+            <img src="{{ $item->imageUrl() }}" alt="" class="size-18 object-cover">
         @endif
     </div>
 </div>

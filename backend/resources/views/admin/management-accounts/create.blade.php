@@ -35,7 +35,7 @@
                         <input class="form-control" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
                     </div>
                 </div>
-                <div class="actions" style="margin-top: 22px;">
+                <div class="actions mt-6">
                     <button class="button button-primary" type="submit">Create admin account</button>
                     <a class="button" href="{{ route('admin.management-accounts.index') }}">Cancel</a>
                 </div>

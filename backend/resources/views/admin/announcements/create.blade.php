@@ -11,7 +11,7 @@
         <form method="POST" action="{{ route('admin.announcements.store') }}" enctype="multipart/form-data">
             @csrf
             @include('admin.announcements.partials.form')
-            <div class="actions" style="margin-top: 20px;">
+            <div class="actions mt-5">
                 <button class="button button-primary" type="submit">Create announcement</button>
                 <a class="button" href="{{ route('admin.announcements.index') }}">Cancel</a>
             </div>

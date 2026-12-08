@@ -9,7 +9,7 @@
         <form method="POST" action="{{ route('admin.items.store') }}" enctype="multipart/form-data">
             @csrf
             @include('admin.items.partials.form')
-            <div class="actions" style="margin-top: 20px;">
+            <div class="actions mt-5">
                 <button class="button button-primary" type="submit">Create item</button>
                 <a class="button" href="{{ route('admin.items.index') }}">Cancel</a>
             </div>
