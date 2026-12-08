@@ -7,7 +7,7 @@ const Banner = ({ bannerText, breadcrumbItems = [] }) => {
 
   return (
     <div
-      className="relative isolate flex h-[220px] items-center overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] text-white  px-2 md:px-10 lg:px-42 xl:px-52 py-5"
+      className="relative isolate flex h-[170px] items-center overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] text-white  px-2 md:px-10 lg:px-42 xl:px-52 py-5"
     >
       <svg
         aria-hidden="true"

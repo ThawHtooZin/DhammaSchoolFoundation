@@ -3,6 +3,11 @@ export const translations = {
     Home: "Home",
     Training: "Training",
     ToT: "ToT",
+<<<<<<< HEAD
+=======
+<<<<<<< Updated upstream
+=======
+>>>>>>> dc6be67 (Change: changes in courses)
     "ToT Information": "ToT Information",
     "Choose a school level": "Choose a school level",
     "Meet the instructors and people who support the program.": "Meet the instructors and people who support the program.",
@@ -13,6 +18,10 @@ export const translations = {
     "Courses coming soon": "Courses coming soon",
     "There are no published courses in this category yet.": "There are no published courses in this category yet.",
     "View course": "View course",
+<<<<<<< HEAD
+=======
+    "View lessons": "View lessons",
+>>>>>>> dc6be67 (Change: changes in courses)
     "Course not found": "Course not found",
     "This course is not available.": "This course is not available.",
     "Back to courses": "Back to courses",
@@ -26,7 +35,10 @@ export const translations = {
     "Previous lesson": "Previous lesson",
     "Next lesson": "Next lesson",
     "Lesson not found": "Lesson not found",
+<<<<<<< HEAD
     "Back to course details": "Back to course details",
+=======
+>>>>>>> dc6be67 (Change: changes in courses)
     "Watch lesson": "Watch lesson",
     "School category": "School category",
     Instructors: "Instructors",
@@ -41,6 +53,10 @@ export const translations = {
     "Try again": "Try again",
     High: "High",
     "High School": "High School",
+<<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
+>>>>>>> dc6be67 (Change: changes in courses)
     Media: "Media",
     Shop: "Shop",
     Activities: "Activities",
@@ -70,6 +86,11 @@ export const translations = {
     Home: "ပင်မစာမျက်နှာ",
     Training: "သင်တန်း",
     ToT: "ဆရာဖြစ်သင်တန်း (ToT)",
+<<<<<<< HEAD
+=======
+<<<<<<< Updated upstream
+=======
+>>>>>>> dc6be67 (Change: changes in courses)
     "ToT Information": "ToT အကြောင်း",
     "Choose a school level": "အတန်းအဆင့်ကို ရွေးချယ်ပါ",
     "Meet the instructors and people who support the program.": "သင်တန်းကို ပံ့ပိုးပေးနေသော ဆရာများနှင့် အဖွဲ့ဝင်များကို မိတ်ဆက်ပေးပါသည်။",
@@ -80,6 +101,10 @@ export const translations = {
     "Courses coming soon": "သင်တန်းများ မကြာမီတင်ဆက်ပါမည်",
     "There are no published courses in this category yet.": "ဤအတန်းအဆင့်အတွက် သင်တန်းများ မရှိသေးပါ။",
     "View course": "သင်တန်းကို ကြည့်ရန်",
+<<<<<<< HEAD
+=======
+    "View lessons": "သင်ခန်းစာများကို ကြည့်ရန်",
+>>>>>>> dc6be67 (Change: changes in courses)
     "Course not found": "သင်တန်းကို ရှာမတွေ့ပါ",
     "This course is not available.": "ဤသင်တန်းကို လောလောဆယ် ကြည့်ရှု၍ မရပါ။",
     "Back to courses": "သင်တန်းများသို့ ပြန်သွားရန်",
@@ -93,7 +118,10 @@ export const translations = {
     "Previous lesson": "ယခင်သင်ခန်းစာ",
     "Next lesson": "နောက်သင်ခန်းစာ",
     "Lesson not found": "သင်ခန်းစာကို ရှာမတွေ့ပါ",
+<<<<<<< HEAD
     "Back to course details": "သင်တန်းအသေးစိတ်သို့ ပြန်သွားရန်",
+=======
+>>>>>>> dc6be67 (Change: changes in courses)
     "Watch lesson": "သင်ခန်းစာ ကြည့်ရန်",
     "School category": "အတန်းအဆင့်",
     Instructors: "သင်တန်းဆရာများ",
@@ -108,6 +136,10 @@ export const translations = {
     "Try again": "ထပ်မံကြိုးစားရန်",
     High: "အထက်တန်း",
     "High School": "အထက်တန်း",
+<<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
+>>>>>>> dc6be67 (Change: changes in courses)
     Media: "မီဒီယာ",
     Shop: "ဈေးဝယ်",
     Activities: "လုပ်ဆောင်ချက်များ",
