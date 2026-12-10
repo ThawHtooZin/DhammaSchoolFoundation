@@ -40,6 +40,36 @@ class PermissionCatalogTest extends TestCase
             'activities.update',
             'activities.activate',
             'activities.delete',
+            'media-gallery.view',
+            'media-gallery.create',
+            'media-gallery.update',
+            'media-gallery.publish',
+            'media-gallery.reorder',
+            'media-gallery.delete',
+            'media-magazines.view',
+            'media-magazines.create',
+            'media-magazines.update',
+            'media-magazines.publish',
+            'media-magazines.reorder',
+            'media-magazines.delete',
+            'media-classes.view',
+            'media-classes.create',
+            'media-classes.update',
+            'media-classes.activate',
+            'media-classes.reorder',
+            'media-classes.delete',
+            'media-grade-songs.view',
+            'media-grade-songs.create',
+            'media-grade-songs.update',
+            'media-grade-songs.publish',
+            'media-grade-songs.reorder',
+            'media-grade-songs.delete',
+            'media-dhamma-songs.view',
+            'media-dhamma-songs.create',
+            'media-dhamma-songs.update',
+            'media-dhamma-songs.publish',
+            'media-dhamma-songs.reorder',
+            'media-dhamma-songs.delete',
         ] as $permission) {
             $this->assertDatabaseHas('permissions', [
                 'name' => $permission,
@@ -58,6 +88,10 @@ class PermissionCatalogTest extends TestCase
         $this->assertSame(
             'Activities',
             Permission::query()->where('name', 'activities.view')->value('module'),
+        );
+        $this->assertSame(
+            'Media Gallery',
+            Permission::query()->where('name', 'media-gallery.view')->value('module'),
         );
     }
 }
