@@ -26,13 +26,13 @@ class DhammaSongManagementTest extends TestCase
         $this->actingAs($account, 'management');
 
         $this->post(route('admin.media.dhamma-songs.store'), [
-            'title_en' => 'Peaceful mind', 'title_my' => 'ငြိမ်းချမ်းသောစိတ်', 'sort_order' => 0,
+            'title_en' => 'Peaceful mind', 'sort_order' => 0,
             'is_published' => '1', 'audio' => UploadedFile::fake()->create('peace.mp3', 25, 'audio/mpeg'),
         ])->assertRedirect(route('admin.media.dhamma-songs.index'));
 
         $track = SongTrack::query()->firstOrFail();
         $this->assertSame('dhamma', $track->collection);
-        $this->assertNull($track->school_class_id);
+        $this->assertNull($track->grade_id);
         $this->assertTrue($track->is_published);
     }
 }

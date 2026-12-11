@@ -19,8 +19,7 @@ const NAV_ITEMS = [
     label: "Media",
     href: null,
     subItems: [
-      { label: "Photo Gallery", href: "/media/photos" },
-      { label: "Magazines", href: "/media/magazines" },
+      { label: "Magazines & Journals", href: "/media/magazines-journals" },
       { label: "Songs by Grade", href: "/media/songsbygrade" },
       { label: "Dhamma School Songs", href: "/media/dhammaschoolsongs" },
     ],
@@ -365,7 +364,8 @@ export default function Header() {
                       <ul className="bg-green-700 shadow-lg text-sm lg:text-base">
                         {item.subItems.map((subItem, idx) => {
                           const subKey = `${key}-${idx}`;
-                          const isCurrentPage = subItem.href && (pathname === subItem.href || pathname.startsWith(`${subItem.href}/`));
+                          const subItemPath = subItem.href?.split('#')[0];
+                          const isCurrentPage = subItemPath && (pathname === subItemPath || pathname.startsWith(`${subItemPath}/`));
                           return (
                             <li key={subItem.href || subItem.action}>
                               {subItem.action === "logout" ? (
@@ -633,7 +633,8 @@ export default function Header() {
                         {isOpen && (
                           <ul className="bg-green-800/80 pl-4">
                             {item.subItems.map((subItem) => {
-                              const isCurrentPage = subItem.href && (pathname === subItem.href || pathname.startsWith(`${subItem.href}/`));
+                              const subItemPath = subItem.href?.split('#')[0];
+                              const isCurrentPage = subItemPath && (pathname === subItemPath || pathname.startsWith(`${subItemPath}/`));
                               return (
                               <li key={subItem.href || subItem.action}>
                                 {subItem.action === "logout" ? (

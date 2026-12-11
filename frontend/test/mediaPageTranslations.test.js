@@ -3,12 +3,16 @@ import test from 'node:test'
 import { translations } from '../src/i18n/translations.js'
 
 const mediaPageKeys = [
-  'Photo Gallery', 'Magazines', 'Songs by Grade', 'Dhamma School Songs',
-  'Loading media', 'Unable to load media', 'Media unavailable', 'No albums yet',
-  'No magazines yet', 'No songs yet', 'No classes yet', 'No Dhamma School songs yet',
-  'Back to albums', 'Open photo', 'Close viewer', 'Previous photo', 'Next photo',
-  'Read magazine', 'Download PDF', 'PDF preview unavailable', 'Choose a class',
-  'Select class', 'Audio unavailable', 'Listen', 'Try again',
+  'Magazines', 'Songs by Grade', 'Dhamma School Songs',
+  'Loading media', 'Unable to load media', 'Media unavailable',
+  'No magazines yet', 'No songs yet', 'No grades yet', 'No Dhamma School songs yet',
+  'Close viewer',
+  'Read magazine', 'Download PDF', 'PDF preview unavailable', 'Choose a grade',
+  'Select grade', 'Previous page', 'Next page', 'Audio unavailable', 'Listen', 'Try again',
+  'Magazine page introduction', 'Songs by Grade introduction',
+  'Dhamma School Songs introduction', 'Magazine collection', 'All songs',
+  'Songs for learning and reflection', 'Published magazines', 'Magazine', 'Read', 'grades',
+  'Magazine cover', 'Loading PDF', 'PDF preview fallback', 'Download', 'A quiet place for songs shared by our Dhamma School community.',
 ]
 
 test('media page labels have non-empty English and Burmese translations', () => {

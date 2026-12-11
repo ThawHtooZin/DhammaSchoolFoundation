@@ -4,16 +4,15 @@ const Banner = ({ bannerText, breadcrumbItems = [] }) => {
   const { language, t } = useLanguage();
   const breadcrumbs = ["Home", ...breadcrumbItems];
   const displayText = language === "my" ? t(bannerText) : bannerText;
-
   return (
     <div
-      className="relative isolate flex h-[140px] items-center overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] text-white  px-2 md:px-10 lg:px-42 xl:px-52 py-5"
+      className="relative isolate flex h-[140px] items-center overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] px-2 py-5 text-white md:px-10 lg:px-42 xl:px-52"
     >
       <svg
         aria-hidden="true"
         focusable="false"
         viewBox="0 0 120 90"
-        className="pointer-events-none absolute -right-20 top-1/2 h-64 w-64 -translate-y-1/2 scale-[0.8] text-white opacity-[0.08] sm:-right-12 sm:h-80 sm:w-80 lg:right-8 lg:h-96 lg:w-96"
+        className="pointer-events-none absolute -right-20 top-1/2 h-64 w-64 -translate-y-1/2 scale-[0.6] text-white opacity-[0.20] sm:-right-12 sm:h-80 sm:w-80 lg:right-8 lg:h-96 lg:w-96"
       >
         <defs>
           <path id="banner-leaf-shape" d="M60 8 C71 26 73 47 60 68 C47 47 49 26 60 8Z" />

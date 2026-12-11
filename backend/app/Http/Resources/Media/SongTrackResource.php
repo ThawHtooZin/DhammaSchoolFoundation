@@ -9,16 +9,22 @@ class SongTrackResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return [
+        $resource = [
             'id' => $this->id,
-            'title' => ['en' => $this->title_en, 'my' => $this->title_my],
-            'description' => ['en' => $this->description_en, 'my' => $this->description_my],
-            'sort_order' => $this->sort_order,
-            'audio_url' => route('api.media-files.show', [
+            'title' => $this->title_en,
+            'description' => $this->description_en,
+        ];
+
+        if ($this->collection === 'dhamma') {
+            $resource['youtube_url'] = $this->youtube_url;
+        } else {
+            $resource['audio_url'] = route('api.media-files.show', [
                 'mediaType' => 'song',
                 'mediaId' => $this->id,
                 'variant' => $this->collection,
-            ]),
-        ];
+            ]);
+        }
+
+        return $resource;
     }
 }

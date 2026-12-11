@@ -64,15 +64,13 @@
             </details>
         @endcanany
 
-        @canany(['media-gallery.view', 'media-magazines.view', 'media-classes.view', 'media-grade-songs.view', 'media-dhamma-songs.view'])
+        @canany(['media-magazines.view', 'media-grades.view', 'media-grade-songs.view', 'media-dhamma-songs.view'])
             <details class="admin-nav-group" @if(request()->routeIs('admin.media.*')) open @endif>
                 <summary><span>Media library</span><svg class="admin-nav-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
                 <div class="admin-nav-group-links">
-                    @can('media-gallery.view')<a @class(['active' => request()->routeIs('admin.media.gallery.*')]) aria-current="{{ request()->routeIs('admin.media.gallery.*') ? 'page' : 'false' }}" href="{{ route('admin.media.gallery.index') }}"><span>Photo gallery</span></a>@endcan
-                    @can('media-magazines.view')<a @class(['active' => request()->routeIs('admin.media.magazines.*')]) aria-current="{{ request()->routeIs('admin.media.magazines.*') ? 'page' : 'false' }}" href="{{ route('admin.media.magazines.index') }}"><span>Magazines</span></a>@endcan
-                    @canany(['media-classes.view', 'media-grade-songs.view'])
-                        @can('media-classes.view')<a @class(['active' => request()->routeIs('admin.media.classes.*')]) aria-current="{{ request()->routeIs('admin.media.classes.*') ? 'page' : 'false' }}" href="{{ route('admin.media.classes.index') }}"><span>Song classes</span></a>@endcan
-                        @can('media-grade-songs.view')<a @class(['active' => request()->routeIs('admin.media.grade-songs.*')]) aria-current="{{ request()->routeIs('admin.media.grade-songs.*') ? 'page' : 'false' }}" href="{{ route('admin.media.grade-songs.index') }}"><span>Songs by class</span></a>@endcan
+                    @can('media-magazines.view')<a @class(['active' => request()->routeIs('admin.media.magazines.*')]) aria-current="{{ request()->routeIs('admin.media.magazines.*') ? 'page' : 'false' }}" href="{{ route('admin.media.magazines.index') }}"><span>Magazines &amp; Journals</span></a>@endcan
+                    @canany(['media-grades.view', 'media-grade-songs.view'])
+                        <a @class(['active' => request()->routeIs('admin.media.grades.*') || request()->routeIs('admin.media.grade-songs.*')]) aria-current="{{ request()->routeIs('admin.media.grades.*') || request()->routeIs('admin.media.grade-songs.*') ? 'page' : 'false' }}" href="{{ route('admin.media.grade-songs.index') }}"><span>Songs by Grade</span></a>
                     @endcanany
                     @can('media-dhamma-songs.view')<a @class(['active' => request()->routeIs('admin.media.dhamma-songs.*')]) aria-current="{{ request()->routeIs('admin.media.dhamma-songs.*') ? 'page' : 'false' }}" href="{{ route('admin.media.dhamma-songs.index') }}"><span>Dhamma School Songs</span></a>@endcan
                 </div>
