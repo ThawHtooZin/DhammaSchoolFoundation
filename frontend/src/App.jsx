@@ -4,6 +4,9 @@ import HomePage from './pages/HomePage.jsx'
 import PhotoGalleryPage from './pages/Media/PhotoGalleryPage.jsx'
 import VideosSermonsPage from './pages/Media/VideosSermonsPage.jsx'
 import PublicationsPage from './pages/Media/PublicationsPage.jsx'
+import MagazinesPage from './pages/Media/MagazinesPage.jsx'
+import SongsByGradePage from './pages/Media/SongsByGradePage.jsx'
+import DhammaSchoolSongsPage from './pages/Media/DhammaSchoolSongsPage.jsx'
 import ShopPage from './pages/ShopPage.jsx'
 import ActivitiesPage from './pages/ActivitiesPage.jsx'
 import AnnouncementPage from './pages/AnnouncementPage.jsx'
@@ -22,9 +25,11 @@ import ToTLessonDetailPage from './pages/ToT/ToTLessonDetailPage.jsx'
 import ToTInfoPage from './pages/ToT/ToTInfoPage.jsx'
 import TrainingVideoCollectionPage from './pages/ToT/TrainingVideoCollectionPage.jsx'
 import TrainingVideoLessonPage from './pages/ToT/TrainingVideoLessonPage.jsx'
+import { useLanguage } from './i18n/useLanguage.js'
 
 function App() {
   const { pathname } = useLocation()
+  const { t } = useLanguage()
 
   useEffect(() => {
     const titles = [
@@ -46,6 +51,9 @@ function App() {
       [/^\/media\/photos$/, 'Photo Gallery'],
       [/^\/media\/videos$/, 'Videos & Sermons'],
       [/^\/media\/publications$/, 'Publications'],
+      [/^\/media\/magazines$/, 'Magazines'],
+      [/^\/media\/songsbygrade$/, 'Songs by Grade'],
+      [/^\/media\/dhammaschoolsongs$/, 'Dhamma School Songs'],
       [/^\/shop$/, 'Shop'],
       [/^\/activities\/[^/]+$/, 'Activity Details'],
       [/^\/activities$/, 'Activities'],
@@ -55,10 +63,12 @@ function App() {
     ]
     const match = titles.find(([pattern]) => pattern.test(pathname))
     const pageTitle = match?.[1] || 'Page Not Found'
+    const localizableMediaTitles = ['Photo Gallery', 'Magazines', 'Songs by Grade', 'Dhamma School Songs']
+    const displayTitle = localizableMediaTitles.includes(pageTitle) ? t(pageTitle) : pageTitle
     document.title = pathname === '/'
       ? 'Dhamma School Foundation'
-      : `${pageTitle} | Dhamma School Foundation`
-  }, [pathname])
+      : `${displayTitle} | Dhamma School Foundation`
+  }, [pathname, t])
 
   return (
     <Routes>
@@ -113,6 +123,9 @@ function App() {
       <Route path="/media/photos" element={<PhotoGalleryPage />} />
       <Route path="/media/videos" element={<VideosSermonsPage />} />
       <Route path="/media/publications" element={<PublicationsPage />} />
+      <Route path="/media/magazines" element={<MagazinesPage />} />
+      <Route path="/media/songsbygrade" element={<SongsByGradePage />} />
+      <Route path="/media/dhammaschoolsongs" element={<DhammaSchoolSongsPage />} />
 
       {/* Other navigation pages */}
       <Route path="/shop" element={<ShopPage />} />

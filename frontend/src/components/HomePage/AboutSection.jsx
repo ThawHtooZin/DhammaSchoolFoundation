@@ -6,51 +6,67 @@ const AboutSection = () => {
   return (
     <section className="mx-auto p-5 md:px-25 lg:px-52 py-20">
       <header className="mb-10 text-center">
+        <p className={`mb-3 text-sm font-bold tracking-[0.2em] text-amber-700`}>
+          ဓမ္မစကူးလ်ဖောင်ဒေးရှင်း
+        </p>
         <h1 className="text-4xl font-bold text-green-900 sm:text-5xl font-myanmar leading-18">
           ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့
         </h1>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 120 90"
-          width="120"
-          height="90"
-          className="mx-auto mt-6 size-12 text-slate-500"
-        >
-          <defs>
+        <div className="mx-auto mt-5 flex items-center justify-center gap-3">
+          <span className="h-[1.5px] w-12 bg-amber-500/60" />
+
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 90"
+            width="120"
+            height="90"
+            className="size-12 shrink-0"
+          >
+            <defs>
+              <path
+                id="about-leaf-shape"
+                d="M60 8 C71 26 73 47 60 68 C47 47 49 26 60 8Z"
+              />
+            </defs>
+
+            <g fill="#F59E0B">
+              <g opacity=".45">
+                <use href="#about-leaf-shape" transform="rotate(-62 60 68)" />
+                <use href="#about-leaf-shape" transform="rotate(62 60 68)" />
+              </g>
+              <g opacity=".7">
+                <use href="#about-leaf-shape" transform="rotate(-32 60 68)" />
+                <use href="#about-leaf-shape" transform="rotate(32 60 68)" />
+              </g>
+              <use href="#about-leaf-shape" />
+              <ellipse cx="60" cy="80" rx="28" ry="3" opacity=".15" />
+            </g>
+
             <path
-              id="about-leaf-shape"
-              d="M60 8 C71 26 73 47 60 68 C47 47 49 26 60 8Z"
+              d="M22 72 Q60 86 98 72"
+              fill="none"
+              stroke="#F59E0B"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              opacity=".6"
             />
-          </defs>
-          <g fill="#1F2A44">
-            <g opacity=".45">
-              <use href="#about-leaf-shape" transform="rotate(-62 60 68)" />
-              <use href="#about-leaf-shape" transform="rotate(62 60 68)" />
-            </g>
-            <g opacity=".7">
-              <use href="#about-leaf-shape" transform="rotate(-32 60 68)" />
-              <use href="#about-leaf-shape" transform="rotate(32 60 68)" />
-            </g>
-            <use href="#about-leaf-shape" />
-            <ellipse cx="60" cy="80" rx="28" ry="3" opacity=".15" />
-          </g>
-          <path
-            d="M22 72 Q60 86 98 72"
-            fill="none"
-            stroke="#1F2A44"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            opacity=".6"
-          />
-        </svg>
+          </svg>
+
+          <span className="h-[1.5px] w-12 bg-amber-500/60" />
+        </div>
         {/* <p className="mx-auto mt-5 max-w-3xl text-lg italic leading-8 text-white sm:text-2xl font-myanmar [-webkit-text-stroke:3px_green] [paint-order:stroke_fill]">
                     Dhamma School Foundation
                 </p> */}
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-15">
-        <article className="relative rounded-xl border border-green-900/15 bg-white/90 px-8 pb-8 pt-10 sm:px-10 shadow-lg">
-          <div className="absolute -top-8 left-7 flex size-16 items-center justify-center rounded-full border-2 border-green-800 bg-green-700 text-white ring-4 ring-green-200">
+
+      <div className="grid grid-cols-1 items-stretch gap-12 mt-15 md:grid-cols-2">
+
+        {/* Vision Card */}
+        <article className="group relative mt-8 flex h-full flex-col rounded-2xl border border-green-900/15 bg-white px-8 pb-9 pt-10 shadow-[0_15px_45px_rgba(20,83,45,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-[0_20px_55px_rgba(20,83,45,0.13)] sm:px-10">
+
+          {/* Top Icon */}
+          <div className="absolute -top-8 left-7 flex size-16 items-center justify-center rounded-full border-[3px] border-white bg-green-800 text-white shadow-md ring-1 ring-green-800/20 transition-colors duration-300 group-hover:bg-green-700">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -72,20 +88,39 @@ const AboutSection = () => {
               />
             </svg>
           </div>
-          <h2
-            className={`mb-5 font-serif text-3xl font-bold text-green-900 ${language === "my" ? "font-myanmar" : ""}`}
-          >
+
+          {/* Title */}
+          <h2 className={`mb-5 font-serif text-3xl font-bold text-green-900 ${language === "my" ? "font-myanmar" : ""}`}>
             {t("Vision")}
           </h2>
-          <p className="mb-4 text-xl font-bold font-myanmar text-green-800">
+
+          {/* Gold Accent */}
+          <div className="mb-6 flex items-center gap-2">
+            <span className="h-1 w-10 rounded-full bg-amber-500" />
+            {/* <span className="size-1.5 rounded-full bg-amber-400" /> */}
+          </div>
+
+          <p className="mb-4 text-xl font-bold leading-9 font-myanmar text-green-800">
             ဓမ္မစကူးလ်ဖောင်ဒေးရှင်း၏ အဓိကရည်မှန်းချက်မှာ -
           </p>
-          <p className="leading-relaxed text-[17px] text-slate-700">
+
+          <p className="text-[17px] leading-9 text-slate-700">
             ဗုဒ္ဓသာသနာတော်နှင့် နိုင်ငံတော်အတွက် သားကောင်းရတနာ၊ သမီးကောင်းရတနာများ ပေါ်ထွန်းလာပြီး ငြိမ်းချမ်းသာယာသော လူ့အဖွဲ့အစည်းတစ်ရပ် ဖြစ်ပေါ်လာရန် ဖြစ်ပါသည်။
           </p>
+
+          {/* Bottom Accent */}
+          <div className="mt-auto pt-8">
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
+          </div>
+
         </article>
-        <article className="relative rounded-xl border border-green-900/15 bg-white/90 px-8 pb-8 pt-10 sm:px-10 shadow-lg">
-          <div className="absolute -top-8 left-7 flex size-16 items-center justify-center rounded-full border-2 border-green-800 bg-green-700 text-white ring-4 ring-green-200">
+
+
+        {/* Mission Card */}
+        <article className="group relative mt-8 flex h-full flex-col rounded-2xl border border-green-900/15 bg-white px-8 pb-9 pt-10 shadow-[0_15px_45px_rgba(20,83,45,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-[0_20px_55px_rgba(20,83,45,0.13)] sm:px-10">
+
+          {/* Top Icon */}
+          <div className="absolute -top-8 left-7 flex size-16 items-center justify-center rounded-full border-[3px] border-white bg-green-800 text-white shadow-md ring-1 ring-green-800/20 transition-colors duration-300 group-hover:bg-green-700">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -104,24 +139,53 @@ const AboutSection = () => {
               />
             </svg>
           </div>
-          <h2
-            className={`mb-5 font-serif text-3xl font-bold text-green-900 ${language === "my" ? "font-myanmar" : ""}`}
-          >
+
+          {/* Title */}
+          <h2 className={`mb-5 font-serif text-3xl font-bold text-green-900 ${language === "my" ? "font-myanmar" : ""}`}>
             {t("Mission")}
           </h2>
-          {/* <p className="mb-4 text-lg font-medium text-green-800">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit.
-            Necessitatibus, quam.
-          </p> */}
-          <p className="leading-relaxed text-slate-700">
-            <ul className="list-disc list-inside space-y-3">
-              <li>ခေတ်မီသင်ကြားရေးနည်းစနစ်များ ပါဝင်သည့် အတန်းစဉ်အလိုက် ပြဌာန်းထားသော သင်ရိုး ညွှန်းတမ်းများဖြင့်သင်ကြားပေးသည့် ဓမ္မစကူးလ်ကျောင်းများ မြန်မာနိုင်ငံအနှံ့ ပေါ်ပေါက်လာပြီး မျိုးဆက်သစ်လူငယ်များ ဗုဒ္ဓတရားတော်များကို အခြေခံမှစ၍ လေ့လာသင်ကြားနိုင်ရန်၊</li>
-              <li>မိရိုးဖလာဗုဒ္ဓဘာသာဝင်မှ ဗုဒ္ဓတရားတော်များကို လက်တွေ့ဘဝတွင် အသုံးချနိုင်သော အဆင့်မြင့် ဗုဒ္ဓဘာသာဝင်များဖြစ်လာရန်၊</li>
-              <li>ဆရာနှင့်ဒကာ ညီညာစွာ လက်တွဲ၍ သာသနာပြုလုပ်ငန်းများ လုပ်ဆောင်သွားနိုင်ရန် တို့ဖြစ်ပါသည်။</li>
-            </ul>
-          </p>
+
+          {/* Gold Accent */}
+          <div className="mb-6 flex items-center gap-2">
+            <span className="h-1 w-10 rounded-full bg-amber-500" />
+            {/* <span className="size-1.5 rounded-full bg-amber-400" /> */}
+          </div>
+
+          {/* Mission List */}
+          <ul className="space-y-3 text-[16px] leading-6 text-slate-700">
+
+            <li className="flex items-start gap-3">
+              <span className="mt-[15px] size-2 shrink-0 rounded-full bg-amber-500" />
+              <span>
+                ခေတ်မီသင်ကြားရေးနည်းစနစ်များ ပါဝင်သည့် အတန်းစဉ်အလိုက် ပြဌာန်းထားသော သင်ရိုး ညွှန်းတမ်းများဖြင့်သင်ကြားပေးသည့် ဓမ္မစကူးလ်ကျောင်းများ မြန်မာနိုင်ငံအနှံ့ ပေါ်ပေါက်လာပြီး မျိုးဆက်သစ်လူငယ်များ ဗုဒ္ဓတရားတော်များကို အခြေခံမှစ၍ လေ့လာသင်ကြားနိုင်ရန်၊
+              </span>
+            </li>
+
+            <li className="flex items-start gap-3">
+              <span className="mt-[15px] size-2 shrink-0 rounded-full bg-amber-500" />
+              <span>
+                မိရိုးဖလာဗုဒ္ဓဘာသာဝင်မှ ဗုဒ္ဓတရားတော်များကို လက်တွေ့ဘဝတွင် အသုံးချနိုင်သော အဆင့်မြင့် ဗုဒ္ဓဘာသာဝင်များဖြစ်လာရန်၊
+              </span>
+            </li>
+
+            <li className="flex items-start gap-3">
+              <span className="mt-[15px] size-2 shrink-0 rounded-full bg-amber-500" />
+              <span>
+                ဆရာနှင့်ဒကာ ညီညာစွာ လက်တွဲ၍ သာသနာပြုလုပ်ငန်းများ လုပ်ဆောင်သွားနိုင်ရန် တို့ဖြစ်ပါသည်။
+              </span>
+            </li>
+
+          </ul>
+
+          {/* Bottom Accent */}
+          <div className="mt-auto pt-8">
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
+          </div>
+
         </article>
+
       </div>
+
     </section>
   );
 };

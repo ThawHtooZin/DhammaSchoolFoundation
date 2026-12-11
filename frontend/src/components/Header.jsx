@@ -20,7 +20,7 @@ const NAV_ITEMS = [
     href: null,
     subItems: [
       { label: "Photo Gallery", href: "/media/photos" },
-      { label: "Mangazines", href: "/media/magazines" },
+      { label: "Magazines", href: "/media/magazines" },
       { label: "Songs by Grade", href: "/media/songsbygrade" },
       { label: "Dhamma School Songs", href: "/media/dhammaschoolsongs" },
     ],

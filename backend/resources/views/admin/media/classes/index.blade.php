@@ -1,0 +1,10 @@
+@extends('admin.layouts.app')
+@section('title', 'Song classes')
+@section('page-title', 'Song classes')
+@section('content')
+    <div class="page-heading"><div><h1>Song classes</h1><p>Manage the bilingual class labels shown to students.</p></div>@can('media-classes.create')<a class="button button-primary" href="{{ route('admin.media.classes.create') }}">Add class</a>@endcan</div>
+    <section class="card"><div class="table-wrap"><table><thead><tr><th>Class</th><th>Songs</th><th>Order</th><th>Status</th><th></th></tr></thead><tbody>
+        @forelse ($classes as $schoolClass)<tr><td>{{ $schoolClass->name_en }}<div class="text-muted">{{ $schoolClass->name_my }}</div></td><td>{{ $schoolClass->songs_count }}</td><td>@can('media-classes.reorder')<form class="actions" method="POST" action="{{ route('admin.media.classes.reorder', $schoolClass) }}">@csrf<input aria-label="Class order" class="form-control w-20" name="sort_order" type="number" min="0" value="{{ $schoolClass->sort_order }}"><button class="button">Save order</button></form>@else{{ $schoolClass->sort_order }}@endcan</td><td>{{ $schoolClass->is_active ? 'Active' : 'Inactive' }}</td><td class="actions">@can('media-classes.update')<a class="button" href="{{ route('admin.media.classes.edit', $schoolClass) }}">Edit</a>@endcan @can('media-classes.activate')<form method="POST" action="{{ route('admin.media.classes.activation', $schoolClass) }}">@csrf<input type="hidden" name="is_active" value="{{ $schoolClass->is_active ? 0 : 1 }}"><button class="button" type="submit">{{ $schoolClass->is_active ? 'Deactivate' : 'Activate' }}</button></form>@endcan @can('media-classes.delete')<form method="POST" action="{{ route('admin.media.classes.destroy', $schoolClass) }}" onsubmit="return confirm('Delete this class?')">@csrf @method('DELETE')<button class="button button-danger" type="submit">Delete</button></form>@endcan</td></tr>
+        @empty<tr><td colspan="5" class="text-muted">No classes have been created.</td></tr>@endforelse
+    </tbody></table></div><div class="pagination">{{ $classes->links() }}</div></section>
+@endsection
