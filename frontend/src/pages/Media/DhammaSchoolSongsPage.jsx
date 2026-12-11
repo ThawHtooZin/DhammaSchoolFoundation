@@ -26,7 +26,7 @@ const DhammaSchoolSongsPage = () => {
   const videoTracks = tracks.filter((track) => normalizeYouTubeEmbedUrl(track.youtube_url))
 
   return (
-    <PageLayout showBanner={false} title="Dhamma School Songs" breadcrumbItems={['Media', 'Dhamma School Songs']}>
+    <PageLayout title="Dhamma School Songs" breadcrumbItems={['Media', 'Dhamma School Songs']}>
       <section className="media-page min-h-[32rem] px-1 py-2 sm:px-2 sm:py-3">
         <div className="mx-auto w-full max-w-7xl">
           {loading ? (

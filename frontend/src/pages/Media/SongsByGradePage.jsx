@@ -156,7 +156,12 @@ const SongsByGradePage = () => {
 
 const GradeBand = ({ band, errorGradeId, expandedGradeId, language, loadingGradeId, onRetrySongs, onSetGradePage, onToggleGrade, pageByGrade, songsByGrade, t }) => (
   <section className="min-w-0">
-    <h2 className="mb-3 text-sm font-medium text-[var(--media-primary-text)]">{t(band.name)}</h2>
+    <h2 className="mb-3 text-center text-base font-semibold text-[var(--media-primary-text)] sm:text-lg">
+      <span className="inline-flex flex-col items-center gap-1.5">
+        {t(band.name)}
+        <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-[#1d6647]/40" />
+      </span>
+    </h2>
     <div className="overflow-hidden rounded-lg border border-[var(--media-border)] bg-white">
       {band.grades.length === 0 ? (
         <p className="px-4 py-5 text-sm text-[#68776e]">{t('No grades in this level yet')}</p>
