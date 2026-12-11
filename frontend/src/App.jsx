@@ -1,10 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import HomePage from './pages/HomePage.jsx'
-import PhotoGalleryPage from './pages/Media/PhotoGalleryPage.jsx'
 import VideosSermonsPage from './pages/Media/VideosSermonsPage.jsx'
 import PublicationsPage from './pages/Media/PublicationsPage.jsx'
-import MagazinesPage from './pages/Media/MagazinesPage.jsx'
+import MagazinesJournalsPage from './pages/Media/MagazinesJournalsPage.jsx'
 import SongsByGradePage from './pages/Media/SongsByGradePage.jsx'
 import DhammaSchoolSongsPage from './pages/Media/DhammaSchoolSongsPage.jsx'
 import ShopPage from './pages/ShopPage.jsx'
@@ -31,6 +30,10 @@ function App() {
   const { pathname } = useLocation()
   const { t } = useLanguage()
 
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   useEffect(() => {
     const titles = [
       [/^\/$/, 'Home'],
@@ -48,10 +51,10 @@ function App() {
       [/^\/tot\/tothigh$/, 'High School'],
       [/^\/tot\/grade\/[^/]+$/, 'Grade Lessons'],
       [/^\/tot\/grade\/[^/]+\/lesson\/[^/]+$/, 'Lesson'],
-      [/^\/media\/photos$/, 'Photo Gallery'],
       [/^\/media\/videos$/, 'Videos & Sermons'],
       [/^\/media\/publications$/, 'Publications'],
-      [/^\/media\/magazines$/, 'Magazines'],
+      [/^\/media\/magazines-journals$/, 'Magazines & Journals'],
+      [/^\/media\/(?:magazines|journals)$/, 'Magazines & Journals'],
       [/^\/media\/songsbygrade$/, 'Songs by Grade'],
       [/^\/media\/dhammaschoolsongs$/, 'Dhamma School Songs'],
       [/^\/shop$/, 'Shop'],
@@ -63,7 +66,7 @@ function App() {
     ]
     const match = titles.find(([pattern]) => pattern.test(pathname))
     const pageTitle = match?.[1] || 'Page Not Found'
-    const localizableMediaTitles = ['Photo Gallery', 'Magazines', 'Songs by Grade', 'Dhamma School Songs']
+    const localizableMediaTitles = ['Magazines & Journals', 'Songs by Grade', 'Dhamma School Songs']
     const displayTitle = localizableMediaTitles.includes(pageTitle) ? t(pageTitle) : pageTitle
     document.title = pathname === '/'
       ? 'Dhamma School Foundation'
@@ -120,10 +123,11 @@ function App() {
       <Route path="/tot/grade/:gradeId/lesson/:lessonId" element={<ToTLessonDetailPage />} />
 
       {/* Media */}
-      <Route path="/media/photos" element={<PhotoGalleryPage />} />
       <Route path="/media/videos" element={<VideosSermonsPage />} />
       <Route path="/media/publications" element={<PublicationsPage />} />
-      <Route path="/media/magazines" element={<MagazinesPage />} />
+      <Route path="/media/magazines-journals" element={<MagazinesJournalsPage />} />
+      <Route path="/media/magazines" element={<Navigate to="/media/magazines-journals" replace />} />
+      <Route path="/media/journals" element={<Navigate to="/media/magazines-journals" replace />} />
       <Route path="/media/songsbygrade" element={<SongsByGradePage />} />
       <Route path="/media/dhammaschoolsongs" element={<DhammaSchoolSongsPage />} />
 

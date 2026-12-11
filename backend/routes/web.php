@@ -3,10 +3,10 @@
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\DhammaSongController;
-use App\Http\Controllers\Admin\GalleryAlbumController;
+use App\Http\Controllers\Admin\GradeController;
 use App\Http\Controllers\Admin\GradeSongController;
 use App\Http\Controllers\Admin\ItemController;
-use App\Http\Controllers\Admin\MagazineIssueController;
+use App\Http\Controllers\Admin\MagazinesJournalsController;
 use App\Http\Controllers\Admin\ManagementAccountController;
 use App\Http\Controllers\Admin\ManagementAuthController;
 use App\Http\Controllers\Admin\NormalUserController;
@@ -15,7 +15,6 @@ use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\PaymentSlipController;
 use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\TotGradeController;
 use App\Http\Controllers\Admin\TotLessonController;
 use Illuminate\Support\Facades\Route;
@@ -32,7 +31,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [ManagementAuthController::class, 'destroy'])->name('logout');
 
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-gallery.view|media-magazines.view|media-classes.view|media-grade-songs.view|media-dhamma-songs.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view')
             ->name('dashboard');
 
         Route::get('/activities', [ActivityController::class, 'index'])
@@ -315,43 +314,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('roles.destroy');
 
         Route::prefix('media')->name('media.')->group(function () {
-            Route::get('/gallery', [GalleryAlbumController::class, 'index'])->middleware('permission:media-gallery.view')->name('gallery.index');
-            Route::get('/gallery/create', [GalleryAlbumController::class, 'create'])->middleware('permission:media-gallery.create')->name('gallery.create');
-            Route::post('/gallery', [GalleryAlbumController::class, 'store'])->middleware('permission:media-gallery.create')->name('gallery.store');
-            Route::get('/gallery/{galleryAlbum}/edit', [GalleryAlbumController::class, 'edit'])->whereNumber('galleryAlbum')->middleware('permission:media-gallery.update')->name('gallery.edit');
-            Route::patch('/gallery/{galleryAlbum}', [GalleryAlbumController::class, 'update'])->whereNumber('galleryAlbum')->middleware('permission:media-gallery.update')->name('gallery.update');
-            Route::post('/gallery/{galleryAlbum}/publication', [GalleryAlbumController::class, 'updateStatus'])->whereNumber('galleryAlbum')->middleware('permission:media-gallery.publish')->name('gallery.publication');
-            Route::post('/gallery/{galleryAlbum}/reorder', [GalleryAlbumController::class, 'reorder'])->whereNumber('galleryAlbum')->middleware('permission:media-gallery.reorder')->name('gallery.reorder');
-            Route::post('/gallery/{galleryAlbum}/photos/reorder', [GalleryAlbumController::class, 'reorderPhotos'])->whereNumber('galleryAlbum')->middleware('permission:media-gallery.reorder')->name('gallery.photos.reorder');
-            Route::delete('/gallery/{galleryAlbum}', [GalleryAlbumController::class, 'destroy'])->whereNumber('galleryAlbum')->middleware('permission:media-gallery.delete')->name('gallery.destroy');
-            Route::get('/gallery/{galleryAlbum}', [GalleryAlbumController::class, 'show'])->whereNumber('galleryAlbum')->middleware('permission:media-gallery.view')->name('gallery.show');
+            Route::get('/magazines-journals', [MagazinesJournalsController::class, 'index'])->middleware('permission:media-magazines.view')->name('magazines.index');
+            Route::get('/magazines-journals/create', [MagazinesJournalsController::class, 'create'])->middleware('permission:media-magazines.create')->name('magazines.create');
+            Route::post('/magazines-journals', [MagazinesJournalsController::class, 'store'])->middleware('permission:media-magazines.create')->name('magazines.store');
+            Route::get('/magazines-journals/{magazineIssue}/edit', [MagazinesJournalsController::class, 'edit'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.update')->name('magazines.edit');
+            Route::patch('/magazines-journals/{magazineIssue}', [MagazinesJournalsController::class, 'update'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.update')->name('magazines.update');
+            Route::post('/magazines-journals/{magazineIssue}/publication', [MagazinesJournalsController::class, 'updateStatus'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.publish')->name('magazines.publication');
+            Route::post('/magazines-journals/{magazineIssue}/reorder', [MagazinesJournalsController::class, 'reorder'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.reorder')->name('magazines.reorder');
+            Route::delete('/magazines-journals/{magazineIssue}', [MagazinesJournalsController::class, 'destroy'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.delete')->name('magazines.destroy');
+            Route::get('/magazines-journals/{magazineIssue}', [MagazinesJournalsController::class, 'show'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.view')->name('magazines.show');
 
-            Route::get('/magazines', [MagazineIssueController::class, 'index'])->middleware('permission:media-magazines.view')->name('magazines.index');
-            Route::get('/magazines/create', [MagazineIssueController::class, 'create'])->middleware('permission:media-magazines.create')->name('magazines.create');
-            Route::post('/magazines', [MagazineIssueController::class, 'store'])->middleware('permission:media-magazines.create')->name('magazines.store');
-            Route::get('/magazines/{magazineIssue}/edit', [MagazineIssueController::class, 'edit'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.update')->name('magazines.edit');
-            Route::patch('/magazines/{magazineIssue}', [MagazineIssueController::class, 'update'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.update')->name('magazines.update');
-            Route::post('/magazines/{magazineIssue}/publication', [MagazineIssueController::class, 'updateStatus'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.publish')->name('magazines.publication');
-            Route::post('/magazines/{magazineIssue}/reorder', [MagazineIssueController::class, 'reorder'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.reorder')->name('magazines.reorder');
-            Route::delete('/magazines/{magazineIssue}', [MagazineIssueController::class, 'destroy'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.delete')->name('magazines.destroy');
-            Route::get('/magazines/{magazineIssue}', [MagazineIssueController::class, 'show'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.view')->name('magazines.show');
+            Route::get('/grades', [GradeSongController::class, 'index'])->middleware('permission:media-grades.view|media-grade-songs.view')->name('grades.index');
+            Route::post('/grades', [GradeController::class, 'store'])->middleware('permission:media-grades.create')->name('grades.store');
+            Route::patch('/grades/{grade}', [GradeController::class, 'update'])->whereNumber('grade')->middleware('permission:media-grades.update')->name('grades.update');
+            Route::post('/grades/{grade}/activation', [GradeController::class, 'updateStatus'])->whereNumber('grade')->middleware('permission:media-grades.activate')->name('grades.activation');
+            Route::post('/grades/{grade}/reorder', [GradeController::class, 'reorder'])->whereNumber('grade')->middleware('permission:media-grades.reorder')->name('grades.reorder');
+            Route::delete('/grades/{grade}', [GradeController::class, 'destroy'])->whereNumber('grade')->middleware('permission:media-grades.delete')->name('grades.destroy');
 
-            Route::get('/classes', [SchoolClassController::class, 'index'])->middleware('permission:media-classes.view')->name('classes.index');
-            Route::get('/classes/create', [SchoolClassController::class, 'create'])->middleware('permission:media-classes.create')->name('classes.create');
-            Route::post('/classes', [SchoolClassController::class, 'store'])->middleware('permission:media-classes.create')->name('classes.store');
-            Route::get('/classes/{schoolClass}/edit', [SchoolClassController::class, 'edit'])->whereNumber('schoolClass')->middleware('permission:media-classes.update')->name('classes.edit');
-            Route::patch('/classes/{schoolClass}', [SchoolClassController::class, 'update'])->whereNumber('schoolClass')->middleware('permission:media-classes.update')->name('classes.update');
-            Route::post('/classes/{schoolClass}/activation', [SchoolClassController::class, 'updateStatus'])->whereNumber('schoolClass')->middleware('permission:media-classes.activate')->name('classes.activation');
-            Route::post('/classes/{schoolClass}/reorder', [SchoolClassController::class, 'reorder'])->whereNumber('schoolClass')->middleware('permission:media-classes.reorder')->name('classes.reorder');
-            Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->whereNumber('schoolClass')->middleware('permission:media-classes.delete')->name('classes.destroy');
-
-            Route::get('/grade-songs', [GradeSongController::class, 'index'])->middleware('permission:media-grade-songs.view')->name('grade-songs.index');
-            Route::get('/grade-songs/create', [GradeSongController::class, 'create'])->middleware('permission:media-grade-songs.create')->name('grade-songs.create');
+            Route::get('/grade-songs', [GradeSongController::class, 'index'])->middleware('permission:media-grades.view|media-grade-songs.view')->name('grade-songs.index');
             Route::post('/grade-songs', [GradeSongController::class, 'store'])->middleware('permission:media-grade-songs.create')->name('grade-songs.store');
-            Route::get('/grade-songs/{songTrack}/edit', [GradeSongController::class, 'edit'])->whereNumber('songTrack')->middleware('permission:media-grade-songs.update')->name('grade-songs.edit');
             Route::patch('/grade-songs/{songTrack}', [GradeSongController::class, 'update'])->whereNumber('songTrack')->middleware('permission:media-grade-songs.update')->name('grade-songs.update');
-            Route::post('/grade-songs/{songTrack}/publication', [GradeSongController::class, 'updateStatus'])->whereNumber('songTrack')->middleware('permission:media-grade-songs.publish')->name('grade-songs.publication');
-            Route::post('/grade-songs/{songTrack}/reorder', [GradeSongController::class, 'reorder'])->whereNumber('songTrack')->middleware('permission:media-grade-songs.reorder')->name('grade-songs.reorder');
             Route::delete('/grade-songs/{songTrack}', [GradeSongController::class, 'destroy'])->whereNumber('songTrack')->middleware('permission:media-grade-songs.delete')->name('grade-songs.destroy');
 
             Route::get('/dhamma-songs', [DhammaSongController::class, 'index'])->middleware('permission:media-dhamma-songs.view')->name('dhamma-songs.index');

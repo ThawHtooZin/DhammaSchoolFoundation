@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\GalleryPhoto;
 use App\Models\MagazineIssue;
 use App\Models\SongTrack;
 use Illuminate\Http\UploadedFile;
@@ -29,8 +28,7 @@ class MediaAssetManager
     {
         $disk = Storage::disk('public');
         foreach (array_unique(array_filter($paths)) as $path) {
-            $referenced = GalleryPhoto::query()->where('storage_path', $path)->exists()
-                || MagazineIssue::query()->where('pdf_path', $path)->orWhere('cover_path', $path)->exists()
+            $referenced = MagazineIssue::query()->where('pdf_path', $path)->orWhere('cover_path', $path)->exists()
                 || SongTrack::query()->where('audio_path', $path)->exists();
             if (! $referenced && $disk->exists($path) && ! $disk->delete($path)) {
                 throw new RuntimeException('A replaced or removed media file could not be deleted.');

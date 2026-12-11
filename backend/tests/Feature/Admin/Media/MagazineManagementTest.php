@@ -16,15 +16,15 @@ class MagazineManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_manager_can_create_bilingual_magazine_issue_with_pdf_and_cover(): void
+    public function test_manager_can_create_magazine_issue_with_pdf_and_cover(): void
     {
         Storage::fake('public');
         $account = $this->manager(['media-magazines.view', 'media-magazines.create']);
         $this->actingAs($account, 'management');
 
         $response = $this->post(route('admin.media.magazines.store'), [
-            'title_en' => 'Spring issue', 'title_my' => 'နွေဦးစာစောင်',
-            'summary_en' => 'School news', 'summary_my' => 'ကျောင်းသတင်း',
+            'title_en' => 'Spring issue',
+            'summary_en' => 'School news',
             'publication_date' => '2026-05-01', 'sort_order' => 0, 'is_published' => '1',
             'pdf' => UploadedFile::fake()->createWithContent('spring.pdf', "%PDF-1.4\nmedia issue"),
             'cover' => UploadedFile::fake()->image('cover.jpg', 40, 40),
@@ -43,7 +43,7 @@ class MagazineManagementTest extends TestCase
         $this->actingAs($account, 'management');
 
         $this->post(route('admin.media.magazines.store'), [
-            'title_en' => 'No file', 'title_my' => 'ဖိုင်မရှိ', 'publication_date' => '2026-05-01', 'sort_order' => 0, 'is_published' => '1',
+            'title_en' => 'No file', 'publication_date' => '2026-05-01', 'sort_order' => 0, 'is_published' => '1',
         ])->assertSessionHasErrors('pdf');
         $this->assertDatabaseCount('magazine_issues', 0);
     }
@@ -54,6 +54,7 @@ class MagazineManagementTest extends TestCase
         $role->syncPermissions(array_map(fn (string $name) => Permission::findOrCreate($name, 'management'), $permissions));
         $account = ManagementAccount::create(['name' => 'Magazine Manager', 'email' => fake()->unique()->safeEmail(), 'password' => Hash::make('secret')]);
         $account->assignRole($role);
+
         return $account;
     }
 }
