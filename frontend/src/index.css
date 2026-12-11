@@ -30,10 +30,22 @@
   will-change: transform;
 }
 
+.tot-profile-track {
+  display: flex;
+  width: var(--tot-profile-track-width);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
 .testimonials-slide {
   box-sizing: border-box;
   flex: 0 0 var(--testimonial-slide-width);
   padding-inline: 0.625rem;
+}
+
+.tot-profile-page {
+  box-sizing: border-box;
+  flex: 0 0 var(--tot-profile-page-width);
 }
 
 @media (min-width: 48rem) {
@@ -49,23 +61,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .testimonials-track {
+  .testimonials-track,
+  .tot-profile-track {
     transition: none;
   }
 }
 
-@keyframes profile-slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-profile-slide {
-  animation: profile-slide-in 350ms ease-out;
-}
