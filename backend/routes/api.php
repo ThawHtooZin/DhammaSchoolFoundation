@@ -1,15 +1,14 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AnnouncementController;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ItemController;
-use App\Http\Controllers\Api\GalleryController;
-use App\Http\Controllers\Api\MagazineController;
-use App\Http\Controllers\Api\MediaLibraryController;
+use App\Http\Controllers\Api\MagazinesJournalsController;
 use App\Http\Controllers\Api\MediaFileController;
+use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentSlipController;
@@ -36,15 +35,15 @@ Route::get('/activities/{activity}', [ActivityController::class, 'show'])
     ->whereNumber('activity')
     ->name('api.activities.show');
 
-Route::get('/media/albums', [GalleryController::class, 'index'])->name('api.media.albums.index');
-Route::get('/media/albums/{album}', [GalleryController::class, 'show'])->whereNumber('album')->name('api.media.albums.show');
-Route::get('/media/magazines', [MagazineController::class, 'index'])->name('api.media.magazines.index');
-Route::get('/media/song-grades', [MediaLibraryController::class, 'songGrades'])->name('api.media.song-grades.index');
-Route::get('/media/song-grades/{grade}/songs', [MediaLibraryController::class, 'gradeSongs'])->whereNumber('grade')->name('api.media.song-grades.songs');
+Route::get('/media/magazines-journals', [MagazinesJournalsController::class, 'index'])->name('api.media.magazines-journals.index');
+// Keep the old collection path available for existing clients.
+Route::get('/media/magazines', [MagazinesJournalsController::class, 'index'])->name('api.media.magazines.index');
+Route::get('/media/grades', [MediaLibraryController::class, 'grades'])->name('api.media.grades.index');
+Route::get('/media/grades/{grade}/songs', [MediaLibraryController::class, 'gradeSongs'])->whereNumber('grade')->name('api.media.grades.songs');
 Route::get('/media/dhamma-songs', [MediaLibraryController::class, 'dhammaSongs'])->name('api.media.dhamma-songs.index');
 
 Route::get('/media-files/{mediaType}/{mediaId}/{variant?}', MediaFileController::class)
-    ->whereIn('mediaType', ['photo', 'magazine', 'cover', 'song'])
+    ->whereIn('mediaType', ['magazine', 'journal', 'cover', 'song'])
     ->whereNumber('mediaId')
     ->name('api.media-files.show');
 

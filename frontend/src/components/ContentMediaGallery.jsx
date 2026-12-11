@@ -13,60 +13,74 @@ const layoutClasses = {
   overflow: 'aspect-square grid-cols-2 grid-rows-2',
 }
 
-function MediaTile({ item, onOpen }) {
+function MediaTile({ item, onOpen, presentation = 'grid' }) {
   const [videoReady, setVideoReady] = useState(false)
   const image = item.kind === 'image'
   const safeEmbedUrl = !image ? normalizeYouTubeEmbedUrl(item.url) : null
   const youtubeId = safeEmbedUrl?.split('/').at(-1)
   const youtubeThumbnail = youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : null
+  const cardPresentation = presentation === 'cards'
 
   return (
     <button
-      aria-label={`Open ${image ? 'image' : 'video'} ${item.index + 1}`}
-      className="group relative block h-full min-h-0 w-full overflow-hidden bg-[#e8eee9] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+      aria-label={cardPresentation ? `Open ${item.title}` : `Open ${image ? 'image' : 'video'} ${item.index + 1}`}
+      className={`group block h-full min-h-0 w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${cardPresentation ? 'cursor-pointer rounded-lg border border-[var(--media-border)] bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg' : 'relative bg-[#e8eee9]'}`}
       onClick={() => onOpen(item.index)}
       type="button"
     >
-      {image ? (
-        <PublicImage
-          alt=""
-          className="block h-full w-full object-cover"
-          src={item.url}
-        />
-      ) : safeEmbedUrl ? (
-        <div className="relative h-full w-full bg-[#e8eee9]">
+      <span className={`relative block w-full overflow-hidden bg-[#e8eee9] ${cardPresentation ? 'aspect-video' : 'h-full'}`}>
+        {image ? (
           <PublicImage
             alt=""
             className="block h-full w-full object-cover"
-            src={youtubeThumbnail}
+            src={item.url}
           />
-          <span className="sr-only">YouTube video</span>
-        </div>
-      ) : item.url ? (
-        <video
-          aria-hidden="true"
-          className={`absolute inset-0 h-full w-full bg-[#e8eee9] object-cover ${videoReady ? 'opacity-100' : 'opacity-0'}`}
-          muted
-          onLoadedData={() => setVideoReady(true)}
-          playsInline
-          preload="metadata"
-          src={item.url}
-        />
-      ) : (
-        <div className="flex h-full items-center justify-center px-3 text-center text-sm text-[#6c7b72]">
-          Media unavailable
-        </div>
-      )}
-      {!image && (
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#075a36]/85 text-2xl text-white shadow-sm" aria-hidden="true">
-            ▶
+        ) : safeEmbedUrl ? (
+          <span className="relative block h-full w-full bg-[#e8eee9]">
+            {cardPresentation ? (
+              <iframe
+                aria-hidden="true"
+                className="pointer-events-none block h-full w-full"
+                loading="lazy"
+                src={safeEmbedUrl}
+                tabIndex={-1}
+                title={`Video preview ${item.index + 1}`}
+              />
+            ) : (
+              <PublicImage alt="" className="block h-full w-full object-cover" src={youtubeThumbnail} />
+            )}
           </span>
-        </span>
-      )}
-      {item.showHiddenCount && (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-3xl font-bold text-white">
-          +{item.hiddenCount}
+        ) : item.url ? (
+          <video
+            aria-hidden="true"
+            className={`absolute inset-0 h-full w-full bg-[#e8eee9] object-cover ${videoReady ? 'opacity-100' : 'opacity-0'}`}
+            muted
+            onLoadedData={() => setVideoReady(true)}
+            playsInline
+            preload="metadata"
+            src={item.url}
+          />
+        ) : (
+          <span className="flex h-full items-center justify-center px-3 text-center text-sm text-[#6c7b72]">
+            Media unavailable
+          </span>
+        )}
+        {!image && (
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#075a36]/85 text-2xl text-white shadow-sm" aria-hidden="true">
+              ▶
+            </span>
+          </span>
+        )}
+        {item.showHiddenCount && (
+          <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-3xl font-bold text-white">
+            +{item.hiddenCount}
+          </span>
+        )}
+      </span>
+      {cardPresentation && (
+        <span className="block px-3 py-2.5">
+          <span className="line-clamp-2 block text-sm text-[var(--media-primary-text)]">{item.title}</span>
         </span>
       )}
     </button>
@@ -122,7 +136,7 @@ function MediaViewerItem({ item, title, zoomLevel }) {
   )
 }
 
-export function ContentMediaGallery({ media, title = 'Post media' }) {
+export function ContentMediaGallery({ media, title = 'Post media', presentation = 'grid' }) {
   const overlayRef = useRef(null)
   const previouslyFocusedElement = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -130,6 +144,9 @@ export function ContentMediaGallery({ media, title = 'Post media' }) {
   const [zoomLevel, setZoomLevel] = useState(1)
   const { layout, visibleItems, hiddenCount } = getContentMediaLayout(media)
   const allItems = Array.isArray(media) ? media : []
+  const displayedItems = presentation === 'cards'
+    ? allItems.map((item, index) => ({ ...item, index, showHiddenCount: false }))
+    : visibleItems
   const itemCount = allItems.length
   const activeItem = allItems[activeIndex]
 
@@ -185,23 +202,22 @@ export function ContentMediaGallery({ media, title = 'Post media' }) {
 
   return (
     <>
-      <div className={`grid auto-rows-fr gap-1 overflow-hidden rounded-xl ${layoutClasses[layout]}`}>
-        {visibleItems.map((item) => {
+      <div className={presentation === 'cards'
+        ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3'
+        : `grid auto-rows-fr gap-1 overflow-hidden rounded-xl ${layoutClasses[layout]}`}>
+        {displayedItems.map((item) => {
           let positionClass = ''
-          if (layout === 'featured' && item.index === 0) positionClass = 'row-span-2'
-          if (layout === 'grid-five' && item.index === 0) {
+          if (presentation !== 'cards' && layout === 'featured' && item.index === 0) positionClass = 'row-span-2'
+          if (presentation !== 'cards' && layout === 'grid-five' && item.index === 0) {
             positionClass = 'col-span-2 row-span-1 sm:col-span-1 sm:row-span-2'
           }
 
           return (
             <div
-              className={`relative min-h-0 ${positionClass}`}
+              className={`${presentation === 'cards' ? 'min-w-0' : 'relative min-h-0'} ${positionClass}`}
               key={`${item.id ?? item.url ?? item.index}-${item.index}`}
             >
-              <MediaTile
-                item={{ ...item, hiddenCount }}
-                onOpen={openViewer}
-              />
+              <MediaTile item={{ ...item, hiddenCount }} onOpen={openViewer} presentation={presentation} />
             </div>
           )
         })}

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\GalleryPhoto;
 use App\Models\MagazineIssue;
 use App\Models\SongTrack;
 use Illuminate\Support\Facades\Storage;
@@ -14,8 +13,8 @@ class MediaFileResponse
     public function make(string $mediaType, int $mediaId, ?string $variant = null, bool $download = false): BinaryFileResponse
     {
         [$path, $mime, $filename] = match ($mediaType) {
-            'photo' => $this->photo($mediaId),
             'magazine' => $this->magazine($mediaId, 'pdf'),
+            'journal' => $this->journal($mediaId),
             'cover' => $this->magazine($mediaId, 'cover'),
             'song' => $this->song($mediaId, $variant),
             default => abort(404),
@@ -38,14 +37,6 @@ class MediaFileResponse
             : response()->file($fullPath, $headers);
     }
 
-    private function photo(int $id): array
-    {
-        $photo = GalleryPhoto::query()->with('album')->findOrFail($id);
-        abort_unless((bool) $photo->album?->is_published, 404);
-
-        return [$photo->storage_path, $photo->mime_type, 'gallery-photo-'.$photo->id.'.'.$this->extension($photo->mime_type)];
-    }
-
     private function magazine(int $id, string $variant): array
     {
         $issue = MagazineIssue::query()->findOrFail($id);
@@ -60,15 +51,24 @@ class MediaFileResponse
         return [$path, $mime, $variant === 'cover' ? $slug.'-cover.'.$this->extension($mime) : $slug.'.pdf'];
     }
 
+    private function journal(int $id): array
+    {
+        $issue = MagazineIssue::query()->findOrFail($id);
+        abort_unless((bool) $issue->is_journal, 404);
+
+        return $this->magazine($id, 'pdf');
+    }
+
     private function song(int $id, ?string $variant): array
     {
         $song = SongTrack::query()->findOrFail($id);
         abort_unless((bool) $song->is_published, 404);
         abort_unless(($variant === 'grade' && $song->collection === 'grade') || ($variant === 'dhamma' && $song->collection === 'dhamma'), 404);
         if ($song->collection === 'grade') {
-            $song->loadMissing('schoolClass');
-            abort_unless((bool) $song->schoolClass?->is_active, 404);
+            $song->loadMissing('grade');
+            abort_unless((bool) $song->grade?->is_active, 404);
         }
+        abort_unless(is_string($song->audio_path) && $song->audio_path !== '', 404);
         $slug = Str::slug($song->title_en ?: 'song');
 
         return [$song->audio_path, $song->audio_mime_type, $slug.'.'.$this->extension($song->audio_mime_type)];

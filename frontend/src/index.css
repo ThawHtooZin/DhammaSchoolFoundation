@@ -22,3 +22,66 @@
   --font-eng: "Oswald", sans-serif;
   --font-myanmar: "myanmarfont", sans-serif;
 }
+
+.media-page {
+  --media-forest: #1d6647;
+  --media-deep-forest: #103d2b;
+  --media-soft-green: #e8efe7;
+  --media-ivory: #f8f7f2;
+  --media-white: #ffffff;
+  --media-gold: #c6a45d;
+  --media-primary-text: #18372b;
+  --media-body-text: #374151;
+  --media-muted-text: #68776e;
+  --media-border: #e4e7df;
+  background: var(--media-ivory);
+  color: var(--media-primary-text);
+}
+
+.media-card {
+  border: 1px solid var(--media-border);
+  border-radius: 16px;
+  background: var(--media-white);
+}
+
+.media-focus:focus-visible {
+  outline: 3px solid var(--media-gold);
+  outline-offset: 3px;
+}
+
+.grade-songs-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms ease, opacity 180ms ease;
+}
+
+.grade-songs-panel-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.grade-songs-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.media-skeleton {
+  background: linear-gradient(100deg, #e7e9e1 20%, #f1f2ec 40%, #e7e9e1 60%);
+  background-size: 220% 100%;
+  animation: media-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes media-skeleton-shimmer {
+  to { background-position-x: -220%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-page *,
+  .media-viewer * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
