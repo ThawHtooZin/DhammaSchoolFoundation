@@ -69,16 +69,11 @@ function ProfileCard({ person }) {
   )
 }
 
-const normalizeTrackPosition = (index, profileCount) =>
-  ((index % profileCount) + profileCount) % profileCount + profileCount
-
 function ProfileCarousel({ title, people }) {
   const { t } = useLanguage()
   const profilesPerPage = 8
   const pageCount = Math.ceil(people.length / profilesPerPage)
   const [currentPage, setCurrentPage] = useState(0)
-  const [trackIndex, setTrackIndex] = useState(pageCount > 1 ? pageCount : 0)
-  const [isTransitionEnabled, setIsTransitionEnabled] = useState(true)
 
   if (people.length === 0) return null
 
@@ -90,27 +85,11 @@ function ProfileCarousel({ title, people }) {
         (pageIndex + 1) * profilesPerPage
       )
   )
-  const carouselPages = pageCount > 1 ? [...pages, ...pages, ...pages] : pages
-
   const move = (direction) => {
-    setCurrentPage((page) => (page + direction + pageCount) % pageCount)
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    setTrackIndex((index) => {
-      const nextIndex = index + direction
-      return reduceMotion
-        ? normalizeTrackPosition(nextIndex, pageCount)
-        : nextIndex
+    setCurrentPage((page) => {
+      const nextPage = Math.max(0, Math.min(pageCount - 1, page + direction))
+      return nextPage
     })
-  }
-
-  const handleTrackTransitionEnd = (event) => {
-    if (event.target !== event.currentTarget) return
-
-    if (trackIndex < pageCount || trackIndex >= pageCount * 2) {
-      setIsTransitionEnabled(false)
-      setTrackIndex(normalizeTrackPosition(trackIndex, pageCount))
-      window.requestAnimationFrame(() => setIsTransitionEnabled(true))
-    }
   }
 
   return (
@@ -138,20 +117,18 @@ function ProfileCarousel({ title, people }) {
         <div className="overflow-hidden">
           <div
             className="tot-profile-track"
-            onTransitionEnd={handleTrackTransitionEnd}
             style={{
-              '--tot-profile-track-width': `${carouselPages.length * 100}%`,
-              '--tot-profile-page-width': `${100 / carouselPages.length}%`,
-              transform: `translateX(-${trackIndex * (100 / carouselPages.length)}%)`,
-              transition: isTransitionEnabled ? undefined : 'none',
+              '--tot-profile-track-width': `${pages.length * 100}%`,
+              '--tot-profile-page-width': `${100 / pages.length}%`,
+              transform: `translateX(-${currentPage * (100 / pages.length)}%)`,
             }}
           >
-            {carouselPages.map((page, slideIndex) => {
+            {pages.map((page, slideIndex) => {
               return (
                 <div
                   key={`page-${slideIndex}`}
                   className="tot-profile-page"
-                  aria-hidden={slideIndex !== trackIndex}
+                  aria-hidden={slideIndex !== currentPage}
                 >
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
                     {page.map((person) => (
@@ -167,7 +144,7 @@ function ProfileCarousel({ title, people }) {
         <button
           type="button"
           onClick={() => move(-1)}
-          disabled={pageCount <= 1}
+          disabled={currentPage === 0}
           aria-label={t('Previous profiles')}
           className="absolute left-0 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-green-200 bg-white text-green-800 shadow-md transition hover:border-green-700 hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800"
         >
@@ -184,7 +161,7 @@ function ProfileCarousel({ title, people }) {
         <button
           type="button"
           onClick={() => move(1)}
-          disabled={pageCount <= 1}
+          disabled={currentPage >= pageCount - 1}
           aria-label={t('Next profiles')}
           className="absolute right-0 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-green-200 bg-white text-green-800 shadow-md transition hover:border-green-700 hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800"
         >
