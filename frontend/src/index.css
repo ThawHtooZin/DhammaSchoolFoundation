@@ -86,34 +86,31 @@
   }
 }
 
+.testimonials-viewport {
+  overflow: hidden;
+}
+
 .testimonials-track {
   display: flex;
-  width: var(--testimonial-track-mobile);
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  touch-action: pan-y pinch-zoom;
 }
 
 .testimonials-slide {
   box-sizing: border-box;
-  flex: 0 0 var(--testimonial-slide-width);
+  flex: 0 0 100%;
+  min-width: 0;
   padding-inline: 0.625rem;
 }
 
 @media (min-width: 48rem) {
-  .testimonials-track {
-    width: var(--testimonial-track-tablet);
+  .testimonials-slide {
+    flex-basis: 50%;
   }
 }
 
 @media (min-width: 80rem) {
-  .testimonials-track {
-    width: var(--testimonial-track-desktop);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .testimonials-track {
-    transition: none;
+  .testimonials-slide {
+    flex-basis: 33.333333%;
   }
 }
 

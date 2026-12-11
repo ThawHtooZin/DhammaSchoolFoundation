@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import { useLanguage } from "../../i18n/useLanguage.js";
 
 const testimonials = [
@@ -45,29 +46,22 @@ const testimonials = [
     },
 ];
 
-const carouselTestimonials = [
-    ...testimonials,
-    ...testimonials,
-    ...testimonials,
-];
-
 const getVisibleCardCount = () => {
     if (window.matchMedia("(min-width: 80rem)").matches) return 3;
     if (window.matchMedia("(min-width: 48rem)").matches) return 2;
     return 1;
 };
 
-const normalizeTrackPosition = (index) =>
-    ((index % testimonials.length) + testimonials.length) % testimonials.length +
-    testimonials.length;
-
 const TestimonialsSection = () => {
     const { language, t } = useLanguage();
     const [activeIndex, setActiveIndex] = useState(0);
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [visibleCardCount, setVisibleCardCount] = useState(getVisibleCardCount);
-    const [trackIndex, setTrackIndex] = useState(testimonials.length);
-    const [isTrackTransitionEnabled, setIsTrackTransitionEnabled] = useState(true);
+    const [emblaRef, emblaApi] = useEmblaCarousel({
+        align: "start",
+        loop: true,
+        slidesToScroll: 1,
+    });
     const [isTeachingOpen, setIsTeachingOpen] = useState(false);
     const teachingDialogRef = useRef(null);
     const testimonial = testimonials[selectedIndex];
@@ -79,6 +73,23 @@ const TestimonialsSection = () => {
         window.addEventListener("resize", updateVisibleCardCount);
         return () => window.removeEventListener("resize", updateVisibleCardCount);
     }, []);
+
+    useEffect(() => {
+        if (!emblaApi) return undefined;
+
+        const updateActiveIndex = () => {
+            setActiveIndex(emblaApi.selectedScrollSnap());
+        };
+
+        emblaApi.on("select", updateActiveIndex);
+        emblaApi.on("reInit", updateActiveIndex);
+        updateActiveIndex();
+
+        return () => {
+            emblaApi.off("select", updateActiveIndex);
+            emblaApi.off("reInit", updateActiveIndex);
+        };
+    }, [emblaApi]);
 
     useEffect(() => {
         if (!isTeachingOpen) return undefined;
@@ -119,34 +130,6 @@ const TestimonialsSection = () => {
             previousFocus?.focus?.();
         };
     }, [isTeachingOpen]);
-
-    const showPrevious = () => {
-        setActiveIndex((index) => (index - 1 + testimonials.length) % testimonials.length);
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setTrackIndex((index) => {
-            const previousIndex = index - 1;
-            return reduceMotion ? normalizeTrackPosition(previousIndex) : previousIndex;
-        });
-    };
-
-    const showNext = () => {
-        setActiveIndex((index) => (index + 1) % testimonials.length);
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setTrackIndex((index) => {
-            const nextIndex = index + 1;
-            return reduceMotion ? normalizeTrackPosition(nextIndex) : nextIndex;
-        });
-    };
-
-    const normalizeTrack = (event) => {
-        if (event.target !== event.currentTarget) return;
-
-        if (trackIndex < testimonials.length || trackIndex >= testimonials.length * 2) {
-            setIsTrackTransitionEnabled(false);
-            setTrackIndex(normalizeTrackPosition(trackIndex));
-            window.requestAnimationFrame(() => setIsTrackTransitionEnabled(true));
-        }
-    };
 
     return (
         <section
@@ -225,27 +208,16 @@ const TestimonialsSection = () => {
                 </header>
 
                 <div className="relative px-12 sm:px-14">
-                    <div className="overflow-hidden">
-                        <div
-                            className="testimonials-track"
-                            onTransitionEnd={normalizeTrack}
-                            style={{
-                                "--testimonial-track-mobile": `${carouselTestimonials.length * 100}%`,
-                                "--testimonial-track-tablet": `${carouselTestimonials.length * 50}%`,
-                                "--testimonial-track-desktop": `${carouselTestimonials.length * (100 / 3)}%`,
-                                "--testimonial-slide-width": `${100 / carouselTestimonials.length}%`,
-                                transform: `translateX(-${trackIndex * (100 / carouselTestimonials.length)}%)`,
-                                transition: isTrackTransitionEnabled ? undefined : "none",
-                            }}
-                        >
-                        {carouselTestimonials.map((item, slideIndex) => {
-                            const index = slideIndex % testimonials.length;
-                            const isVisible =
-                                slideIndex >= trackIndex &&
-                                slideIndex < trackIndex + visibleCardCount;
+                    <div className="testimonials-viewport" ref={emblaRef}>
+                        <div className="testimonials-track">
+                        {testimonials.map((item, index) => {
+                            const isVisible = Array.from(
+                                { length: visibleCardCount },
+                                (_, offset) => (activeIndex + offset) % testimonials.length
+                            ).includes(index);
                             return (
                                 <div
-                                    key={`${item.id}-${slideIndex}`}
+                                    key={item.id}
                                     className="testimonials-slide"
                                     aria-hidden={!isVisible}
                                 >
@@ -324,7 +296,9 @@ const TestimonialsSection = () => {
                     <button
                         type="button"
                         aria-label={t("Previous testimonial")}
-                        onClick={showPrevious}
+                        onClick={() => emblaApi?.scrollPrev(
+                            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        )}
                         className="absolute left-0 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-green-900/15 bg-white text-green-900 shadow-md transition hover:bg-green-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800"
                     >
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
@@ -340,7 +314,9 @@ const TestimonialsSection = () => {
                     <button
                         type="button"
                         aria-label={t("Next testimonial")}
-                        onClick={showNext}
+                        onClick={() => emblaApi?.scrollNext(
+                            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        )}
                         className="absolute right-0 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-green-900/15 bg-white text-green-900 shadow-md transition hover:bg-green-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800"
                     >
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
@@ -475,25 +451,10 @@ const TestimonialsSection = () => {
                                 type="button"
                                 aria-label={`${t("Go to testimonial")} ${index + 1}`}
                                 aria-current={index === activeIndex ? "true" : undefined}
-                                onClick={() => {
-                                    const forwardDistance =
-                                        (index - activeIndex + testimonials.length) % testimonials.length;
-                                    const backwardDistance =
-                                        forwardDistance - testimonials.length;
-                                    const distance =
-                                        forwardDistance <= Math.abs(backwardDistance)
-                                            ? forwardDistance
-                                            : backwardDistance;
-                                    setActiveIndex(index);
-                                    const reduceMotion =
-                                        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                                    setTrackIndex((current) => {
-                                        const nextIndex = current + distance;
-                                        return reduceMotion
-                                            ? normalizeTrackPosition(nextIndex)
-                                            : nextIndex;
-                                    });
-                                }}
+                                onClick={() => emblaApi?.scrollTo(
+                                    index,
+                                    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                                )}
                                 className={`h-2.5 rounded-full transition-all ${index === activeIndex
                                     ? "w-8 bg-green-800"
                                     : "w-2.5 bg-green-800/25 hover:bg-green-800/50"
