@@ -84,6 +84,8 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
 .testimonials-track {
   display: flex;
   width: var(--testimonial-track-mobile);
