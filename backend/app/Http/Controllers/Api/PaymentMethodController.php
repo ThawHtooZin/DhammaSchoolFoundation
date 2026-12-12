@@ -11,7 +11,7 @@ class PaymentMethodController extends Controller
     public function index()
     {
         return PaymentMethodResource::collection(
-            PaymentMethod::query()->where('is_active', true)->orderBy('name')->paginate(15)
+            PaymentMethod::query()->where('is_active', true)->orderBy('provider_name')->paginate(100)
         );
     }
 }

@@ -196,6 +196,30 @@
         @apply grid grid-cols-2 gap-5;
     }
 
+    .admin-shell .donation-review-grid {
+        @apply grid grid-cols-2 items-start gap-5;
+    }
+
+    .admin-shell .donation-slip-preview {
+        @apply block h-[300px] w-full rounded-sm border border-rule bg-paper object-contain;
+    }
+
+    .admin-shell .donation-decision-actions {
+        @apply mt-5 flex flex-wrap items-start gap-3 border-t border-rule pt-5;
+    }
+
+    .admin-shell .donation-rejection-form {
+        @apply grid gap-3;
+    }
+
+    .admin-shell .donation-rejection-form [hidden] {
+        display: none !important;
+    }
+
+    .admin-shell .donation-rejection-form button:disabled {
+        @apply cursor-not-allowed opacity-50;
+    }
+
     .admin-shell .form-field {
         @apply grid gap-2;
     }
@@ -234,6 +258,15 @@
 
     .admin-shell .form-control {
         @apply min-h-10 w-full border border-rule bg-surface px-3 py-2 text-ink outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/15;
+    }
+
+    .admin-shell .payment-method-form .form-control {
+        @apply h-10 min-h-10;
+        box-sizing: border-box;
+    }
+
+    .admin-shell .payment-method-form .form-field {
+        align-content: start;
     }
 
     .admin-shell textarea.form-control {
@@ -576,6 +609,10 @@
 
     .admin-shell .permission-grid {
         @apply grid-cols-2;
+    }
+
+    .admin-shell .donation-review-grid {
+        @apply grid-cols-1;
     }
 }
 

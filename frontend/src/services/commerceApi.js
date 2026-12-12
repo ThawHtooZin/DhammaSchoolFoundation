@@ -47,9 +47,9 @@ function resolveUrl(path) {
 
 export async function commerceRequest(
   path,
-  { method = 'GET', body, signal } = {},
+  { method = 'GET', body, signal, headers: extraHeaders = {} } = {},
 ) {
-  const headers = { Accept: 'application/json' }
+  const headers = { Accept: 'application/json', ...extraHeaders }
   const hasBody = body !== undefined
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
 

@@ -11,8 +11,8 @@ export default function AuthPage({ mode }) {
   const location = useLocation();
   const { setAuthenticatedUser } = useAuth();
   const [values, setValues] = useState({
-    name: "",
-    email: "",
+    name: location.state?.donation?.donor_name || "",
+    email: location.state?.donation?.email || "",
     password: "",
     password_confirmation: "",
   });
@@ -176,6 +176,7 @@ export default function AuthPage({ mode }) {
             {isRegister ? "Already have an account?" : "New to the foundation?"}{" "}
             <Link
               className="font-semibold text-green-800 underline-offset-2 hover:underline"
+              state={location.state}
               to={isRegister ? "/login" : "/register"}
             >
               {isRegister ? "Sign in" : "Create an account"}

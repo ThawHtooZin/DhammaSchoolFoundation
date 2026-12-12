@@ -3,6 +3,9 @@
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\DhammaSongController;
+use App\Http\Controllers\Admin\DonationController;
+use App\Http\Controllers\Admin\DonationReviewController;
+use App\Http\Controllers\Admin\DonationSlipController;
 use App\Http\Controllers\Admin\GradeController;
 use App\Http\Controllers\Admin\GradeSongController;
 use App\Http\Controllers\Admin\ItemController;
@@ -17,11 +20,20 @@ use App\Http\Controllers\Admin\PaymentSlipController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TotGradeController;
 use App\Http\Controllers\Admin\TotLessonController;
+use App\Http\Controllers\Api\DonationSlipPreviewController;
+use App\Http\Controllers\DonationCertificateController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/certificates/donations/{certificate}', [DonationCertificateController::class, 'show'])
+    ->middleware('signed')->name('certificates.donations.show');
+Route::get('/certificates/donations/{certificate}/download', [DonationCertificateController::class, 'download'])
+    ->middleware('signed')->name('certificates.donations.download');
+Route::get('/certificates/donations/{donation}/slip', DonationSlipPreviewController::class)
+    ->middleware('signed')->name('certificates.donations.slip');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [ManagementAuthController::class, 'create'])->name('login');
@@ -31,7 +43,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [ManagementAuthController::class, 'destroy'])->name('logout');
 
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|donations.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view')
             ->name('dashboard');
 
         Route::get('/activities', [ActivityController::class, 'index'])
@@ -93,6 +105,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])
             ->middleware('permission:orders.view')
             ->name('orders.index');
+
+        Route::get('/donations', [DonationController::class, 'index'])->middleware('permission:donations.view')->name('donations.index');
+        Route::get('/donations/{donation}/slip', [DonationSlipController::class, 'show'])->whereNumber('donation')->middleware('permission:donations.view')->name('donations.slip');
+        Route::post('/donations/{donation}/approve', [DonationReviewController::class, 'approve'])->whereNumber('donation')->middleware('permission:donations.approve')->name('donations.approve');
+        Route::post('/donations/{donation}/reject', [DonationReviewController::class, 'reject'])->whereNumber('donation')->middleware('permission:donations.reject')->name('donations.reject');
+        Route::delete('/donations/{donation}', [DonationController::class, 'destroy'])->whereNumber('donation')->middleware('permission:donations.delete')->name('donations.destroy');
+        Route::get('/donations/{donation}', [DonationController::class, 'show'])->whereNumber('donation')->middleware('permission:donations.view')->name('donations.show');
         Route::get('/orders/{order}', [OrderController::class, 'show'])
             ->whereNumber('order')
             ->middleware('permission:orders.view')
@@ -161,6 +180,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('paymentMethod')
             ->middleware('permission:payment-methods.activate')
             ->name('payment-methods.activation');
+        Route::delete('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy'])
+            ->whereNumber('paymentMethod')
+            ->middleware('permission:payment-methods.delete')
+            ->name('payment-methods.destroy');
         Route::get('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'show'])
             ->whereNumber('paymentMethod')
             ->middleware('permission:payment-methods.view')

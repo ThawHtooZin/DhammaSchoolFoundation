@@ -5,10 +5,13 @@ use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CheckoutController;
+use App\Http\Controllers\Api\DonationController;
+use App\Http\Controllers\Api\DonationDetailsController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\MagazinesJournalsController;
 use App\Http\Controllers\Api\MediaFileController;
 use App\Http\Controllers\Api\MediaLibraryController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentSlipController;
@@ -19,6 +22,9 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 });
+
+Route::get('/donation-details', DonationDetailsController::class)->name('api.donations.details');
+Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('api.payment-methods.index');
 
 Route::get('/items', [ItemController::class, 'index'])->name('api.items.index');
 Route::get('/items/{item}', [ItemController::class, 'show'])
@@ -62,6 +68,8 @@ Route::get('/tot/lessons/{lesson}', [TotController::class, 'lesson'])
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'currentUser']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');
+    Route::patch('/notifications/{notification}', [NotificationController::class, 'markRead'])->name('api.notifications.read');
 
     Route::get('/cart', [CartController::class, 'show'])->name('api.cart.show');
     Route::post('/cart/items', [CartController::class, 'add'])->name('api.cart.items.add');
@@ -74,7 +82,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/cart', [CartController::class, 'clear'])->name('api.cart.clear');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('api.checkout.store');
 
-    Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('api.payment-methods.index');
+    Route::post('/donations', [DonationController::class, 'store'])->middleware('throttle:5,1')->name('api.donations.store');
     Route::get('/orders', [OrderController::class, 'index'])->name('api.orders.index');
     Route::post('/orders', [OrderController::class, 'store'])->name('api.orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('api.orders.show');

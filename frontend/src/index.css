@@ -126,3 +126,16 @@
   }
 }
 
+
+.donation-success-check {
+  animation: donation-check-pop 420ms cubic-bezier(.2, .9, .3, 1.2) both;
+}
+
+@keyframes donation-check-pop {
+  from { opacity: 0; transform: scale(.35); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donation-success-check { animation: none; }
+}

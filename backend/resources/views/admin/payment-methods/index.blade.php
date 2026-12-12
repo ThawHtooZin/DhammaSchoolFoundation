@@ -5,21 +5,25 @@
 
 @section('content')
     <div class="page-heading">
-        <div><h1>Payment Methods</h1><p>Manage payment instructions shown to customers.</p></div>
+        <div><h1>Payment Methods</h1><p>Manage bank and wallet accounts shown to donors.</p></div>
         @can('payment-methods.create')
             <a class="button button-primary" href="{{ route('admin.payment-methods.create') }}">Add payment method</a>
         @endcan
     </div>
     <section class="card">
+        @if (session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Name</th><th>Account name</th><th>Account number</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th>Provider</th><th>Account name</th><th>Phone number</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($paymentMethods as $paymentMethod)
                         <tr>
-                            <td><a href="{{ route('admin.payment-methods.show', $paymentMethod) }}">{{ $paymentMethod->name }}</a></td>
+                            <td><div style="display:flex;align-items:center;gap:10px">
+                                @if ($paymentMethod->logo_path)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($paymentMethod->logo_path) }}" alt="" style="width:36px;height:36px;object-fit:contain;border:1px solid #e5e7eb;border-radius:8px">@endif
+                                <a href="{{ route('admin.payment-methods.show', $paymentMethod) }}">{{ $paymentMethod->provider_name }}</a>
+                            </div></td>
                             <td>{{ $paymentMethod->account_name }}</td>
-                            <td>{{ $paymentMethod->account_number }}</td>
+                            <td>{{ $paymentMethod->phone_number }}</td>
                             <td><span class="badge">{{ $paymentMethod->is_active ? 'Active' : 'Inactive' }}</span></td>
                             <td class="actions">
                                 <a class="button" href="{{ route('admin.payment-methods.show', $paymentMethod) }}">View</a>
@@ -31,6 +35,13 @@
                                         @csrf
                                         <input type="hidden" name="is_active" value="{{ $paymentMethod->is_active ? '0' : '1' }}">
                                         <button class="button" type="submit">{{ $paymentMethod->is_active ? 'Deactivate' : 'Activate' }}</button>
+                                    </form>
+                                @endcan
+                                @can('payment-methods.delete')
+                                    <form method="POST" action="{{ route('admin.payment-methods.destroy', $paymentMethod) }}" onsubmit="return confirm('Delete this payment method? Existing payment and donation history will be kept.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="button button-danger" type="submit">Delete</button>
                                     </form>
                                 @endcan
                             </td>

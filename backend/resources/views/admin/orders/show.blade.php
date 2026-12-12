@@ -74,10 +74,10 @@
                 @forelse ($order->payments->sortBy('id') as $payment)
                     <article class="mb-[18px] border-b border-rule pb-[18px]">
                         <p>
-                            <strong>{{ $payment->paymentMethod->name }}</strong> · {{ number_format($payment->amount) }} MMK
+                            <strong>{{ $payment->paymentMethod->provider_name }}</strong> · {{ number_format($payment->amount) }} MMK
                             · <span class="badge">{{ $payment->status->label() }}</span>
                         </p>
-                        <p>{{ $payment->paymentMethod->account_name }} · {{ $payment->paymentMethod->account_number }}</p>
+                        <p>{{ $payment->paymentMethod->bankDetails()['label'] }} · {{ $payment->paymentMethod->account_name }} · {{ $payment->paymentMethod->phone_number }}</p>
                         @if ($payment->reviewed_at)
                             <p class="text-muted">Reviewed {{ $payment->reviewed_at->format('Y-m-d H:i') }} by {{ $payment->reviewer?->name ?? 'Management account' }}</p>
                         @endif

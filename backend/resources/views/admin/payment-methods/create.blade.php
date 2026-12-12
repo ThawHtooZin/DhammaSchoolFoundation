@@ -6,7 +6,7 @@
 @section('content')
     <div class="page-heading"><div><h1>Add payment method</h1><p>Configure account details for customer payments.</p></div></div>
     <section class="card"><div class="card-body">
-        <form method="POST" action="{{ route('admin.payment-methods.store') }}">
+        <form method="POST" action="{{ route('admin.payment-methods.store') }}" enctype="multipart/form-data">
             @csrf
             @include('admin.payment-methods.partials.form')
             <div class="actions mt-5">
