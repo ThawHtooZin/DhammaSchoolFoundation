@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\PaymentSlipController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SchoolRegisterController;
 use App\Http\Controllers\Admin\TotGradeController;
 use App\Http\Controllers\Admin\TotLessonController;
 use App\Http\Controllers\Api\DonationSlipPreviewController;
@@ -42,8 +43,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth:management')->group(function () {
         Route::post('/logout', [ManagementAuthController::class, 'destroy'])->name('logout');
 
+        Route::get('/school-registers', [SchoolRegisterController::class, 'index'])
+            ->middleware('permission:school-registers.view')
+            ->name('school-registers.index');
+        Route::get('/school-registers/{submission}/signature', [SchoolRegisterController::class, 'signature'])
+            ->whereNumber('submission')
+            ->middleware('permission:school-registers.view')
+            ->name('school-registers.signature');
+        Route::get('/school-registers/{submission}', [SchoolRegisterController::class, 'show'])
+            ->whereNumber('submission')
+            ->middleware('permission:school-registers.view')
+            ->name('school-registers.show');
+
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|donations.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|donations.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view|school-registers.view')
             ->name('dashboard');
 
         Route::get('/activities', [ActivityController::class, 'index'])

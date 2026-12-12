@@ -27,6 +27,13 @@
             </details>
         @endcanany
 
+        @can('school-registers.view')
+            <a @class(['active' => request()->routeIs('admin.school-registers.*')]) aria-current="{{ request()->routeIs('admin.school-registers.*') ? 'page' : 'false' }}" href="{{ route('admin.school-registers.index') }}">
+                <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h5M10 13h6M10 17h6"/></svg></span>
+                <span>School Registers</span>
+            </a>
+        @endcan
+
         @canany(['items.view', 'orders.view', 'payment-methods.view', 'donations.view'])
             <details class="admin-nav-group" @if(request()->routeIs('admin.items.*', 'admin.orders.*', 'admin.payment-methods.*', 'admin.donations.*')) open @endif>
                 <summary><span>Store</span><svg class="admin-nav-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>

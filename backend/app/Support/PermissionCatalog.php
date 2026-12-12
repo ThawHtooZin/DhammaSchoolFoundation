@@ -60,6 +60,7 @@ class PermissionCatalog
             'tot-lessons.publish' => ['label' => 'Publish or unpublish ToT lessons', 'module' => 'ToT'],
             'tot-lessons.delete' => ['label' => 'Delete ToT lessons', 'module' => 'ToT'],
             'tot-lessons.reorder' => ['label' => 'Reorder ToT lessons', 'module' => 'ToT'],
+            'school-registers.view' => ['label' => 'View school registers', 'module' => 'Training'],
             'media-magazines.view' => ['label' => 'View magazines', 'module' => 'Magazines'],
             'media-magazines.create' => ['label' => 'Create magazine issues', 'module' => 'Magazines'],
             'media-magazines.update' => ['label' => 'Edit magazine issues', 'module' => 'Magazines'],

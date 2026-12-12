@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentSlipController;
+use App\Http\Controllers\Api\SchoolRegisterController;
 use App\Http\Controllers\Api\TotController;
 use Illuminate\Support\Facades\Route;
 
@@ -64,6 +65,10 @@ Route::get('/tot/grades/{grade}/lessons', [TotController::class, 'gradeLessons']
 Route::get('/tot/lessons/{lesson}', [TotController::class, 'lesson'])
     ->whereNumber('lesson')
     ->name('api.tot.lessons.show');
+
+Route::post('/school-registers', [SchoolRegisterController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('api.school-registers.store');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'currentUser']);
