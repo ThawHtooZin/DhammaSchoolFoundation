@@ -80,14 +80,15 @@ class DonationSubmissionService
                 now()->addDays(90),
                 ['donation' => $donation->id],
             );
-            $notification = new DonationStatusNotification($donation, null, ['mail', 'database'], $slipUrl);
+            $mailNotification = new DonationStatusNotification($donation, null, ['mail'], $slipUrl);
             try {
-                Notification::route('mail', $donation->email)->notify($notification);
+                Notification::route('mail', $donation->email)->notify($mailNotification);
             } catch (Throwable $exception) {
                 report($exception);
             }
             try {
-                $user->notify($notification);
+                $databaseNotification = new DonationStatusNotification($donation, null, ['database'], $slipUrl);
+                Notification::sendNow($user, $databaseNotification, ['database']);
             } catch (Throwable $exception) {
                 report($exception);
             }

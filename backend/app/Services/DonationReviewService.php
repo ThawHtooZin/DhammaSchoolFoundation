@@ -67,7 +67,7 @@ class DonationReviewService
         if ($reviewed->user) {
             try {
                 $databaseNotification = new DonationStatusNotification($reviewed, $certificateUrl, ['database'], null, $certificatePreviewUrl, $certificateDownloadUrl);
-                $reviewed->user->notify($databaseNotification->afterCommit());
+                Notification::sendNow($reviewed->user, $databaseNotification, ['database']);
             } catch (Throwable $exception) {
                 report($exception);
             }
