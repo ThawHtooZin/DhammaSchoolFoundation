@@ -15,10 +15,9 @@ class PaymentMethodFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => 'KPay',
+            'provider_name' => 'KBZPay',
             'account_name' => fake()->name(),
-            'account_number' => fake()->numerify('##########'),
-            'instructions' => 'Transfer the exact order amount and upload the payment slip.',
+            'phone_number' => fake()->numerify('09########'),
             'is_active' => true,
         ];
     }

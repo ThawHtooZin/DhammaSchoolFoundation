@@ -16,6 +16,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import CartPage from './pages/CartPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
+import DonatePage from './pages/DonatePage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import OrdersPage from './pages/OrdersPage.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
@@ -41,6 +42,7 @@ function App() {
       [/^\/register$/, 'Register'],
       [/^\/cart$/, 'Cart'],
       [/^\/payment$/, 'Payment'],
+      [/^\/donate$/, 'Donate'],
       [/^\/profile$/, 'Profile'],
       [/^\/orders$/, 'Orders'],
       [/^\/training\/tot$/, 'ToT Information'],
@@ -66,8 +68,8 @@ function App() {
     ]
     const match = titles.find(([pattern]) => pattern.test(pathname))
     const pageTitle = match?.[1] || 'Page Not Found'
-    const localizableMediaTitles = ['Magazines & Journals', 'Songs by Grade', 'Dhamma School Songs']
-    const displayTitle = localizableMediaTitles.includes(pageTitle) ? t(pageTitle) : pageTitle
+    const localizableTitles = ['Magazines & Journals', 'Songs by Grade', 'Dhamma School Songs', 'Donate']
+    const displayTitle = localizableTitles.includes(pageTitle) ? t(pageTitle) : pageTitle
     document.title = pathname === '/'
       ? 'Dhamma School Foundation'
       : `${displayTitle} | Dhamma School Foundation`
@@ -76,8 +78,8 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+      <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       <Route
         path="/cart"
         element={
@@ -133,6 +135,7 @@ function App() {
 
       {/* Other navigation pages */}
       <Route path="/shop" element={<ShopPage />} />
+      <Route path="/donate" element={<DonatePage />} />
       <Route path="/activities" element={<ActivitiesPage />} />
       <Route path="/activities/:id" element={<ActivityDetailPage />} />
       <Route path="/announcement" element={<AnnouncementPage />} />

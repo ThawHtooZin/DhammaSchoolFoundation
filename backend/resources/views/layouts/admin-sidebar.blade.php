@@ -27,12 +27,13 @@
             </details>
         @endcanany
 
-        @canany(['items.view', 'orders.view', 'payment-methods.view'])
-            <details class="admin-nav-group" @if(request()->routeIs('admin.items.*', 'admin.orders.*', 'admin.payment-methods.*')) open @endif>
+        @canany(['items.view', 'orders.view', 'payment-methods.view', 'donations.view'])
+            <details class="admin-nav-group" @if(request()->routeIs('admin.items.*', 'admin.orders.*', 'admin.payment-methods.*', 'admin.donations.*')) open @endif>
                 <summary><span>Store</span><svg class="admin-nav-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
                 <div class="admin-nav-group-links">
                     @can('items.view')<a @class(['active' => request()->routeIs('admin.items.*')]) aria-current="{{ request()->routeIs('admin.items.*') ? 'page' : 'false' }}" href="{{ route('admin.items.index') }}"><span>Items</span></a>@endcan
                     @can('orders.view')<a @class(['active' => request()->routeIs('admin.orders.*')]) aria-current="{{ request()->routeIs('admin.orders.*') ? 'page' : 'false' }}" href="{{ route('admin.orders.index') }}"><span>Orders</span></a>@endcan
+                    @can('donations.view')<a @class(['active' => request()->routeIs('admin.donations.*')]) aria-current="{{ request()->routeIs('admin.donations.*') ? 'page' : 'false' }}" href="{{ route('admin.donations.index') }}"><span>Donations</span></a>@endcan
                     @can('payment-methods.view')<a @class(['active' => request()->routeIs('admin.payment-methods.*')]) aria-current="{{ request()->routeIs('admin.payment-methods.*') ? 'page' : 'false' }}" href="{{ route('admin.payment-methods.index') }}"><span>Payment methods</span></a>@endcan
                 </div>
             </details>

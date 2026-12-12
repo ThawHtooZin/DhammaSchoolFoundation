@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useLanguage } from "../i18n/useLanguage.js";
 import { useAuth } from "../auth/useAuth.js";
 import { useShop } from "../shop/useShop.js";
+import { fetchNotifications, markNotificationRead } from "../services/notificationsApi.js";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
     ],
   },
   { label: "Shop", href: "/shop" },
+  { label: "Donate", href: "/donate" },
   { label: "Activities", href: "/activities" },
   { label: "Announcement", href: "/announcement" },
   { label: "Management Guide Book", href: "/guide" },
@@ -73,9 +75,37 @@ function BellIcon() {
   );
 }
 
-function NotificationsMenu({ align = "right" }) {
+function NotificationsMenu({ align = "right", status }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState("");
+  const [selectedNotice, setSelectedNotice] = useState(null);
   const menuRef = useRef(null);
+  const { language, t } = useLanguage();
+
+  useEffect(() => {
+    if (status !== "authenticated") return undefined;
+    let isCurrent = true;
+    async function loadNotifications() {
+      try {
+        const nextItems = await fetchNotifications();
+        if (isCurrent) {
+          setItems(nextItems);
+          setError("");
+        }
+      } catch (requestError) {
+        if (isCurrent) setError(requestError.message || t("Unable to load notifications."));
+      }
+    }
+    loadNotifications();
+    const interval = window.setInterval(loadNotifications, 10000);
+    window.addEventListener("notifications:refresh", loadNotifications);
+    return () => {
+      isCurrent = false;
+      window.clearInterval(interval);
+      window.removeEventListener("notifications:refresh", loadNotifications);
+    };
+  }, [status, t]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -87,7 +117,10 @@ function NotificationsMenu({ align = "right" }) {
     }
 
     function closeOnEscape(event) {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        setSelectedNotice(null);
+        setIsOpen(false);
+      }
     }
 
     document.addEventListener("mousedown", closeOnOutsideClick);
@@ -99,48 +132,91 @@ function NotificationsMenu({ align = "right" }) {
     };
   }, [isOpen]);
 
+  if (status !== "authenticated") return null;
+
+  const unreadCount = (items || []).filter((item) => !item.read_at).length;
+  async function openNotice(item) {
+    setSelectedNotice(item);
+    if (!item.read_at) {
+      try {
+        await markNotificationRead(item.id);
+        const readNotice = { ...item, read_at: new Date().toISOString() };
+        setSelectedNotice(readNotice);
+        setItems((current) => current.map((notice) => notice.id === item.id ? readNotice : notice));
+      } catch (requestError) { setError(requestError.message || t("Unable to load notifications.")); }
+    }
+  }
+
   return (
     <div ref={menuRef} className="relative">
       <button
         type="button"
-        aria-label="Notifications"
+        aria-label={`${t("Notifications")}${unreadCount ? `, ${unreadCount} ${t("unread")}` : ""}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        title="Notifications"
-        onClick={() => setIsOpen((open) => !open)}
+        title={t("Notifications")}
+        onClick={() => {
+          if (!isOpen) setError("");
+          setIsOpen((open) => !open);
+        }}
         className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white transition-colors hover:bg-green-800 hover:text-green-200"
       >
         <BellIcon />
+        {unreadCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#d6b66e] px-1 text-[9px] font-bold text-green-950">{unreadCount > 9 ? "9+" : unreadCount}</span>}
       </button>
       {isOpen && (
         <section
           role="dialog"
-          aria-label="Notifications"
-          className={`absolute ${align === "right" ? "right-0" : "left-0"} top-full z-[60] mt-3 flex max-h-[min(26rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white text-gray-800 shadow-xl`}
+          aria-label={t("Notifications")}
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} top-full z-[60] mt-3 flex max-h-[min(32rem,75vh)] w-[min(28rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white text-gray-800 shadow-xl`}
         >
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
             <div>
-              <h2 className="font-bold text-green-950">Notifications</h2>
+              <h2 className="font-bold text-green-950">{t("Notifications")}</h2>
             </div>
             <button
               type="button"
-              aria-label="Close notifications"
+              aria-label={t("Close notifications")}
               onClick={() => setIsOpen(false)}
               className="rounded-full p-2 text-gray-500 hover:bg-green-50 hover:text-green-900"
             >
               ×
             </button>
           </div>
-          <div className="grid min-h-48 flex-1 place-items-center overflow-y-auto px-6 py-8 text-center">
-            <div>
-              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-50 text-green-800">
-                <BellIcon />
-              </span>
-              <p className="mt-4 font-semibold text-gray-800">Nothing Here</p>
-            </div>
+          <div className="min-h-48 flex-1 overflow-y-auto px-4 py-3">
+            {isOpen && items === null && !error ? <p className="py-10 text-center text-sm text-gray-500">{t("Loading notifications…")}</p> : error ? <p role="alert" className="py-8 text-center text-sm text-red-700">{error}</p> : items?.length === 0 ? <div className="py-8 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-50 text-green-800"><BellIcon /></span><p className="mt-4 font-semibold text-gray-800">{t("No notifications yet")}</p></div> : <ul className="space-y-2">{(items || []).map((item) => {
+              const data = item.data || {};
+              const approved = data.status === "approved";
+              const pending = data.status === "pending";
+              const title = approved ? t("Donation approved") : pending ? t("Donation submitted") : t("Donation rejected");
+              return <li key={item.id} className={`rounded-xl p-3 ${item.read_at ? "bg-white" : "bg-green-50"}`}>
+                <button type="button" onClick={() => openNotice(item)} className="block w-full text-left">
+                  <span className="flex items-center justify-between gap-2"><strong className="text-sm text-green-950">{title}</strong>{!item.read_at && <span className="relative grid h-2 w-2 place-items-center rounded-full bg-green-700" aria-label={t("Unread")}><span className="absolute h-2 w-2 animate-ping rounded-full bg-green-600 opacity-60" /></span>}</span>
+                  <time className="mt-2 block text-[11px] text-gray-500">{item.created_at ? new Date(item.created_at).toLocaleDateString(language === "my" ? "my-MM" : "en-US") : ""}</time>
+                </button>
+              </li>;
+            })}</ul>}
           </div>
         </section>
       )}
+      {selectedNotice && (() => {
+        const data = selectedNotice.data || {};
+        const pending = data.status === "pending";
+        const approved = data.status === "approved";
+        return <div className="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedNotice(null); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="notification-title" className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <header className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+              <h2 id="notification-title" className="text-base font-bold text-green-950">{approved ? t("Donation approved") : pending ? t("Donation submitted") : t("Donation rejected")}</h2>
+              <button type="button" aria-label={t("Close notification")} onClick={() => setSelectedNotice(null)} className="rounded-full px-3 py-1 text-xl text-gray-500 hover:bg-gray-100">×</button>
+            </header>
+            <div className="overflow-y-auto p-5">
+              {pending && <><p className="text-sm leading-6 text-gray-700">{t("Your donation was submitted and is awaiting payment verification.")}</p>{data.slip_url && <img src={data.slip_url} alt={t("Submitted payment slip")} className="mt-4 max-h-[55vh] w-full rounded-xl border border-gray-200 object-contain" />}</>}
+              {approved && <><p className="text-sm leading-6 text-gray-700">{t("Thank you for supporting Dhamma education. Your donation is confirmed.")}</p>{data.certificate_url && <><iframe title={t("Donation certificate preview")} src={data.certificate_preview_url || data.certificate_url} className="mt-4 h-[calc(92vh-210px)] max-h-[600px] w-full rounded-xl border border-gray-200 bg-gray-50" /><a href={data.certificate_download_url || data.certificate_url} className="mt-4 inline-flex rounded-lg bg-[#164d37] px-5 py-3 text-sm font-semibold text-white hover:bg-green-900">{t("Download certificate")}</a></>}</>}
+              {!pending && !approved && <><p className="text-sm leading-6 text-gray-700">{t("Your donation could not be verified.")}</p>{data.rejection_reason && <p className="mt-2 text-sm leading-6 text-gray-600">{data.rejection_reason}</p>}</>}
+            </div>
+          </section>
+        </div>;
+      })()}
     </div>
   );
 }
@@ -447,7 +523,7 @@ export default function Header() {
                 </span>
               )}
             </a>
-            <NotificationsMenu />
+            <NotificationsMenu status={status} />
 
             {status === "authenticated" && (
               <div
@@ -572,7 +648,7 @@ export default function Header() {
                     </span>
                   )}
                 </a>
-                <NotificationsMenu align="left" />
+                <NotificationsMenu align="left" status={status} />
               </div>
               <div className="flex items-center gap-2 text-xs text-green-100">
                 <span>{language === "my" ? "ဘာသာစကား" : "Language"}</span>

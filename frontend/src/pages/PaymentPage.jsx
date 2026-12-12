@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageLayout from '../components/PageLayout.jsx'
+import PaymentMethodLogo from '../components/PaymentMethodLogo.jsx'
 import { checkoutCart } from '../services/cartApi.js'
 import { fetchOrder } from '../services/ordersApi.js'
 import { fetchPaymentMethods, submitPayment } from '../services/paymentsApi.js'
@@ -230,14 +231,12 @@ export default function PaymentPage() {
                         type="radio"
                         value={method.id}
                       />
+                      <PaymentMethodLogo label={method.name} text={method.logo_text} color={method.logo_color} logoUrl={method.logo_url} />
                       <span>
                         <span className="block font-semibold text-gray-900">{method.name}</span>
                         <span className="mt-1 block text-gray-700">
-                          {method.account_name} · {method.account_number}
+                          {method.account_name} · {method.phone_number}
                         </span>
-                        {method.instructions && (
-                          <span className="mt-1 block text-gray-500">{method.instructions}</span>
-                        )}
                       </span>
                     </label>
                   ))}

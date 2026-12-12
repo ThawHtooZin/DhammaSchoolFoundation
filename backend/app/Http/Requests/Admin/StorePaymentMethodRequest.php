@@ -14,10 +14,10 @@ class StorePaymentMethodRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'provider_name' => ['required', 'string', 'max:100'],
+            'logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'account_name' => ['required', 'string', 'max:255'],
-            'account_number' => ['required', 'string', 'max:255'],
-            'instructions' => ['required', 'string', 'max:5000'],
+            'phone_number' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s()-]{5,30}$/'],
         ];
     }
 }
