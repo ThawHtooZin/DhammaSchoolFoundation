@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123" viewBox="0 0 794 1123" role="img" aria-labelledby="title description">
     <title id="title">{{ $isMyanmar ? 'လှူဒါန်းမှုဂုဏ်ပြုလက်မှတ်' : 'Donation Certificate' }}</title>
     <desc id="description">{{ $certificate->donation->donor_name }} · {{ $certificate->issued_at->format('F j, Y') }}</desc>
