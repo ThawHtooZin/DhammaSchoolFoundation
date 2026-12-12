@@ -17,7 +17,7 @@ function ProfileCard({ person }) {
 
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
-      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-green-50 via-emerald-50 to-[#f5edda]">
+      <div className="relative aspect-[3/3] overflow-hidden bg-gradient-to-br from-green-50 via-emerald-50 to-[#f5edda]">
         {person.image && !imageFailed ? (
           <img
             src={person.image}
