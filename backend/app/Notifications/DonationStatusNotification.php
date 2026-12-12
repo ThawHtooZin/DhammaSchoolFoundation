@@ -22,6 +22,7 @@ class DonationStatusNotification extends Notification implements ShouldQueue
         public readonly ?string $slipUrl = null,
         public readonly ?string $certificatePreviewUrl = null,
         public readonly ?string $certificateDownloadUrl = null,
+        public readonly ?array $certificateDownloadUrls = null,
     ) {
         $this->status = $donation->status;
         $this->afterCommit();
@@ -58,6 +59,7 @@ class DonationStatusNotification extends Notification implements ShouldQueue
                 'body' => __($approved ? 'donations.mail.approved_body' : ($pending ? 'donations.mail.pending_body' : 'donations.mail.rejected_body'), [], $locale),
                 'reason' => $this->status === DonationStatus::Rejected ? __('donations.mail.reason', ['reason' => $this->donation->rejection_reason], $locale) : null,
                 'certificateUrl' => $approved ? $this->certificateUrl : null,
+                'certificateDownloadUrls' => $approved ? $this->certificateDownloadUrls : null,
                 'certificateLabel' => __('donations.mail.certificate_action', [], $locale),
                 'slipUrl' => $pending ? $this->slipUrl : null,
                 'thanks' => __('donations.mail.thanks', [], $locale),

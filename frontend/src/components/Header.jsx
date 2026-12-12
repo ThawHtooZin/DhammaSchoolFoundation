@@ -75,11 +75,53 @@ function BellIcon() {
   );
 }
 
+async function downloadCertificateJpg(svgUrl, filename) {
+  const response = await fetch(svgUrl, { mode: "cors", credentials: "omit", cache: "no-store" });
+  if (!response.ok) throw new Error("Certificate image could not be loaded.");
+
+  const svg = await response.blob();
+  if (!svg.type.includes("svg")) throw new Error("Certificate image format is not available.");
+
+  const svgUrlObject = URL.createObjectURL(svg);
+  try {
+    const image = new Image();
+    image.src = svgUrlObject;
+    await image.decode();
+
+    const scale = 3;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth * scale;
+    canvas.height = image.naturalHeight * scale;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("JPG download is not supported by this browser.");
+    context.fillStyle = "#fffdf8";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const jpg = await new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("JPG could not be created.")), "image/jpeg", 0.95);
+    });
+    const jpgUrl = URL.createObjectURL(jpg);
+    const link = document.createElement("a");
+    link.href = jpgUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(jpgUrl), 1000);
+  } finally {
+    URL.revokeObjectURL(svgUrlObject);
+  }
+}
+
 function NotificationsMenu({ align = "right", status }) {
   const [isOpen, setIsOpen] = useState(false);
   const [items, setItems] = useState(null);
   const [error, setError] = useState("");
   const [selectedNotice, setSelectedNotice] = useState(null);
+  const [certificateLanguage, setCertificateLanguage] = useState("my");
+  const [certificateDownloading, setCertificateDownloading] = useState(false);
+  const [certificateDownloadError, setCertificateDownloadError] = useState("");
   const menuRef = useRef(null);
   const { language, t } = useLanguage();
 
@@ -137,6 +179,10 @@ function NotificationsMenu({ align = "right", status }) {
   const unreadCount = (items || []).filter((item) => !item.read_at).length;
   async function openNotice(item) {
     setSelectedNotice(item);
+    setCertificateDownloadError("");
+    if (item.data?.status === "approved") {
+      setCertificateLanguage(item.data.language === "en" ? "en" : "my");
+    }
     if (!item.read_at) {
       try {
         await markNotificationRead(item.id);
@@ -144,6 +190,19 @@ function NotificationsMenu({ align = "right", status }) {
         setSelectedNotice(readNotice);
         setItems((current) => current.map((notice) => notice.id === item.id ? readNotice : notice));
       } catch (requestError) { setError(requestError.message || t("Unable to load notifications.")); }
+    }
+  }
+
+  async function handleCertificateDownload(url, selectedLanguage, donationId) {
+    if (!url || certificateDownloading) return;
+    setCertificateDownloading(true);
+    setCertificateDownloadError("");
+    try {
+      await downloadCertificateJpg(url, `dhamma-school-donor-certificate-${donationId || "donation"}-${selectedLanguage}.jpg`);
+    } catch (downloadError) {
+      setCertificateDownloadError(downloadError.message || t("Unable to download certificate."));
+    } finally {
+      setCertificateDownloading(false);
     }
   }
 
@@ -203,6 +262,8 @@ function NotificationsMenu({ align = "right", status }) {
         const data = selectedNotice.data || {};
         const pending = data.status === "pending";
         const approved = data.status === "approved";
+        const previewUrl = data.certificate_preview_urls?.[certificateLanguage] || data.certificate_preview_url || data.certificate_url;
+        const previewUrls = data.certificate_preview_urls || {};
         return <div className="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedNotice(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="notification-title" className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
             <header className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
@@ -211,7 +272,7 @@ function NotificationsMenu({ align = "right", status }) {
             </header>
             <div className="overflow-y-auto p-5">
               {pending && <><p className="text-sm leading-6 text-gray-700">{t("Your donation was submitted and is awaiting payment verification.")}</p>{data.slip_url && <img src={data.slip_url} alt={t("Submitted payment slip")} className="mt-4 max-h-[55vh] w-full rounded-xl border border-gray-200 object-contain" />}</>}
-              {approved && <><p className="text-sm leading-6 text-gray-700">{t("Thank you for supporting Dhamma education. Your donation is confirmed.")}</p>{data.certificate_url && <><iframe title={t("Donation certificate preview")} src={data.certificate_preview_url || data.certificate_url} className="mt-4 h-[calc(92vh-210px)] max-h-[600px] w-full rounded-xl border border-gray-200 bg-gray-50" /><a href={data.certificate_download_url || data.certificate_url} className="mt-4 inline-flex rounded-lg bg-[#164d37] px-5 py-3 text-sm font-semibold text-white hover:bg-green-900">{t("Download certificate")}</a></>}</>}
+              {approved && <><p className="text-sm leading-6 text-gray-700">{t("Thank you for supporting Dhamma education. Your donation is confirmed.")}</p>{previewUrl && <><div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t("Certificate language")}><button type="button" onClick={() => setCertificateLanguage("my")} aria-pressed={certificateLanguage === "my"} className={`rounded-lg px-4 py-2 text-sm font-semibold ${certificateLanguage === "my" ? "bg-[#164d37] text-white" : "border border-gray-300 bg-white text-gray-700"}`}>{t("Myanmar certificate")}</button><button type="button" onClick={() => setCertificateLanguage("en")} aria-pressed={certificateLanguage === "en"} className={`rounded-lg px-4 py-2 text-sm font-semibold ${certificateLanguage === "en" ? "bg-[#164d37] text-white" : "border border-gray-300 bg-white text-gray-700"}`}>{t("English certificate")}</button></div><iframe title={t("Donation certificate preview")} src={previewUrl} className="mt-3 h-[calc(92vh-250px)] max-h-[600px] w-full rounded-xl border border-gray-200 bg-gray-50" /><div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={certificateDownloading} onClick={() => handleCertificateDownload(previewUrls.my || previewUrl, "my", data.donation_id)} className="inline-flex rounded-lg bg-[#164d37] px-4 py-3 text-sm font-semibold text-white hover:bg-green-900 disabled:cursor-wait disabled:opacity-60">{certificateDownloading ? t("Preparing JPG…") : t("Download Myanmar JPG")}</button><button type="button" disabled={certificateDownloading} onClick={() => handleCertificateDownload(previewUrls.en || previewUrl, "en", data.donation_id)} className="inline-flex rounded-lg bg-[#164d37] px-4 py-3 text-sm font-semibold text-white hover:bg-green-900 disabled:cursor-wait disabled:opacity-60">{certificateDownloading ? t("Preparing JPG…") : t("Download English JPG")}</button></div>{certificateDownloadError && <p role="alert" className="mt-2 text-sm text-red-700">{t(certificateDownloadError)}</p>}</>}</>}
               {!pending && !approved && <><p className="text-sm leading-6 text-gray-700">{t("Your donation could not be verified.")}</p>{data.rejection_reason && <p className="mt-2 text-sm leading-6 text-gray-600">{data.rejection_reason}</p>}</>}
             </div>
           </section>

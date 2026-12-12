@@ -57,7 +57,25 @@ class DonationReviewService
         $certificateDownloadUrl = $reviewed->certificate
             ? URL::temporarySignedRoute('certificates.donations.download', now()->addDays(90), ['certificate' => $reviewed->certificate->id])
             : null;
-        $mailNotification = new DonationStatusNotification($reviewed, $certificateUrl, ['mail'], null, $certificatePreviewUrl, $certificateDownloadUrl);
+        $certificateDownloadUrls = [];
+        if ($reviewed->certificate) {
+            foreach (['my', 'en'] as $language) {
+                $certificateDownloadUrls[$language] = URL::temporarySignedRoute(
+                    'certificates.donations.download',
+                    now()->addDays(90),
+                    ['certificate' => $reviewed->certificate->id, 'language' => $language],
+                );
+            }
+        }
+        $mailNotification = new DonationStatusNotification(
+            $reviewed,
+            $certificateUrl,
+            ['mail'],
+            null,
+            $certificatePreviewUrl,
+            $certificateDownloadUrl,
+            $certificateDownloadUrls,
+        );
         try {
             Notification::route('mail', $reviewed->email)->notify($mailNotification->afterCommit());
         } catch (Throwable $exception) {

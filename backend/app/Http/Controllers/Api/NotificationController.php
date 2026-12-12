@@ -28,16 +28,27 @@ class NotificationController extends Controller
             $certificateId = $certificateIds->get($data['donation_id'] ?? null);
 
             if (($data['status'] ?? null) === 'approved' && $certificateId) {
-                $data['certificate_preview_url'] = URL::temporarySignedRoute(
-                    'certificates.donations.show',
-                    now()->addDays(90),
-                    ['certificate' => $certificateId, 'embed' => 1],
-                );
-                $data['certificate_download_url'] = URL::temporarySignedRoute(
-                    'certificates.donations.download',
-                    now()->addDays(90),
-                    ['certificate' => $certificateId],
-                );
+                $previewUrls = [];
+                $downloadUrls = [];
+
+                foreach (['my', 'en'] as $language) {
+                    $previewUrls[$language] = URL::temporarySignedRoute(
+                        'certificates.donations.show',
+                        now()->addDays(90),
+                        ['certificate' => $certificateId, 'language' => $language],
+                    );
+                    $downloadUrls[$language] = URL::temporarySignedRoute(
+                        'certificates.donations.download',
+                        now()->addDays(90),
+                        ['certificate' => $certificateId, 'language' => $language],
+                    );
+                }
+
+                $defaultLanguage = ($data['language'] ?? 'my') === 'en' ? 'en' : 'my';
+                $data['certificate_preview_urls'] = $previewUrls;
+                $data['certificate_download_urls'] = $downloadUrls;
+                $data['certificate_preview_url'] = $previewUrls[$defaultLanguage];
+                $data['certificate_download_url'] = $downloadUrls[$defaultLanguage];
                 $notification->setAttribute('data', $data);
             }
         });
