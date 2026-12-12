@@ -14,6 +14,7 @@ const NAV_ITEMS = [
       { label: "ToT", href: "/training/tot" },
       { label: "Student Teaching Videos", href: "/training/student-videos" },
       { label: "Teacher Training Videos", href: "/training/teacher-videos" },
+      { label: "School Register", href: "/training/school-register" },
     ],
   },
   {

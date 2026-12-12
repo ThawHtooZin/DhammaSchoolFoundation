@@ -25,6 +25,7 @@ import ToTLessonDetailPage from './pages/ToT/ToTLessonDetailPage.jsx'
 import ToTInfoPage from './pages/ToT/ToTInfoPage.jsx'
 import TrainingVideoCollectionPage from './pages/ToT/TrainingVideoCollectionPage.jsx'
 import TrainingVideoLessonPage from './pages/ToT/TrainingVideoLessonPage.jsx'
+import SchoolRegisterPage from './pages/ToT/SchoolRegisterPage.jsx'
 import { useLanguage } from './i18n/useLanguage.js'
 
 function App() {
@@ -46,6 +47,7 @@ function App() {
       [/^\/profile$/, 'Profile'],
       [/^\/orders$/, 'Orders'],
       [/^\/training\/tot$/, 'ToT Information'],
+      [/^\/training\/school-register$/, 'School Register'],
       [/^\/training\/student-videos(?:\/.*)?$/, 'Student Teaching Videos'],
       [/^\/training\/teacher-videos(?:\/.*)?$/, 'Teacher Training Videos'],
       [/^\/tot\/totprimary$/, 'Primary School'],
@@ -114,6 +116,7 @@ function App() {
       />
       {/* Training */}
       <Route path="/training/tot" element={<ToTInfoPage />} />
+      <Route path="/training/school-register" element={<SchoolRegisterPage />} />
       <Route path="/training/student-videos" element={<TrainingVideoCollectionPage collectionId="student" />} />
       <Route path="/training/student-videos/:courseId/lessons/:lessonId?" element={<TrainingVideoLessonPage collectionId="student" />} />
       <Route path="/training/teacher-videos" element={<TrainingVideoCollectionPage collectionId="teacher" />} />
