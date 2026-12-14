@@ -87,3 +87,12 @@ export async function fetchAllItems({ signal } = {}) {
 
   return items
 }
+
+export async function fetchCategories({ signal } = {}) {
+  const payload = await request('/categories', signal)
+  if (!Array.isArray(payload?.data)) {
+    throw new Error('The server returned an unsupported category collection.')
+  }
+
+  return payload.data
+}

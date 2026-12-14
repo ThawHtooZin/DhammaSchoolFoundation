@@ -13,19 +13,20 @@ export async function fetchCart({ signal } = {}) {
   return unwrapCart(await commerceRequest('/cart', { signal }))
 }
 
-export async function addCartItem(itemId, quantity, { signal } = {}) {
+export async function addCartItem(itemId, quantity, variantId, { signal } = {}) {
   return unwrapCart(
     await commerceRequest('/cart/items', {
       method: 'POST',
-      body: { item_id: itemId, quantity },
+      body: { item_id: itemId, variant_id: variantId, quantity },
       signal,
     }),
   )
 }
 
-export async function updateCartItem(itemId, quantity, { signal } = {}) {
+export async function updateCartItem(itemId, quantity, variantId, { signal } = {}) {
+  const query = variantId ? `?variant_id=${encodeURIComponent(variantId)}` : ''
   return unwrapCart(
-    await commerceRequest(`/cart/items/${itemId}`, {
+    await commerceRequest(`/cart/items/${itemId}${query}`, {
       method: 'PATCH',
       body: { quantity },
       signal,
@@ -33,9 +34,10 @@ export async function updateCartItem(itemId, quantity, { signal } = {}) {
   )
 }
 
-export async function removeCartItem(itemId, { signal } = {}) {
+export async function removeCartItem(itemId, variantId, { signal } = {}) {
+  const query = variantId ? `?variant_id=${encodeURIComponent(variantId)}` : ''
   return unwrapCart(
-    await commerceRequest(`/cart/items/${itemId}`, {
+    await commerceRequest(`/cart/items/${itemId}${query}`, {
       method: 'DELETE',
       signal,
     }),

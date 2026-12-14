@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Item;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,17 +14,16 @@ class CartResource extends JsonResource
     {
         /** @var Cart $cart */
         $cart = $this->resource;
-        /** @var \Illuminate\Database\Eloquent\Collection<int, CartItem> $items */
+        /** @var Collection<int, CartItem> $items */
         $items = $cart->getRelation('cartItems');
 
         return [
             'id' => $cart->getKey(),
             'items' => CartItemResource::collection($items),
             'subtotal' => $items->sum(function (CartItem $cartItem): int {
-                /** @var Item $item */
-                $item = $cartItem->getRelation('item');
+                $variant = $cartItem->getRelation('variant');
 
-                return (int) $item->getAttribute('price')
+                return (int) $variant->getAttribute('price')
                     * (int) $cartItem->getAttribute('quantity');
             }),
         ];

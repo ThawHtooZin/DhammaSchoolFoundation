@@ -57,7 +57,7 @@
                     <tbody>
                         @foreach ($order->orderItems as $line)
                             <tr>
-                                <td>{{ $line->item_name }}</td>
+                                <td>{{ $line->item_name }}@if ($line->option_values)<small class="block text-muted">{{ collect($line->option_values)->map(fn ($value, $key) => $key.': '.$value)->join(' · ') }}</small>@endif</td>
                                 <td>{{ number_format($line->unit_price) }} MMK</td>
                                 <td>{{ $line->quantity }}</td>
                                 <td>{{ number_format($line->subtotal) }} MMK</td>

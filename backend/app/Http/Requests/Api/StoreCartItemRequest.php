@@ -16,10 +16,12 @@ class StoreCartItemRequest extends FormRequest
     {
         return [
             'item_id' => [
-                'required',
+                'required_without:variant_id',
+                'nullable',
                 'integer',
                 Rule::exists('items', 'id')->where('is_active', true),
             ],
+            'variant_id' => ['nullable', 'integer', Rule::exists('item_variants', 'id')->where('is_active', true)],
             'quantity' => ['required', 'integer', 'min:1'],
             'unit_price' => ['prohibited'],
             'subtotal' => ['prohibited'],

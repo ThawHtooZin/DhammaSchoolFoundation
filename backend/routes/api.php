@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\DonationController;
 use App\Http\Controllers\Api\DonationDetailsController;
@@ -28,6 +29,7 @@ Route::get('/donation-details', DonationDetailsController::class)->name('api.don
 Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('api.payment-methods.index');
 
 Route::get('/items', [ItemController::class, 'index'])->name('api.items.index');
+Route::get('/categories', [CategoryController::class, 'index'])->name('api.categories.index');
 Route::get('/items/{item}', [ItemController::class, 'show'])
     ->whereNumber('item')
     ->name('api.items.show');

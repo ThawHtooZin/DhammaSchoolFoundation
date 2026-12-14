@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DhammaSongController;
 use App\Http\Controllers\Admin\DonationController;
 use App\Http\Controllers\Admin\DonationReviewController;
@@ -56,7 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('school-registers.show');
 
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|orders.view|donations.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view|school-registers.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|categories.view|orders.view|donations.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view|school-registers.view')
             ->name('dashboard');
 
         Route::get('/activities', [ActivityController::class, 'index'])
@@ -167,10 +168,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('item')
             ->middleware('permission:items.activate')
             ->name('items.activation');
+        Route::delete('/items/{item}', [ItemController::class, 'destroy'])
+            ->whereNumber('item')
+            ->middleware('permission:items.delete')
+            ->name('items.destroy');
         Route::get('/items/{item}', [ItemController::class, 'show'])
             ->whereNumber('item')
             ->middleware('permission:items.view')
             ->name('items.show');
+
+        Route::get('/categories', [CategoryController::class, 'index'])->middleware('permission:categories.view')->name('categories.index');
+        Route::get('/categories/create', [CategoryController::class, 'create'])->middleware('permission:categories.create')->name('categories.create');
+        Route::post('/categories', [CategoryController::class, 'store'])->middleware('permission:categories.create')->name('categories.store');
+        Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->whereNumber('category')->middleware('permission:categories.update')->name('categories.edit');
+        Route::patch('/categories/{category}', [CategoryController::class, 'update'])->whereNumber('category')->middleware('permission:categories.update')->name('categories.update');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->whereNumber('category')->middleware('permission:categories.delete')->name('categories.destroy');
 
         Route::get('/payment-methods', [PaymentMethodController::class, 'index'])
             ->middleware('permission:payment-methods.view')

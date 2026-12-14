@@ -22,7 +22,7 @@ class OrderController extends Controller
     {
         $orders = $request->user()
             ->orders()
-            ->with(['orderItems.item', 'payments.paymentMethod'])
+            ->with(['orderItems.item.categoryRecord', 'payments.paymentMethod'])
             ->latest()
             ->paginate(15);
 
@@ -44,7 +44,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        return new OrderResource($order->load(['orderItems.item', 'payments.paymentMethod']));
+        return new OrderResource($order->load(['orderItems.item.categoryRecord', 'payments.paymentMethod']));
     }
 
     public function cancel(Request $request, Order $order, OrderStatusService $statuses): JsonResponse

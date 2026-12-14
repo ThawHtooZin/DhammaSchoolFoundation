@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreItemRequest;
 use App\Http\Requests\Admin\UpdateItemRequest;
 use App\Http\Requests\Admin\UpdateItemStatusRequest;
+use App\Models\CartItem;
+use App\Models\Category;
 use App\Models\Item;
+use App\Services\ItemVariantCatalogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-use RuntimeException;
 
 class ItemController extends Controller
 {
@@ -19,59 +21,67 @@ class ItemController extends Controller
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
         $items = Item::query()
+            ->with(['categoryRecord', 'defaultVariant.images', 'variants'])
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where('name', 'like', "%{$search}%"))
+            ->when($filters['category_id'] ?? null, fn ($query, int $categoryId) => $query->where('category_id', $categoryId))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.items.index', compact('items', 'filters'));
+        $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get();
+
+        return view('admin.items.index', compact('items', 'filters', 'categories'));
     }
 
     public function create(): View
     {
-        return view('admin.items.create');
+        return view('admin.items.create', ['categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get()]);
     }
 
-    public function store(StoreItemRequest $request): RedirectResponse
+    public function store(StoreItemRequest $request, ItemVariantCatalogService $catalog): RedirectResponse
     {
-        $attributes = $request->safe()->except('image');
-        $attributes['is_active'] = true;
+        $data = $request->validated();
+        $item = DB::transaction(function () use ($data, $catalog): Item {
+            $item = Item::query()->create([
+                'name' => $data['name'],
+                'category_id' => $data['category_id'],
+                'options' => [],
+                'is_active' => true,
+            ]);
+            $catalog->sync($item, $data['option_groups'] ?? [], $data['variants']);
 
-        if ($request->hasFile('image')) {
-            $attributes['image'] = $this->storeImage($request);
-        }
-
-        $item = Item::query()->create($attributes);
+            return $item;
+        });
 
         return redirect()->route('admin.items.show', $item)->with('success', 'Item created.');
     }
 
     public function show(Item $item): View
     {
+        $item->load(['categoryRecord', 'variants.images']);
+
         return view('admin.items.show', compact('item'));
     }
 
     public function edit(Item $item): View
     {
-        return view('admin.items.edit', compact('item'));
+        $item->load(['categoryRecord', 'variants.images']);
+
+        $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get();
+
+        return view('admin.items.edit', compact('item', 'categories'));
     }
 
-    public function update(UpdateItemRequest $request, Item $item): RedirectResponse
+    public function update(UpdateItemRequest $request, Item $item, ItemVariantCatalogService $catalog): RedirectResponse
     {
-        $attributes = $request->safe()->except('image');
-        $oldImage = $item->image;
-
-        if ($request->hasFile('image')) {
-            $attributes['image'] = $this->storeImage($request);
-        }
-
-        $item->update($attributes);
-
-        if ($oldImage && isset($attributes['image']) && ! Storage::disk('public')->delete($oldImage)) {
-            throw new RuntimeException('The replaced item image could not be removed.');
-        }
+        $data = $request->validated();
+        DB::transaction(function () use ($item, $data, $catalog): void {
+            $item->update(['name' => $data['name'], 'category_id' => $data['category_id'] ?? null]);
+            $catalog->sync($item, $data['option_groups'] ?? [], $data['variants']);
+        });
 
         return redirect()->route('admin.items.show', $item)->with('success', 'Item updated.');
     }
@@ -83,14 +93,15 @@ class ItemController extends Controller
         return redirect()->route('admin.items.show', $item)->with('success', 'Item availability updated.');
     }
 
-    private function storeImage(StoreItemRequest|UpdateItemRequest $request): string
+    public function destroy(Item $item): RedirectResponse
     {
-        $path = $request->file('image')->store('items', 'public');
+        DB::transaction(function () use ($item): void {
+            $variantIds = $item->variants()->orderBy('id')->lockForUpdate()->pluck('id');
+            $item->variants()->whereKey($variantIds)->update(['is_active' => false]);
+            $item->delete();
+            CartItem::query()->whereIn('variant_id', $variantIds)->delete();
+        }, attempts: 3);
 
-        if (! is_string($path) || $path === '') {
-            throw new RuntimeException('The item image could not be stored.');
-        }
-
-        return $path;
+        return redirect()->route('admin.items.index')->with('success', 'Item deleted.');
     }
 }

@@ -11,14 +11,29 @@
             @can('items.update')
                 <a class="button button-primary" href="{{ route('admin.items.edit', $item) }}">Edit item</a>
             @endcan
+            @can('items.delete')
+                <form method="POST" action="{{ route('admin.items.destroy', $item) }}" onsubmit="return confirm('Delete this item? It will be removed from the shop and customer carts. Existing orders will be kept.');">
+                    @csrf
+                    @method('DELETE')
+                    <button class="button button-danger" type="submit">Delete item</button>
+                </form>
+            @endcan
         </div>
     </div>
     <section class="card"><div class="card-body">
-        <img src="{{ $item->imageUrl() }}" alt="{{ $item->name }}" class="max-h-60 max-w-60 object-contain">
         <p><strong>Category:</strong> {{ $item->category }}</p>
-        <p>{{ $item->description }}</p>
-        <p><strong>{{ number_format($item->price) }} MMK</strong></p>
-        <p><strong>Available stock:</strong> {{ number_format($item->availableStock()) }}</p>
+        <h2>Variants</h2>
+        <div class="table-wrap"><table><thead><tr><th>Options</th><th>Price</th><th>Stock</th><th>Status</th><th>Gallery</th></tr></thead><tbody>
+            @foreach ($item->variants as $variant)
+                <tr>
+                    <td>{{ collect($variant->option_values)->map(fn ($value, $key) => $key.': '.$value)->join(' · ') ?: 'Default' }} @if ($variant->is_default)<span class="badge">Default</span>@endif</td>
+                    <td>{{ number_format($variant->price) }} MMK</td>
+                    <td>{{ number_format($variant->stock_quantity) }}</td>
+                    <td>{{ $variant->is_active ? 'Active' : 'Inactive' }}</td>
+                    <td class="actions">@foreach ($variant->images as $image)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" alt="{{ $image->alt_text }}" class="size-12 rounded-sm object-cover">@endforeach</td>
+                </tr>
+            @endforeach
+        </tbody></table></div>
         @can('items.activate')
             <form method="POST" action="{{ route('admin.items.activation', $item) }}">
                 @csrf

@@ -53,29 +53,29 @@ export function ShopProvider({ children }) {
   }, [])
 
   const addToCart = useCallback(
-    (itemId, quantity = 1) => {
+    (itemId, quantity = 1, variantId = null) => {
       if (!Number.isInteger(quantity) || quantity < 1) {
         return Promise.reject(new Error('Quantity must be a positive whole number.'))
       }
 
-      return mutateCart(() => requestAddCartItem(itemId, quantity))
+      return mutateCart(() => requestAddCartItem(itemId, quantity, variantId))
     },
     [mutateCart],
   )
 
   const setQuantity = useCallback(
-    (itemId, quantity) => {
+    (itemId, quantity, variantId = null) => {
       if (!Number.isInteger(quantity) || quantity < 1) {
         return Promise.reject(new Error('Quantity must be a positive whole number.'))
       }
 
-      return mutateCart(() => requestUpdateCartItem(itemId, quantity))
+      return mutateCart(() => requestUpdateCartItem(itemId, quantity, variantId))
     },
     [mutateCart],
   )
 
   const removeFromCart = useCallback(
-    (itemId) => mutateCart(() => requestRemoveCartItem(itemId)),
+    (itemId, variantId = null) => mutateCart(() => requestRemoveCartItem(itemId, variantId)),
     [mutateCart],
   )
 

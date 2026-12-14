@@ -27,11 +27,13 @@ export default function CartPage() {
   function updateQuantity(itemId, rawValue) {
     const quantity = Number(rawValue)
     if (!Number.isInteger(quantity) || quantity < 1) return
-    void setQuantity(itemId, quantity).catch(() => {})
+    const item = cartItems.find((line) => line.id === itemId)
+    void setQuantity(itemId, quantity, item?.variantId).catch(() => {})
   }
 
   function removeItem(itemId) {
-    void removeFromCart(itemId).catch(() => {})
+    const item = cartItems.find((line) => line.id === itemId)
+    void removeFromCart(itemId, item?.variantId).catch(() => {})
   }
 
   function clearItems() {
@@ -113,6 +115,7 @@ export default function CartPage() {
                           {item.category}
                         </p>
                         <h3 className="mt-1 font-semibold text-gray-900">{item.name}</h3>
+                        {Object.keys(item.optionValues || {}).length > 0 && <p className="mt-1 text-sm text-gray-600">{Object.entries(item.optionValues).map(([key, value]) => `${key}: ${value}`).join(' · ')}</p>}
                         <p className="mt-1 text-sm text-gray-500">
                           {formatMmk(item.price)} each
                         </p>

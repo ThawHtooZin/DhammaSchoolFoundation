@@ -20,7 +20,10 @@ class ItemController extends Controller
 
         $items = Item::query()
             ->where('is_active', true)
-            ->where('stock_quantity', '>', 0)
+            ->where(fn ($query) => $query->whereNull('category_id')
+                ->orWhereHas('categoryRecord', fn ($category) => $category->where('is_active', true)))
+            ->whereHas('variants', fn ($query) => $query->where('is_active', true)->where('stock_quantity', '>', 0))
+            ->with(['categoryRecord', 'defaultVariant.images', 'variants.item', 'variants.images'])
             ->orderBy('name')
             ->paginate((int) $perPage)
             ->withQueryString();
@@ -30,7 +33,8 @@ class ItemController extends Controller
 
     public function show(Item $item): ItemResource
     {
-        abort_unless($item->is_active && $item->availableStock() > 0, 404);
+        $item->load(['categoryRecord', 'defaultVariant.images', 'variants.item', 'variants.images']);
+        abort_unless($item->is_active && ($item->categoryRecord?->is_active ?? true) && $item->variants->contains(fn ($variant) => $variant->is_active && $variant->stock_quantity > 0), 404);
 
         return new ItemResource($item);
     }

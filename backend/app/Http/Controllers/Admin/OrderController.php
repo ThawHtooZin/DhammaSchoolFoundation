@@ -48,7 +48,7 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         Gate::authorize('view', $order);
-        $order->load(['user', 'orderItems.item', 'payments.paymentMethod', 'payments.reviewer']);
+        $order->load(['user', 'orderItems.item.categoryRecord', 'payments.paymentMethod', 'payments.reviewer']);
 
         return view('admin.orders.show', compact('order'));
     }
