@@ -38,15 +38,17 @@ class CheckoutService
                 ]);
             }
 
+            $cartItems->load('variant.item');
             $lines = $cartItems->map(fn ($line): array => [
-                'item_id' => (int) $line->item_id,
+                'item_id' => (int) $line->variant->item_id,
+                'variant_id' => (int) $line->variant_id,
                 'quantity' => (int) $line->quantity,
             ])->all();
 
             $order = $this->orders->create($user, $lines, $delivery);
             $cart->cartItems()->delete();
 
-            return $order->load(['orderItems.item', 'payments.paymentMethod']);
+            return $order->load(['orderItems.item.categoryRecord', 'payments.paymentMethod']);
         });
     }
 }

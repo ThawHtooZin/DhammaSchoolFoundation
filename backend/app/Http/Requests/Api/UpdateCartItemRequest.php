@@ -14,6 +14,7 @@ class UpdateCartItemRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'variant_id' => ['nullable', 'integer', 'exists:item_variants,id'],
             'quantity' => ['required', 'integer', 'min:1'],
             'unit_price' => ['prohibited'],
             'subtotal' => ['prohibited'],

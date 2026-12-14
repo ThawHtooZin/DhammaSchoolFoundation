@@ -27,8 +27,11 @@ export function mapApiCart(cart) {
       }
 
       return {
-        id: item.item_id,
+        id: item.cart_item_id || item.item_id,
+        cartItemId: item.cart_item_id || item.item_id,
         itemId: item.item_id,
+        variantId: item.variant_id,
+        optionValues: item.option_values || {},
         name: item.name,
         category: item.category,
         imageUrl: item.image_url,
@@ -59,6 +62,8 @@ export function mapApiOrder(order) {
     items: order.items.map((item) => ({
       id: item.id,
       itemId: item.item_id,
+      variantId: item.variant_id,
+      optionValues: item.option_values || {},
       name: item.item_name,
       category: item.category || 'Uncategorized',
       variant: item.category || 'Uncategorized',

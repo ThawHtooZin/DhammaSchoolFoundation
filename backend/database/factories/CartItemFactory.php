@@ -4,7 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Item;
+use App\Models\ItemVariant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +18,7 @@ class CartItemFactory extends Factory
     {
         return [
             'cart_id' => Cart::factory(),
-            'item_id' => Item::factory(),
+            'variant_id' => ItemVariant::factory(),
             'quantity' => fake()->numberBetween(1, 5),
         ];
     }

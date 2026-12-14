@@ -235,6 +235,7 @@ export default function OrdersPage() {
                         <div className="min-w-0">
                           <p className="text-gray-800">
                             {item.name} × {item.quantity}
+                            {Object.keys(item.optionValues || {}).length > 0 && <span className="mt-1 block text-xs text-gray-500">{Object.entries(item.optionValues).map(([key, value]) => `${key}: ${value}`).join(' · ')}</span>}
                           </p>
                           <p className="mt-0.5 text-xs text-gray-500">{item.category}</p>
                         </div>
