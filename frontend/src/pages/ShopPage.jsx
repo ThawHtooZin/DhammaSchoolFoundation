@@ -63,13 +63,13 @@ function ProductDetail({ product, onClose, onAdd, adding, error, t, language }) 
   const categoryLabel = language === 'my' ? product.categoryNameMm || product.category : product.category
 
   return (
-    <div aria-label={t('Product details')} className="dsf-detail-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <section aria-modal="true" className="dsf-detail-panel" ref={panelRef} role="dialog" tabIndex={-1}>
+    <div className="dsf-detail-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <section aria-labelledby="dsf-detail-title" aria-modal="true" className="dsf-detail-panel" ref={panelRef} role="dialog" tabIndex={-1}>
         <button aria-label={t('Close')} className="dsf-detail-close" onClick={onClose} type="button">×</button>
         <ProductDetailGallery key={`${product.id}-${selectedVariant?.id}`} product={product} variant={selectedVariant} />
         <div className="dsf-detail-info">
-        <p className="dsf-detail-category">{t(categoryLabel)}</p>
-          <h2>{product.name}</h2>
+          <p className="dsf-detail-category">{t(categoryLabel)}</p>
+          <h2 id="dsf-detail-title">{product.name}</h2>
           <p className="dsf-detail-price">{formatMmk(selectedVariant?.price ?? product.price)}</p>
           <VariantSelector product={product} selection={selection} onSelect={selectOption} />
           <div className="dsf-purchase-row">
