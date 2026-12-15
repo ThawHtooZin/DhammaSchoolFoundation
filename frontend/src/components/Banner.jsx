@@ -5,6 +5,7 @@ const Banner = ({ bannerText, breadcrumbItems = [], tone }) => {
   const breadcrumbs = ["Home", ...breadcrumbItems];
   const displayText = language === "my" ? t(bannerText) : bannerText;
   const solid = tone === "solid";
+  const useMyanmarFont = solid && language === "my";
   return (
     <div
       className={`relative isolate flex h-[140px] items-center overflow-hidden border-b-2 border-[var(--banner-gold)] px-2 py-5 text-white md:px-10 lg:px-42 xl:px-52 ${
@@ -45,7 +46,10 @@ const Banner = ({ bannerText, breadcrumbItems = [], tone }) => {
       </svg>
 
       <div className="relative z-10 w-full max-w-5xl">
-        <nav aria-label="Breadcrumb" className={`mb-2 text-xs font-medium tracking-wide sm:text-sm ${solid ? "text-white" : "text-emerald-100/80"}`}>
+        <nav
+          aria-label="Breadcrumb"
+          className={`mb-2 text-xs font-medium sm:text-sm ${solid ? "text-white" : "text-emerald-100/80"} ${useMyanmarFont ? "font-myanmar tracking-normal" : "tracking-wide"}`}
+        >
           <ol className={`flex items-center gap-2 ${solid ? "justify-center" : ""}`}>
             {breadcrumbs.map((item, index) => (
               <li key={`${item}-${index}`} className="flex items-center gap-2">
@@ -61,7 +65,7 @@ const Banner = ({ bannerText, breadcrumbItems = [], tone }) => {
             ))}
           </ol>
         </nav>
-        <h1 className={`text-3xl font-semibold leading-tight tracking-wide sm:text-4xl lg:text-5xl ${solid && language === "my" ? "font-myanmar" : "font-eng"}`}>
+        <h1 className={`text-3xl font-semibold sm:text-4xl lg:text-5xl ${useMyanmarFont ? "font-myanmar leading-snug tracking-normal" : "font-eng leading-tight tracking-wide"}`}>
           {displayText}
         </h1>
         <div aria-hidden="true" className={`my-2 h-0.5 w-14 rounded-full bg-[var(--banner-gold)] ${solid ? "mx-auto" : ""}`} />
