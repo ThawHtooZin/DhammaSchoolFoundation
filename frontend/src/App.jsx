@@ -12,6 +12,7 @@ import AnnouncementPage from './pages/AnnouncementPage.jsx'
 import AnnouncementDetailPage from './pages/AnnouncementDetailPage.jsx'
 import ActivityDetailPage from './pages/ActivityDetailPage.jsx'
 import GuidePage from './pages/GuidePage.jsx'
+import OrganizationChartPage from './pages/OrganizationChartPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import CartPage from './pages/CartPage.jsx'
@@ -67,10 +68,11 @@ function App() {
       [/^\/announcement\/[^/]+$/, 'Announcement Details'],
       [/^\/announcement$/, 'Announcements'],
       [/^\/guide$/, 'Management Guide Book'],
+      [/^\/organization-chart\/?$/, 'Organization Chart'],
     ]
     const match = titles.find(([pattern]) => pattern.test(pathname))
     const pageTitle = match?.[1] || 'Page Not Found'
-    const localizableTitles = ['Magazines & Journals', 'Songs by Grade', 'Dhamma School Songs', 'Donate']
+    const localizableTitles = ['Magazines & Journals', 'Songs by Grade', 'Dhamma School Songs', 'Donate', 'Organization Chart']
     const displayTitle = localizableTitles.includes(pageTitle) ? t(pageTitle) : pageTitle
     document.title = pathname === '/'
       ? 'Dhamma School Foundation'
@@ -144,6 +146,7 @@ function App() {
       <Route path="/announcement" element={<AnnouncementPage />} />
       <Route path="/announcement/:id" element={<AnnouncementDetailPage />} />
       <Route path="/guide" element={<GuidePage />} />
+      <Route path="/organization-chart" element={<OrganizationChartPage />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
