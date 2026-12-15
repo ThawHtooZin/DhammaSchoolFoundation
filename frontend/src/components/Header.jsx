@@ -24,13 +24,13 @@ const NAV_ITEMS = [
       { label: "Magazines & Journals", href: "/media/magazines-journals" },
       { label: "Songs by Grade", href: "/media/songsbygrade" },
       { label: "Dhamma School Songs", href: "/media/dhammaschoolsongs" },
+      { label: "Management Guide Book", href: "/guide" },
     ],
   },
   { label: "Shop", href: "/shop" },
   { label: "Donate", href: "/donate" },
   { label: "Activities", href: "/activities" },
   { label: "Announcement", href: "/announcement" },
-  { label: "Management Guide Book", href: "/guide" },
 ];
 
 const ACCOUNT_ITEMS = [
