@@ -31,6 +31,7 @@ const NAV_ITEMS = [
   { label: "Donate", href: "/donate" },
   { label: "Activities", href: "/activities" },
   { label: "Announcement", href: "/announcement" },
+  { label: "Organization Chart", href: "/organization-chart" },
 ];
 
 const ACCOUNT_ITEMS = [
@@ -417,7 +418,7 @@ export default function Header() {
       <nav className="sticky top-0 z-50 bg-green-700 shadow-sm">
         {/* Desktop Single-Row Bar */}
         <div className="hidden xl:flex items-center justify-between gap-5 max-w-[80rem] mx-auto px-3 xl:px-6">
-          <ul className="flex items-center flex-nowrap text-xs xl:text-base">
+          <ul className="flex flex-nowrap items-center text-sm 2xl:text-base">
             {NAV_ITEMS.map((item) => {
               const hasDropdown = Boolean(item.subItems?.length);
               const isOpen = openDesktopMenu === item.label;
@@ -444,7 +445,7 @@ export default function Header() {
                       aria-expanded={isOpen}
                       className={getDirectionalClasses(
                         key,
-                        "flex items-center px-2.5 xl:px-4 py-2.5 font-medium whitespace-nowrap",
+                        "flex items-center px-2.5 2xl:px-4 py-2.5 font-medium whitespace-nowrap",
                       )}
                     >
                       {renderDirectionalContent(
@@ -471,7 +472,7 @@ export default function Header() {
                       onMouseLeave={(e) => setHoverState(key, false, e)}
                       className={getDirectionalClasses(
                         key,
-                        "flex items-center px-2.5 xl:px-4 py-2.5 font-medium whitespace-nowrap",
+                        "flex items-center px-2.5 2xl:px-4 py-2.5 font-medium whitespace-nowrap",
                       )}
                     >
                       {renderDirectionalContent(key, t(item.label))}
@@ -480,11 +481,12 @@ export default function Header() {
                     <a
                       ref={(el) => (itemRefs.current[key] = el)}
                       href={item.href}
+                      aria-current={pathname === item.href ? "page" : undefined}
                       onMouseEnter={(e) => setHoverState(key, true, e)}
                       onMouseLeave={(e) => setHoverState(key, false, e)}
                       className={getDirectionalClasses(
                         key,
-                        "flex items-center px-2.5 xl:px-4 py-2.5 font-medium whitespace-nowrap",
+                        "flex items-center px-2.5 2xl:px-4 py-2.5 font-medium whitespace-nowrap",
                       )}
                     >
                       {renderDirectionalContent(key, t(item.label))}
@@ -821,6 +823,7 @@ export default function Header() {
                     ) : (
                       <a
                         href={item.href}
+                        aria-current={pathname === item.href ? "page" : undefined}
                         className="block px-4 py-3 text-white font-medium hover:bg-green-800"
                       >
                         {t(item.label)}
