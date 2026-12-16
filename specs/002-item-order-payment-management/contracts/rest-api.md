@@ -61,7 +61,7 @@ authorized-management access; it does not make the underlying file public.
 
 ### Payment method
 
-Payment-method resources contain `id`, `name`, `account_name`, `account_number`, and `instructions`.
+Payment-method resources contain `id`, `name`, `account_name`, `phone_number`, and `available`. The phone number is the transfer destination. The resource also provides provider and logo information.
 The customer API lists active payment methods only.
 
 ### Cart

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DonationNotificationResource;
+use App\Models\Donation;
 use App\Models\DonationCertificate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,12 +20,24 @@ class NotificationController extends Controller
             ->filter()
             ->unique()
             ->values();
+        $donations = Donation::query()
+            ->where('user_id', $request->user()->id)
+            ->whereIn('id', $donationIds)
+            ->get(['id', 'slip_image'])
+            ->keyBy('id');
         $certificateIds = DonationCertificate::query()
-            ->whereIn('donation_id', $donationIds)
+            ->whereIn('donation_id', $donations->keys())
             ->pluck('id', 'donation_id');
 
-        $notifications->getCollection()->each(function ($notification) use ($certificateIds): void {
+        $notifications->getCollection()->each(function ($notification) use ($certificateIds, $donations): void {
             $data = $notification->data;
+            if (($data['status'] ?? null) === 'pending') {
+                $donation = $donations->get($data['donation_id'] ?? null);
+                $data['slip_url'] = $donation?->slip_image
+                    ? URL::temporarySignedRoute('certificates.donations.slip', now()->addDays(90), ['donation' => $donation->id])
+                    : null;
+                $notification->setAttribute('data', $data);
+            }
             $certificateId = $certificateIds->get($data['donation_id'] ?? null);
 
             if (($data['status'] ?? null) === 'approved' && $certificateId) {

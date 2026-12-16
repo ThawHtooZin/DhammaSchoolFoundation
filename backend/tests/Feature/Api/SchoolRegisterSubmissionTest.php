@@ -50,6 +50,40 @@ class SchoolRegisterSubmissionTest extends TestCase
         $this->patchJson("/api/school-registers/{$submissionId}", [])->assertNotFound();
     }
 
+    public function test_visitor_can_submit_a_register_with_one_class(): void
+    {
+        Storage::fake('local');
+        $payload = $this->submissionPayload();
+        $payload['class_count'] = '1';
+        $payload['rows'] = [$payload['rows'][1]];
+
+        $response = $this->post('/api/school-registers', $payload, [
+            'Accept' => 'application/json',
+            'Idempotency-Key' => (string) Str::uuid(),
+        ])->assertCreated();
+
+        $this->assertDatabaseCount('school_register_rows', 1);
+        $this->assertDatabaseHas('school_register_rows', [
+            'school_register_id' => $response->json('data.id'),
+            'position' => 1,
+            'class_name' => 'အတန်း ၁',
+        ]);
+    }
+
+    public function test_register_without_class_rows_returns_422(): void
+    {
+        Storage::fake('local');
+        $payload = $this->submissionPayload();
+        $payload['rows'] = [];
+
+        $this->post('/api/school-registers', $payload, [
+            'Accept' => 'application/json',
+            'Idempotency-Key' => (string) Str::uuid(),
+        ])->assertUnprocessable()->assertJsonValidationErrors(['rows']);
+
+        $this->assertDatabaseCount('school_register_submissions', 0);
+    }
+
     public function test_identical_retry_returns_the_original_receipt_without_creating_a_duplicate(): void
     {
         Storage::fake('local');

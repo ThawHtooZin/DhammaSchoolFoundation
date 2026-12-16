@@ -20,7 +20,7 @@ class GradeSongApiTest extends TestCase
         Storage::disk('public')->put('songs/grade.mp3', 'grade audio');
         Storage::disk('public')->put('songs/dhamma.mp3', 'dhamma audio');
         $gradeSong = SongTrack::query()->create(['collection' => 'grade', 'grade_id' => $active->id, 'title_en' => 'Grade song', 'audio_path' => 'songs/grade.mp3', 'audio_mime_type' => 'audio/mpeg', 'audio_size' => 11, 'sort_order' => 0, 'is_published' => true]);
-        $dhammaSong = SongTrack::query()->create(['collection' => 'dhamma', 'grade_id' => null, 'title_en' => 'Dhamma song', 'audio_path' => 'songs/dhamma.mp3', 'audio_mime_type' => 'audio/mpeg', 'audio_size' => 12, 'sort_order' => 0, 'is_published' => true]);
+        $dhammaSong = SongTrack::query()->create(['collection' => 'dhamma', 'grade_id' => null, 'title_en' => 'Dhamma song', 'youtube_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', 'audio_path' => 'songs/dhamma.mp3', 'audio_mime_type' => 'audio/mpeg', 'audio_size' => 12, 'sort_order' => 0, 'is_published' => true]);
         $gradeSongWithoutPublishFlag = SongTrack::query()->create(['collection' => 'grade', 'grade_id' => $active->id, 'title_en' => 'Second song', 'audio_path' => 'songs/draft.mp3', 'audio_mime_type' => 'audio/mpeg', 'audio_size' => 4, 'sort_order' => 1, 'is_published' => false]);
         $this->assertTrue($gradeSongWithoutPublishFlag->is_published);
 

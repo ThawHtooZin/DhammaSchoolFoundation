@@ -306,7 +306,7 @@ class TotManagementTest extends TestCase
 
         $response = $this->get(route('admin.tot.lessons.index'))
             ->assertOk()
-            ->assertSee('--dsf-green: #126B36', false)
+            ->assertSee('class="admin-shell"', false)
             ->assertSee('class="page-heading"', false)
             ->assertSee('Manage lesson content and media.')
             ->assertSee('class="button button-primary"', false)

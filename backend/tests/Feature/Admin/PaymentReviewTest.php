@@ -29,7 +29,7 @@ class PaymentReviewTest extends TestCase
         $user = User::factory()->create();
         $item = Item::factory()->create();
         $cart = Cart::factory()->for($user)->create();
-        CartItem::factory()->for($cart)->for($item)->create(['quantity' => 3]);
+        CartItem::factory()->for($cart)->for($item->defaultVariant, 'variant')->create(['quantity' => 3]);
         $order = Order::factory()->for($user)->create([
             'status' => OrderStatus::PaymentSubmitted,
             'total_amount' => 18000,
@@ -51,7 +51,7 @@ class PaymentReviewTest extends TestCase
         $this->assertSame(OrderStatus::PaymentApproved, $order->fresh()->status);
         $this->assertDatabaseHas('cart_items', [
             'cart_id' => $cart->id,
-            'item_id' => $item->id,
+            'variant_id' => $item->defaultVariant->id,
             'quantity' => 3,
         ]);
     }
@@ -89,7 +89,7 @@ class PaymentReviewTest extends TestCase
         $user = User::factory()->create();
         $item = Item::factory()->create();
         $cart = Cart::factory()->for($user)->create();
-        CartItem::factory()->for($cart)->for($item)->create(['quantity' => 2]);
+        CartItem::factory()->for($cart)->for($item->defaultVariant, 'variant')->create(['quantity' => 2]);
         $order = Order::factory()->for($user)->create([
             'status' => OrderStatus::PaymentSubmitted,
             'total_amount' => 18000,
@@ -107,7 +107,7 @@ class PaymentReviewTest extends TestCase
 
         $this->assertDatabaseHas('cart_items', [
             'cart_id' => $cart->id,
-            'item_id' => $item->id,
+            'variant_id' => $item->defaultVariant->id,
             'quantity' => 2,
         ]);
     }

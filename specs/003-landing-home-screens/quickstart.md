@@ -67,9 +67,8 @@ flutter run --release -d <iphone-id>  # production API
   `php artisan serve --host=0.0.0.0 --port=8000`; accept iOS's Local Network
   permission prompt when shown. The iOS debug hostname is the Mac's Bonjour
   local hostname and may need updating if the Mac's LocalHostName changes.
-- Release automatically uses `https://dsfapi.protechmm.com` with
-  `AUTH_ORIGIN=https://dsfapi.protechmm.com`, matching the deployment settings
-  in `frontend/README.md` and the backend's Sanctum configuration.
+- Release uses `https://dsfapi.dhammaschoolfoundation.org` for the API and
+  `https://dhammaschoolfoundation.org` as the authentication origin.
 - Developers can override either origin with `--dart-define=API_BASE_URL=...`
   or `--dart-define=AUTH_ORIGIN=...` when using a nonstandard local server.
   Overrides must be valid HTTP(S) origins without a path. These values are not

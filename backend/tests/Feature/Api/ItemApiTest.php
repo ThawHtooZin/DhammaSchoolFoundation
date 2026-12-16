@@ -30,9 +30,12 @@ class ItemApiTest extends TestCase
 
     public function test_item_api_exposes_only_active_items_with_positive_stock_and_current_max_stock(): void
     {
-        $available = Item::factory()->create(['stock_quantity' => 3]);
-        $zeroStock = Item::factory()->create(['stock_quantity' => 0]);
-        $inactive = Item::factory()->inactive()->create(['stock_quantity' => 5]);
+        $available = Item::factory()->create();
+        $available->defaultVariant()->update(['stock_quantity' => 3]);
+        $zeroStock = Item::factory()->create();
+        $zeroStock->defaultVariant()->update(['stock_quantity' => 0]);
+        $inactive = Item::factory()->inactive()->create();
+        $inactive->defaultVariant()->update(['stock_quantity' => 5]);
 
         $this->getJson('/api/items')
             ->assertOk()
@@ -53,18 +56,11 @@ class ItemApiTest extends TestCase
         Storage::fake('public');
         Storage::disk('public')->put('items/available.jpg', 'image-content');
 
-        $withImage = Item::factory()->create([
-            'name' => 'Available image',
-            'image' => 'items/available.jpg',
-        ]);
-        $withoutImage = Item::factory()->create([
-            'name' => 'No image',
-            'image' => null,
-        ]);
-        $missingImage = Item::factory()->create([
-            'name' => 'Unavailable image',
-            'image' => 'items/missing.jpg',
-        ]);
+        $withImage = Item::factory()->create(['name' => 'Available image']);
+        $withImage->defaultVariant()->firstOrFail()->images()->create(['image_path' => 'items/available.jpg']);
+        $withoutImage = Item::factory()->create(['name' => 'No image']);
+        $missingImage = Item::factory()->create(['name' => 'Unavailable image']);
+        $missingImage->defaultVariant()->firstOrFail()->images()->create(['image_path' => 'items/missing.jpg']);
 
         $response = $this->getJson('/api/items?per_page=10')
             ->assertOk()

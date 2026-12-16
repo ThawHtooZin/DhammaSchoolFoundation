@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\ManagementAccount;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,28 +17,14 @@ class ItemManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_category_is_required_and_limited_to_100_characters(): void
+    public function test_category_must_reference_an_existing_record(): void
     {
-        $admin = $this->managementAccountWith([
-            'items.view',
-            'items.create',
-            'items.update',
-        ]);
-        $this->actingAs($admin, 'management');
+        $this->actingAs($this->managementAccountWith(['items.create']), 'management');
 
-        $this->post(route('admin.items.store'), [
-            'name' => 'Missing category',
-            'category' => '',
-            'description' => 'Description',
-            'price' => 1000,
-        ])->assertSessionHasErrors('category');
-
-        $this->post(route('admin.items.store'), [
-            'name' => 'Long category',
-            'category' => str_repeat('A', 101),
-            'description' => 'Description',
-            'price' => 1000,
-        ])->assertSessionHasErrors('category');
+        $this->post(route('admin.items.store'), $this->payload('Missing category', null))
+            ->assertSessionHasErrors('category_id');
+        $this->post(route('admin.items.store'), $this->payload('Invalid category', 999))
+            ->assertSessionHasErrors('category_id');
     }
 
     public function test_management_account_can_create_view_update_activate_and_deactivate_items(): void
@@ -53,14 +40,10 @@ class ItemManagementTest extends TestCase
         $this->get(route('admin.items.index'))->assertOk();
         $this->get(route('admin.items.create'))
             ->assertOk()
-            ->assertSee('name="stock_quantity"', false)
-            ->assertSee('value="0"', false);
-        $response = $this->post(route('admin.items.store'), [
-            'name' => 'Foundation Book',
-            'category' => 'Clothing',
-            'description' => 'A printed learning book.',
-            'price' => 9500,
-        ])->assertRedirect();
+            ->assertSee('data-variant-builder', false);
+        $category = Category::factory()->create(['name' => 'Clothing']);
+        $this->post(route('admin.items.store'), $this->payload('Foundation Book', $category->id, ['price' => 9500]))
+            ->assertRedirect();
         $item = Item::query()->where('name', 'Foundation Book')->firstOrFail();
         $this->assertTrue($item->is_active);
         $this->assertSame('Clothing', $item->category);
@@ -69,20 +52,17 @@ class ItemManagementTest extends TestCase
         $this->get(route('admin.items.show', $item))
             ->assertOk()
             ->assertSee('Clothing')
-            ->assertSee('<strong>Available stock:</strong> 0', false)
+            ->assertSee('<td>0</td>', false)
             ->assertSee('9,500 MMK');
         $this->get(route('admin.items.edit', $item))
             ->assertOk()
-            ->assertSee('name="stock_quantity"', false)
-            ->assertSee('value="0"', false);
+            ->assertSee('data-variant-builder', false);
 
-        $this->patch(route('admin.items.update', $item), [
-            'name' => 'Updated Foundation Book',
-            'category' => 'Towels',
-            'description' => 'Updated description.',
+        $newCategory = Category::factory()->create(['name' => 'Towels']);
+        $this->patch(route('admin.items.update', $item), $this->payload('Updated Foundation Book', $newCategory->id, [
             'price' => 10000,
             'stock_quantity' => 12,
-        ])->assertRedirect(route('admin.items.show', $item));
+        ]))->assertRedirect(route('admin.items.show', $item));
         $this->assertSame('Updated Foundation Book', $item->fresh()->name);
         $this->assertSame('Towels', $item->fresh()->category);
         $this->assertSame(12, $item->fresh()->stock_quantity);
@@ -92,7 +72,8 @@ class ItemManagementTest extends TestCase
             ->assertSee('12');
         $this->get(route('admin.items.edit', $item))
             ->assertOk()
-            ->assertSee('value="12"', false);
+            ->assertSee('data-variant-builder', false)
+            ->assertSee('&quot;stock_quantity&quot;:12', false);
 
         $this->post(route('admin.items.activation', $item), ['is_active' => false])
             ->assertRedirect(route('admin.items.show', $item));
@@ -107,14 +88,11 @@ class ItemManagementTest extends TestCase
         $admin = $this->managementAccountWith(['items.create']);
         $this->actingAs($admin, 'management');
 
+        $category = Category::factory()->create();
         foreach ([-1, 1.5, 4294967296] as $stockQuantity) {
-            $this->post(route('admin.items.store'), [
-                'name' => 'Invalid stock item',
-                'category' => 'Materials',
-                'description' => 'Description',
-                'price' => 1000,
+            $this->post(route('admin.items.store'), $this->payload('Invalid stock item', $category->id, [
                 'stock_quantity' => $stockQuantity,
-            ])->assertSessionHasErrors('stock_quantity');
+            ]))->assertSessionHasErrors('variants.0.stock_quantity');
         }
     }
 
@@ -153,34 +131,21 @@ class ItemManagementTest extends TestCase
             ->assertSee('Searchable School Book')
             ->assertDontSee('Other Material');
 
-        $this->post(route('admin.items.store'), [
-            'name' => 'Illustrated Book',
-            'category' => 'Clothing',
-            'description' => 'A book with a cover image.',
-            'price' => 14500,
-            'image' => UploadedFile::fake()->image('cover.jpg')->size(5120),
-        ])->assertRedirect();
-
+        $category = Category::factory()->create();
+        $this->post(route('admin.items.store'), $this->payload('Illustrated Book', $category->id, [
+            'images' => [UploadedFile::fake()->image('cover.jpg')->size(5120)],
+        ]))->assertRedirect();
         $item = Item::query()->where('name', 'Illustrated Book')->firstOrFail();
         Storage::disk('public')->assertExists($item->image);
 
-        $this->post(route('admin.items.store'), [
-            'name' => 'Oversized Image Item',
-            'category' => 'Clothing',
-            'description' => 'This image exceeds the upload limit.',
-            'price' => 14500,
-            'image' => UploadedFile::fake()->image('oversized.jpg')->size(5121),
-        ])->assertSessionHasErrors([
-            'image' => 'Image must be 5 MB or smaller.',
+        $this->post(route('admin.items.store'), $this->payload('Oversized Image Item', $category->id, [
+            'images' => [UploadedFile::fake()->image('oversized.jpg')->size(5121)],
+        ]))->assertSessionHasErrors([
+            'variants.0.images.0' => 'Variant images must be 5 MB or smaller.',
         ]);
-
-        $this->post(route('admin.items.store'), [
-            'name' => 'Invalid Image Item',
-            'category' => 'Clothing',
-            'description' => 'This upload is not an image.',
-            'price' => 1000,
-            'image' => UploadedFile::fake()->create('not-image.txt', 10, 'text/plain'),
-        ])->assertSessionHasErrors('image');
+        $this->post(route('admin.items.store'), $this->payload('Invalid Image Item', $category->id, [
+            'images' => [UploadedFile::fake()->create('not-image.txt', 10, 'text/plain')],
+        ]))->assertSessionHasErrors('variants.0.images.0');
     }
 
     public function test_item_pages_use_public_image_urls_and_placeholder_for_missing_images(): void
@@ -189,18 +154,11 @@ class ItemManagementTest extends TestCase
         Storage::fake('public');
         Storage::disk('public')->put('items/available.jpg', 'image-content');
 
-        $available = Item::factory()->create([
-            'name' => 'Available image',
-            'image' => 'items/available.jpg',
-        ]);
-        $unavailable = Item::factory()->create([
-            'name' => 'Unavailable image',
-            'image' => 'items/missing.jpg',
-        ]);
-        $withoutImage = Item::factory()->create([
-            'name' => 'No image',
-            'image' => null,
-        ]);
+        $available = Item::factory()->create(['name' => 'Available image']);
+        $available->defaultVariant->images()->create(['image_path' => 'items/available.jpg']);
+        $unavailable = Item::factory()->create(['name' => 'Unavailable image']);
+        $unavailable->defaultVariant->images()->create(['image_path' => 'items/missing.jpg']);
+        $withoutImage = Item::factory()->create(['name' => 'No image']);
         $admin = $this->managementAccountWith(['items.view', 'items.update']);
         $this->actingAs($admin, 'management');
 
@@ -211,13 +169,11 @@ class ItemManagementTest extends TestCase
             ->assertSee('http://localhost:8000/storage/items/available.jpg', false)
             ->assertSee($placeholder, false);
 
-        $this->get(route('admin.items.show', $unavailable))
+        $this->get(route('admin.items.show', $available))
             ->assertOk()
-            ->assertSee($placeholder, false);
-
-        $this->get(route('admin.items.edit', $withoutImage))
-            ->assertOk()
-            ->assertSee($placeholder, false);
+            ->assertSee(Storage::disk('public')->url('items/available.jpg'), false);
+        $this->assertSame($placeholder, $unavailable->imageUrl());
+        $this->assertSame($placeholder, $withoutImage->imageUrl());
 
         $this->assertSame('Available image', $available->fresh()->name);
     }
@@ -226,44 +182,57 @@ class ItemManagementTest extends TestCase
     {
         Storage::fake('public');
         Storage::disk('public')->put('items/current.jpg', 'existing-image');
-        $item = Item::factory()->create(['image' => 'items/current.jpg']);
+        $item = Item::factory()->create();
+        $item->defaultVariant->images()->create(['image_path' => 'items/current.jpg']);
         $admin = $this->managementAccountWith(['items.view', 'items.create', 'items.update']);
         $this->actingAs($admin, 'management');
 
-        $attributes = [
-            'name' => $item->name,
-            'category' => $item->category,
-            'description' => $item->description,
+        $uri = route('admin.items.update', $item);
+        $payload = fn (array $variant = []): array => $this->payload($item->name, $item->category_id, [
             'price' => $item->price,
-        ];
-
-        $this->patch(route('admin.items.update', $item), $attributes)
-            ->assertRedirect(route('admin.items.show', $item));
+            'stock_quantity' => $item->stock_quantity,
+            ...$variant,
+        ]);
+        $this->patch($uri, $payload())->assertRedirect(route('admin.items.show', $item));
         $this->assertSame('items/current.jpg', $item->fresh()->image);
         Storage::disk('public')->assertExists('items/current.jpg');
 
-        $this->patch(route('admin.items.update', $item), [
-            ...$attributes,
-            'image' => UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain'),
-        ])->assertSessionHasErrors('image');
+        $this->patch($uri, $payload([
+            'replace_images' => true,
+            'images' => [UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain')],
+        ]))->assertSessionHasErrors('variants.0.images.0');
         $this->assertSame('items/current.jpg', $item->fresh()->image);
 
-        $this->patch(route('admin.items.update', $item), [
-            ...$attributes,
-            'image' => UploadedFile::fake()->image('replacement.jpg')->size(5120),
-        ])->assertRedirect(route('admin.items.show', $item));
+        $this->patch($uri, $payload([
+            'replace_images' => true,
+            'images' => [UploadedFile::fake()->image('replacement.jpg')->size(5120)],
+        ]))->assertRedirect(route('admin.items.show', $item));
         $acceptedImage = $item->fresh()->image;
         $this->assertNotSame('items/current.jpg', $acceptedImage);
         Storage::disk('public')->assertExists($acceptedImage);
 
-        $this->patch(route('admin.items.update', $item), [
-            ...$attributes,
-            'image' => UploadedFile::fake()->image('oversized.jpg')->size(5121),
-        ])->assertSessionHasErrors([
-            'image' => 'Image must be 5 MB or smaller.',
+        $this->patch($uri, $payload([
+            'replace_images' => true,
+            'images' => [UploadedFile::fake()->image('oversized.jpg')->size(5121)],
+        ]))->assertSessionHasErrors([
+            'variants.0.images.0' => 'Variant images must be 5 MB or smaller.',
         ]);
         $this->assertSame($acceptedImage, $item->fresh()->image);
         Storage::disk('public')->assertExists($acceptedImage);
+    }
+
+    private function payload(string $name, ?int $categoryId, array $variant = []): array
+    {
+        return [
+            'name' => $name,
+            'category_id' => $categoryId,
+            'variants' => [[
+                'price' => 1000,
+                'stock_quantity' => 0,
+                'is_default' => true,
+                ...$variant,
+            ]],
+        ];
     }
 
     /**

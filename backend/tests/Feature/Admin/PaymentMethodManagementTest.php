@@ -8,7 +8,9 @@ use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -27,27 +29,27 @@ class PaymentMethodManagementTest extends TestCase
         ]);
         $this->actingAs($admin, 'management');
 
+        Storage::fake('public');
         $this->get(route('admin.payment-methods.index'))->assertOk();
         $this->get(route('admin.payment-methods.create'))->assertOk();
         $this->post(route('admin.payment-methods.store'), [
-            'name' => 'KPay',
+            'provider_name' => 'KPay',
+            'logo' => UploadedFile::fake()->image('kpay.png'),
             'account_name' => 'DSF Foundation',
-            'account_number' => '0912345678',
-            'instructions' => 'Transfer the exact order total.',
+            'phone_number' => '0912345678',
         ])->assertRedirect();
-        $method = PaymentMethod::query()->where('account_number', '0912345678')->firstOrFail();
+        $method = PaymentMethod::query()->where('phone_number', '0912345678')->firstOrFail();
 
         $this->get(route('admin.payment-methods.show', $method))
             ->assertOk()
             ->assertSee('0912345678');
         $this->get(route('admin.payment-methods.edit', $method))->assertOk();
         $this->patch(route('admin.payment-methods.update', $method), [
-            'name' => 'KBZPay',
+            'provider_name' => 'KBZPay',
             'account_name' => 'Dhamma School Foundation',
-            'account_number' => '0998765432',
-            'instructions' => 'Transfer the exact amount and upload your slip.',
+            'phone_number' => '0998765432',
         ])->assertRedirect(route('admin.payment-methods.show', $method));
-        $this->assertSame('KBZPay', $method->fresh()->name);
+        $this->assertSame('KBZPay', $method->fresh()->provider_name);
 
         $this->post(route('admin.payment-methods.activation', $method), ['is_active' => false])
             ->assertRedirect(route('admin.payment-methods.show', $method));

@@ -15,11 +15,8 @@ class OrderCreationTest extends TestCase
     public function test_authenticated_user_creates_order_using_server_totals_and_item_snapshots(): void
     {
         $user = User::factory()->create();
-        $item = Item::factory()->create([
-            'name' => 'Original Name',
-            'price' => 12500,
-            'stock_quantity' => 3,
-        ]);
+        $item = Item::factory()->create(['name' => 'Original Name']);
+        $item->defaultVariant()->update(['price' => 12500, 'stock_quantity' => 3]);
         $this->actingAs($user, 'web');
 
         $response = $this->postJson('/api/orders', [
@@ -49,7 +46,8 @@ class OrderCreationTest extends TestCase
             'subtotal' => 25000,
         ]);
 
-        $item->update(['name' => 'Renamed', 'price' => 500]);
+        $item->update(['name' => 'Renamed']);
+        $item->defaultVariant()->update(['price' => 500]);
         $this->assertDatabaseHas('order_items', [
             'order_id' => $order->id,
             'item_name' => 'Original Name',
@@ -61,7 +59,8 @@ class OrderCreationTest extends TestCase
     public function test_order_creation_rejects_quantities_above_stock_without_decrementing_or_creating_orders(): void
     {
         $user = User::factory()->create();
-        $item = Item::factory()->create(['stock_quantity' => 1]);
+        $item = Item::factory()->create();
+        $item->defaultVariant()->update(['stock_quantity' => 1]);
         $this->actingAs($user, 'web');
 
         $this->postJson('/api/orders', [

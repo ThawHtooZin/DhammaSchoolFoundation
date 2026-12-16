@@ -8,6 +8,7 @@ import { mapSchoolRegisterErrors, submitSchoolRegister } from '../../services/sc
 import {
   createInitialRegisterRows,
   createInitialSchoolRegisterDraft,
+  removeRegisterRow,
   validateSchoolRegisterDraft,
 } from './schoolRegisterDraft.js'
 
@@ -35,6 +36,13 @@ export default function SchoolRegisterPage() {
     setRows((current) => typeof updater === 'function' ? updater(current) : updater)
     setDraft((current) => ({ ...current, idempotencyKey: createIdempotencyKey() }))
     setSubmitError('')
+  }
+
+  function handleRemoveRow(rowId) {
+    updateRows((current) => removeRegisterRow(current, rowId))
+    setErrors((current) => Object.fromEntries(
+      Object.entries(current).filter(([field]) => field !== 'rows' && !field.startsWith('rows.')),
+    ))
   }
 
   function handleContinue(event) {
@@ -106,6 +114,7 @@ export default function SchoolRegisterPage() {
             isSubmitting={isSubmitting}
             submitError={submitError}
             onRowsChange={updateRows}
+            onRemoveRow={handleRemoveRow}
             onSubmit={handleSubmit}
             onBack={() => {
               setStep('application')

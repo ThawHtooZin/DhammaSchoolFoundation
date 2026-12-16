@@ -27,7 +27,7 @@ class ItemDeactivationTest extends TestCase
             'password' => Hash::make('correct-horse-battery'),
         ]);
         $admin->assignRole($role);
-        $item = Item::factory()->create(['name' => 'Original Item', 'price' => 7200]);
+        $item = Item::factory()->create(['name' => 'Original Item']);
         $order = Order::factory()->for(User::factory()->create())->create();
         $line = OrderItem::factory()->for($order)->for($item)->create([
             'item_name' => 'Original Item',

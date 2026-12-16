@@ -1,4 +1,4 @@
-import { addRegisterRow, MAX_REGISTER_ROWS } from './schoolRegisterDraft.js'
+import { addRegisterRow, MAX_REGISTER_ROWS, MIN_REGISTER_ROWS } from './schoolRegisterDraft.js'
 
 const ROW_FIELDS = [
   ['className', 'အတန်း', 'text'],
@@ -17,6 +17,7 @@ export default function SchoolRegisterTable({
   isSubmitting = false,
   submitError = '',
   onRowsChange,
+  onRemoveRow,
   onBack,
   onSubmit,
 }) {
@@ -61,7 +62,21 @@ export default function SchoolRegisterTable({
             <tbody>
               {rows.map((row, index) => (
                 <tr key={row.id} className="h-20">
-                  <td className="border border-gray-700 px-2">{index + 1}</td>
+                  <td className="border border-gray-700 px-2">
+                    <div>{index + 1}</div>
+                    {rows.length > MIN_REGISTER_ROWS && (
+                      <button
+                        type="button"
+                        aria-label={`အတန်း ${index + 1} ဖယ်ရှားရန်`}
+                        title={`အတန်း ${index + 1} ဖယ်ရှားရန်`}
+                        disabled={isSubmitting}
+                        onClick={() => onRemoveRow(row.id)}
+                        className="mt-1 inline-grid size-8 place-items-center rounded text-lg text-red-700 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    )}
+                  </td>
                   {ROW_FIELDS.map(([field, label, type]) => {
                     const fieldError = errors[`rows.${index}.${field}`]
                     return (

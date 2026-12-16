@@ -35,7 +35,7 @@ class StoreSchoolRegisterRequest extends FormRequest
             'signatory_name' => ['required', 'string', 'max:255'],
             'signatory_role' => ['nullable', 'string', 'max:100'],
             'signature_image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
-            'rows' => ['required', 'array', 'min:3', 'max:100'],
+            'rows' => ['required', 'array', 'min:1', 'max:100'],
             'rows.*' => ['array'],
             'rows.*.class_name' => ['nullable', 'string', 'max:80'],
             'rows.*.male_student_count' => ['nullable', 'integer', 'min:0'],

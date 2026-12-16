@@ -78,7 +78,7 @@ const testimonials = [
         image: "/images/testimonials/12.webp",
         name: "အရှင်ဥတ္တမသာရ",
         role: "ဓမ္မစကူးလ်ဖောင်ဒေးရှင်း",
-        quote: "ခေတ်သစ်နည်းစနစ်တွေနဲ့ စီမံဖန်တီးထားတဲ့ ဓမ္မစကူးလ် သင်ခန်းစာတွေက မျိုးဆက်သစ်ကလေးငယ်တွေကို မိရိုးဖလာကိုးကွယ်မှု အစဉ်အလာကို တော်လှန်ကျော်လွှားပြီး ယုံကြည်ကျင့်သုံးမှု လမ်းဟောင်းမှန်ကို ရောာက်သွားအောင် ညွှန်ပြပေးနိုင်ပါလိမ့်မယ်။",
+        quote: "ခေတ်သစ်နည်းစနစ်တွေနဲ့ စီမံဖန်တီးထားတဲ့ ဓမ္မစကူးလ် သင်ခန်းစာတွေက မျိုးဆက်သစ်ကလေးငယ်တွေကို မိရိုးဖလာကိုးကွယ်မှု အစဉ်အလာကို တော်လှန်ကျော်လွှားပြီး ယုံကြည်ကျင့်သုံးမှု လမ်းဟောင်းမှန်ကို ရောက်သွားအောင် ညွှန်ပြပေးနိုင်ပါလိမ့်မယ်။",
     },
     {
         id: "13",
@@ -154,11 +154,11 @@ const TestimonialsSection = () => {
                                     className="testimonials-slide"
                                     aria-hidden={index !== activeIndex}
                                 >
-                                    <article className="flex min-h-64 flex-col overflow-hidden rounded-3xl border border-green-900/10 bg-white shadow-sm shadow-green-950/5 sm:min-h-72 sm:flex-row">
+                                    <article lang="my" className="flex min-h-64 flex-col overflow-hidden rounded-3xl border border-green-900/10 bg-white shadow-sm shadow-green-950/5 sm:min-h-72 sm:flex-row">
                                         <div className="flex flex-1 flex-col p-4 sm:p-6 lg:p-7">
                                             <span aria-hidden="true" className="font-serif text-5xl leading-none text-amber-500">“</span>
                                             <blockquote className="-mt-1 flex-1">
-                                                <p className="whitespace-pre-line font-myanmar text-base leading-8 text-slate-700 sm:text-lg sm:leading-9">
+                                                <p className="whitespace-pre-line font-testimonial-myanmar tracking-normal text-base leading-8 text-slate-700 sm:text-lg sm:leading-9">
                                                     {item.quote}
                                                 </p>
                                             </blockquote>
@@ -172,10 +172,10 @@ const TestimonialsSection = () => {
                                                 className="size-12 shrink-0 border-2 border-white object-cover object-top shadow-sm sm:aspect-square sm:h-auto sm:w-[calc(100%-10px)] sm:shrink-0 sm:self-center sm:border-0 sm:shadow-none"
                                             />
                                             <div className="min-w-0 sm:flex-1 sm:flex sm:flex-col sm:justify-center sm:px-3 sm:py-2 sm:text-center">
-                                                <h3 className="font-myanmar text-2xl leading-tight text-green-950">
+                                                <h3 className="font-testimonial-myanmar tracking-normal text-2xl leading-relaxed text-green-950">
                                                     {item.name}
                                                 </h3>
-                                                <p className="font-myanmar text-xl leading-tight text-slate-500 mt-2">
+                                                <p className="font-testimonial-myanmar tracking-normal text-xl leading-relaxed text-slate-500 mt-2">
                                                     {item.role}
                                                 </p>
                                             </div>

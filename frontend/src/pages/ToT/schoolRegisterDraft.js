@@ -1,6 +1,7 @@
 const MAX_SIGNATURE_BYTES = 5 * 1024 * 1024
 const ACCEPTED_SIGNATURE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 export const MAX_REGISTER_ROWS = 100
+export const MIN_REGISTER_ROWS = 1
 
 function createIdentifier() {
   if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID()
@@ -66,6 +67,11 @@ export function addRegisterRow(rows) {
     teacherTrainingStatus: '',
     remarks: '',
   }]
+}
+
+export function removeRegisterRow(rows, rowId) {
+  if (rows.length <= MIN_REGISTER_ROWS) return rows
+  return rows.filter((row) => row.id !== rowId)
 }
 
 export function validateSchoolRegisterDraft(draft) {

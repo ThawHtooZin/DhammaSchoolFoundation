@@ -55,8 +55,8 @@ class ApiResponseContractTest extends TestCase
                     'id',
                     'name',
                     'account_name',
-                    'account_number',
-                    'instructions',
+                    'phone_number',
+                    'available',
                 ]],
             ]);
 

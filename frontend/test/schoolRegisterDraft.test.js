@@ -5,6 +5,7 @@ import {
   createInitialRegisterRows,
   createInitialSchoolRegisterDraft,
   createIdempotencyKey,
+  removeRegisterRow,
   validateSchoolRegisterDraft,
 } from '../src/pages/ToT/schoolRegisterDraft.js'
 
@@ -55,6 +56,16 @@ test('required application fields and signature file are validated', () => {
   assert.deepEqual(validateSchoolRegisterDraft({ ...sampleDraft, village: '' }), {})
   const errors = validateSchoolRegisterDraft({ ...sampleDraft, schoolName: '', township: '', signatureFile: null })
   assert.deepEqual(Object.keys(errors), ['schoolName', 'township', 'signatureFile'])
+})
+
+test('register rows can be removed by ID down to one remaining row', () => {
+  const rows = createInitialRegisterRows()
+  const twoRows = removeRegisterRow(rows, rows[0].id)
+  const lastRow = removeRegisterRow(twoRows, rows[2].id)
+
+  assert.deepEqual(lastRow, [rows[1]])
+  assert.equal(rows.length, 3)
+  assert.equal(removeRegisterRow(lastRow, rows[1].id), lastRow)
 })
 
 test('submission idempotency key is a UUID', () => {

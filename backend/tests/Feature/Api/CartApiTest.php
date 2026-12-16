@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,12 +35,11 @@ class CartApiTest extends TestCase
         Storage::fake('public');
         Storage::disk('public')->put('items/cart-item.jpg', 'image-content');
         $user = User::factory()->create();
-        $item = Item::factory()->create([
-            'name' => 'Cart Item',
-            'category' => 'Books',
-            'price' => 12500,
-            'image' => 'items/cart-item.jpg',
-        ]);
+        $category = Category::factory()->create(['name' => 'Books']);
+        $item = Item::factory()->create(['name' => 'Cart Item', 'category_id' => $category->id]);
+        $variant = $item->defaultVariant()->firstOrFail();
+        $variant->update(['price' => 12500]);
+        $variant->images()->create(['image_path' => 'items/cart-item.jpg']);
         $this->actingAs($user, 'web');
 
         $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 2])
@@ -49,7 +49,7 @@ class CartApiTest extends TestCase
             ->assertJsonPath('data.items.0.subtotal', 25000)
             ->assertJsonPath('data.subtotal', 25000);
 
-        $item->update(['price' => 15000]);
+        $variant->update(['price' => 15000]);
 
         $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 3])
             ->assertOk()
@@ -67,7 +67,9 @@ class CartApiTest extends TestCase
     public function test_cart_add_and_update_reject_aggregate_quantities_above_current_stock(): void
     {
         $user = User::factory()->create();
-        $item = Item::factory()->create(['stock_quantity' => 3]);
+        $item = Item::factory()->create();
+        $variant = $item->defaultVariant()->firstOrFail();
+        $variant->update(['stock_quantity' => 3]);
         $this->actingAs($user, 'web');
 
         $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 2])
@@ -85,7 +87,7 @@ class CartApiTest extends TestCase
             ->assertJsonValidationErrors('quantity');
 
         $this->assertDatabaseHas('cart_items', [
-            'item_id' => $item->id,
+            'variant_id' => $variant->id,
             'quantity' => 3,
         ]);
     }
@@ -115,8 +117,8 @@ class CartApiTest extends TestCase
     public function test_cart_quantity_update_remove_clear_and_user_scoping(): void
     {
         $owner = User::factory()->create();
-        $other = User::factory()->create();
-        $item = Item::factory()->create(['price' => 4000]);
+        $item = Item::factory()->create();
+        $item->defaultVariant()->update(['price' => 4000]);
         $this->actingAs($owner, 'web');
         $this->postJson('/api/cart/items', ['item_id' => $item->id, 'quantity' => 2])->assertOk();
 
@@ -143,7 +145,8 @@ class CartApiTest extends TestCase
         $other = User::factory()->create();
         $item = Item::factory()->create();
         $cart = $owner->cart()->create();
-        $cart->cartItems()->create(['item_id' => $item->id, 'quantity' => 2]);
+        $variant = $item->defaultVariant()->firstOrFail();
+        $cart->cartItems()->create(['variant_id' => $variant->id, 'quantity' => 2]);
         $this->actingAs($other, 'web');
 
         $this->patchJson("/api/cart/items/{$item->id}", ['quantity' => 8])->assertNotFound();
@@ -151,7 +154,7 @@ class CartApiTest extends TestCase
 
         $this->assertDatabaseHas('cart_items', [
             'cart_id' => $cart->id,
-            'item_id' => $item->id,
+            'variant_id' => $variant->id,
             'quantity' => 2,
         ]);
     }

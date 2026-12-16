@@ -17,9 +17,12 @@ class OrderCancellationTest extends TestCase
     {
         $user = User::factory()->create();
         $order = Order::factory()->for($user)->create(['status' => OrderStatus::PendingPayment]);
-        $item = Item::factory()->create(['stock_quantity' => 4]);
+        $item = Item::factory()->create();
+        $variant = $item->defaultVariant()->firstOrFail();
+        $variant->update(['stock_quantity' => 4]);
         $order->orderItems()->create([
             'item_id' => $item->id,
+            'variant_id' => $variant->id,
             'item_name' => $item->name,
             'unit_price' => $item->price,
             'quantity' => 2,
@@ -39,9 +42,12 @@ class OrderCancellationTest extends TestCase
     {
         $user = User::factory()->create();
         $order = Order::factory()->for($user)->create(['status' => OrderStatus::PaymentSubmitted]);
-        $item = Item::factory()->create(['stock_quantity' => 1]);
+        $item = Item::factory()->create();
+        $variant = $item->defaultVariant()->firstOrFail();
+        $variant->update(['stock_quantity' => 1]);
         $order->orderItems()->create([
             'item_id' => $item->id,
+            'variant_id' => $variant->id,
             'item_name' => $item->name,
             'unit_price' => $item->price,
             'quantity' => 3,
@@ -70,9 +76,12 @@ class OrderCancellationTest extends TestCase
     {
         $user = User::factory()->create();
         $order = Order::factory()->for($user)->create(['status' => OrderStatus::PaymentRejected]);
-        $item = Item::factory()->create(['stock_quantity' => 2]);
+        $item = Item::factory()->create();
+        $variant = $item->defaultVariant()->firstOrFail();
+        $variant->update(['stock_quantity' => 2]);
         $order->orderItems()->create([
             'item_id' => $item->id,
+            'variant_id' => $variant->id,
             'item_name' => $item->name,
             'unit_price' => $item->price,
             'quantity' => 3,

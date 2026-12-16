@@ -14,7 +14,7 @@ class MediaLibraryController extends Controller
     public function grades(): AnonymousResourceCollection
     {
         $grades = Grade::query()->where('is_active', true)
-            ->withCount('songs')
+            ->withCount(['songs' => fn ($query) => $query->where('is_published', true)])
             ->orderBy('sort_order')->orderBy('name_en')->paginate(50);
 
         return GradeResource::collection($grades);
@@ -26,6 +26,7 @@ class MediaLibraryController extends Controller
 
         return SongTrackResource::collection(
             SongTrack::query()->where('collection', 'grade')->where('grade_id', $grade->id)
+                ->where('is_published', true)
                 ->orderBy('id')->paginate(100)
         );
     }
