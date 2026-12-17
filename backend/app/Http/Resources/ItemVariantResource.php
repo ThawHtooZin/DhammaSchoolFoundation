@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources;
 
+use App\Services\ProductImageOptimizationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class ItemVariantResource extends JsonResource
 {
@@ -16,11 +16,12 @@ class ItemVariantResource extends JsonResource
     public function toArray(Request $request): array
     {
         $item = $this->item;
+        $images = app(ProductImageOptimizationService::class);
         $buttonImages = [];
         foreach (($this->option_values ?? []) as $groupName => $valueName) {
             $path = data_get($item?->options, $groupName.'.'.$valueName.'.thumbnail_path');
             $path ??= $this->images->first()?->image_path;
-            $buttonImages[$groupName] = $path ? url(Storage::disk('public')->url($path)) : null;
+            $buttonImages[$groupName] = $images->urlFor($path, 'thumbnail');
         }
 
         return [

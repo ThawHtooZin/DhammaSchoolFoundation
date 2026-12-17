@@ -68,11 +68,10 @@ Route::get('/tot/lessons/{lesson}', [TotController::class, 'lesson'])
     ->whereNumber('lesson')
     ->name('api.tot.lessons.show');
 
-Route::post('/school-registers', [SchoolRegisterController::class, 'store'])
-    ->middleware('throttle:5,1')
-    ->name('api.school-registers.store');
-
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/school-registers', [SchoolRegisterController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('api.school-registers.store');
     Route::get('/user', [AuthController::class, 'currentUser']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');

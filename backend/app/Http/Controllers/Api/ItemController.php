@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ItemResource;
 use App\Models\Item;
+use App\Services\ProductImageOptimizationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class ItemController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ProductImageOptimizationService $images)
     {
         $perPage = $request->query('per_page', 15);
 
@@ -28,13 +29,17 @@ class ItemController extends Controller
             ->paginate((int) $perPage)
             ->withQueryString();
 
+        $images->primeItems($items->getCollection());
+
         return ItemResource::collection($items);
     }
 
-    public function show(Item $item): ItemResource
+    public function show(Item $item, ProductImageOptimizationService $images): ItemResource
     {
         $item->load(['categoryRecord', 'defaultVariant.images', 'variants.item', 'variants.images']);
         abort_unless($item->is_active && ($item->categoryRecord?->is_active ?? true) && $item->variants->contains(fn ($variant) => $variant->is_active && $variant->stock_quantity > 0), 404);
+
+        $images->primeItems([$item]);
 
         return new ItemResource($item);
     }

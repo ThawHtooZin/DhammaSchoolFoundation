@@ -18,17 +18,25 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\PaymentSlipController;
+use App\Http\Controllers\Admin\ProductImageOptimizationController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolRegisterController;
 use App\Http\Controllers\Admin\TotGradeController;
 use App\Http\Controllers\Admin\TotLessonController;
 use App\Http\Controllers\Api\DonationSlipPreviewController;
 use App\Http\Controllers\DonationCertificateController;
+use App\Http\Controllers\ProductImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/product-images/{sourceHash}/{variant}-{fileHash}.webp', ProductImageController::class)
+    ->where(['sourceHash' => '[a-f0-9]{64}', 'fileHash' => '[a-f0-9]{64}'])
+    ->whereIn('variant', ['thumbnail', 'display', 'zoom'])
+    ->withoutMiddleware('web')
+    ->name('product-images.show');
 
 Route::get('/certificates/donations/{certificate}', [DonationCertificateController::class, 'show'])
     ->middleware('signed')->name('certificates.donations.show');
@@ -150,6 +158,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/items', [ItemController::class, 'index'])
             ->middleware('permission:items.view')
             ->name('items.index');
+        Route::post('/items/optimize-images', [ProductImageOptimizationController::class, 'store'])
+            ->middleware('permission:items.update')
+            ->name('items.optimize-images');
         Route::get('/items/create', [ItemController::class, 'create'])
             ->middleware('permission:items.create')
             ->name('items.create');

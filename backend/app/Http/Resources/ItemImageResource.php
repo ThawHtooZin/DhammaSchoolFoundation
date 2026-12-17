@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources;
 
+use App\Services\ProductImageOptimizationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class ItemImageResource extends JsonResource
 {
@@ -15,9 +15,13 @@ class ItemImageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $urls = app(ProductImageOptimizationService::class)->urls($this->image_path);
+
         return [
             'id' => $this->id,
-            'image_url' => url(Storage::disk('public')->url($this->image_path)),
+            'image_url' => $urls['display_url'],
+            'thumbnail_url' => $urls['thumbnail_url'],
+            'zoom_url' => $urls['zoom_url'],
             'alt_text' => $this->alt_text,
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\CartItem;
 use App\Models\Item;
+use App\Services\ProductImageOptimizationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +20,7 @@ class CartItemResource extends JsonResource
         $item = $variant->getRelation('item');
         $quantity = (int) $cartItem->getAttribute('quantity');
         $price = (int) $variant->getAttribute('price');
+        $imagePath = $variant->images->first()?->image_path;
 
         return [
             'cart_item_id' => $cartItem->getKey(),
@@ -28,8 +30,8 @@ class CartItemResource extends JsonResource
             'name' => $item->getAttribute('name'),
             'category' => $item->getAttribute('category'),
             'category_name_mm' => $item->category_name_mm,
-            'image_url' => $variant->images->first() && Storage::disk('public')->exists($variant->images->first()->image_path)
-                ? url(Storage::disk('public')->url($variant->images->first()->image_path))
+            'image_url' => $imagePath && Storage::disk('public')->exists($imagePath)
+                ? app(ProductImageOptimizationService::class)->urlFor($imagePath, 'thumbnail')
                 : asset('images/item-placeholder.svg'),
             'is_active' => (bool) $item->getAttribute('is_active') && ($item->categoryRecord?->is_active ?? true) && ! $item->trashed() && (bool) $variant->is_active,
             'max_stock' => max(0, (int) $variant->stock_quantity),

@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class ItemVariantCatalogService
 {
+    public function __construct(private ProductImageOptimizationService $images) {}
+
     /** @param array<int, array{name: string, values: array<int, array{name: string, thumbnail?: UploadedFile|null}>}> $groups
      * @param  array<int, array{option_values: array<string, string>, price: int, stock_quantity: int, is_default: bool, is_active?: bool, images?: array<int, UploadedFile>, keep_image_ids?: array<int, int>}>  $variants
      */
@@ -73,6 +75,9 @@ class ItemVariantCatalogService
                 $thumbnail = $value['thumbnail'] ?? null;
                 $thumbnailPath = $thumbnail?->store('items/options', 'public')
                     ?? ($item->options[$groupName][$valueName]['thumbnail_path'] ?? null);
+                if ($thumbnail && $thumbnailPath) {
+                    $this->images->queueAfterCommit($thumbnailPath);
+                }
                 $options[$groupName][$valueName] = ['thumbnail_path' => $thumbnailPath];
             }
         }
@@ -125,6 +130,7 @@ class ItemVariantCatalogService
                 $path = $image->store('items/variants', 'public');
                 if ($path) {
                     $variant->images()->create(['image_path' => $path, 'alt_text' => $item->name]);
+                    $this->images->queueAfterCommit($path);
                 }
             }
         }

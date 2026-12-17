@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ProductImageOptimizationService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +64,10 @@ class Item extends Model
 
     public function getImageAttribute(): ?string
     {
+        if ($this->defaultVariant?->relationLoaded('images')) {
+            return $this->defaultVariant->images->first()?->image_path;
+        }
+
         return $this->defaultVariant?->images()->orderBy('id')->value('image_path');
     }
 
@@ -80,7 +85,7 @@ class Item extends Model
     {
         $image = $this->image;
         if ($image && Storage::disk('public')->exists($image)) {
-            return url(Storage::disk('public')->url($image));
+            return app(ProductImageOptimizationService::class)->urlFor($image, 'display');
         }
 
         return asset('images/item-placeholder.svg');

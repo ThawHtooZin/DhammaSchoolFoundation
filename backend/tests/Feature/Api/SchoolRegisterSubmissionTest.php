@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -13,8 +14,17 @@ class SchoolRegisterSubmissionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_visitor_can_submit_a_register_with_a_private_signature_and_ordered_rows(): void
+    public function test_guests_receive_401_without_creating_a_register(): void
     {
+        $this->postJson('/api/school-registers')
+            ->assertUnauthorized();
+
+        $this->assertDatabaseCount('school_register_submissions', 0);
+    }
+
+    public function test_signed_in_user_can_submit_a_register_with_a_private_signature_and_ordered_rows(): void
+    {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         $key = (string) Str::uuid();
         $response = $this->post('/api/school-registers', $this->submissionPayload(), [
@@ -50,8 +60,9 @@ class SchoolRegisterSubmissionTest extends TestCase
         $this->patchJson("/api/school-registers/{$submissionId}", [])->assertNotFound();
     }
 
-    public function test_visitor_can_submit_a_register_with_one_class(): void
+    public function test_signed_in_user_can_submit_a_register_with_one_class(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         $payload = $this->submissionPayload();
         $payload['class_count'] = '1';
@@ -72,6 +83,7 @@ class SchoolRegisterSubmissionTest extends TestCase
 
     public function test_register_without_class_rows_returns_422(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         $payload = $this->submissionPayload();
         $payload['rows'] = [];
@@ -86,6 +98,7 @@ class SchoolRegisterSubmissionTest extends TestCase
 
     public function test_identical_retry_returns_the_original_receipt_without_creating_a_duplicate(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         $key = (string) Str::uuid();
         $payload = $this->submissionPayload();
@@ -107,6 +120,7 @@ class SchoolRegisterSubmissionTest extends TestCase
 
     public function test_database_failure_rolls_back_rows_and_removes_the_stored_signature(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         DB::statement("CREATE TRIGGER reject_school_register_row BEFORE INSERT ON school_register_rows BEGIN SELECT RAISE(ABORT, 'forced row failure'); END");
 
@@ -120,8 +134,9 @@ class SchoolRegisterSubmissionTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
-    public function test_public_submission_endpoint_is_rate_limited(): void
+    public function test_signed_in_submissions_are_rate_limited(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->post('/api/school-registers', $this->submissionPayload(), [
@@ -138,6 +153,7 @@ class SchoolRegisterSubmissionTest extends TestCase
 
     public function test_reusing_a_key_with_changed_content_returns_a_conflict(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         $key = (string) Str::uuid();
         $payload = $this->submissionPayload();
@@ -150,6 +166,7 @@ class SchoolRegisterSubmissionTest extends TestCase
 
     public function test_invalid_submission_is_rejected_without_creating_a_record(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         $payload = $this->submissionPayload();
         $payload['school_name'] = '';
@@ -164,6 +181,7 @@ class SchoolRegisterSubmissionTest extends TestCase
 
     public function test_village_is_optional_for_school_registration(): void
     {
+        $this->actingAs(User::factory()->create(), 'web');
         Storage::fake('local');
         $payload = $this->submissionPayload();
         unset($payload['village']);

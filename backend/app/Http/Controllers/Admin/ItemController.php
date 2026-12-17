@@ -9,7 +9,9 @@ use App\Http\Requests\Admin\UpdateItemStatusRequest;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\ProductImageOptimization;
 use App\Services\ItemVariantCatalogService;
+use App\Services\ProductImageOptimizationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,7 @@ use Illuminate\View\View;
 
 class ItemController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ProductImageOptimizationService $images): View
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
@@ -32,8 +34,13 @@ class ItemController extends Controller
             ->withQueryString();
 
         $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get();
+        $images->primeItems($items->getCollection());
+        $imageBatch = $images->latestBatch();
+        $failedImages = ProductImageOptimization::query()->where('status', 'failed')
+            ->orderByDesc('updated_at')->limit(5)->get();
+        $failedImageCount = ProductImageOptimization::query()->where('status', 'failed')->count();
 
-        return view('admin.items.index', compact('items', 'filters', 'categories'));
+        return view('admin.items.index', compact('items', 'filters', 'categories', 'imageBatch', 'failedImages', 'failedImageCount'));
     }
 
     public function create(): View
