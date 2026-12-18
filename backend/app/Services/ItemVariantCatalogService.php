@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class ItemVariantCatalogService
 {
@@ -95,13 +96,14 @@ class ItemVariantCatalogService
         }
 
         $options = [];
-        foreach ($groups as $group) {
+        foreach ($groups as $groupIndex => $group) {
             $groupName = trim($group['name']);
-            foreach ($group['values'] as $value) {
+            foreach ($group['values'] as $valueIndex => $value) {
                 $valueName = trim($value['name']);
                 $thumbnail = $value['thumbnail'] ?? null;
-                $thumbnailPath = $thumbnail?->store('items/options', 'public')
-                    ?? ($item->options[$groupName][$valueName]['thumbnail_path'] ?? null);
+                $thumbnailPath = $thumbnail
+                    ? $this->storeImage($thumbnail, 'items/options', "option_groups.{$groupIndex}.values.{$valueIndex}.thumbnail")
+                    : ($item->options[$groupName][$valueName]['thumbnail_path'] ?? null);
                 if ($thumbnail && $thumbnailPath) {
                     $this->images->registerAfterCommit($thumbnailPath);
                 }
@@ -115,7 +117,7 @@ class ItemVariantCatalogService
         $newThumbnailPaths = collect($options)->flatMap(fn (array $values) => collect($values)->pluck('thumbnail_path'))->filter()->all();
         $oldThumbnailPaths = collect($previousOptions)->flatMap(fn (array $values) => collect($values)->pluck('thumbnail_path'))->filter()->unique();
         foreach ($oldThumbnailPaths->diff($newThumbnailPaths) as $oldPath) {
-            Storage::disk('public')->delete($oldPath);
+            $this->deleteImageAfterCommit($oldPath);
         }
 
         $defaults = collect($variants)->filter(fn (array $variant): bool => (bool) ($variant['is_default'] ?? false));
@@ -149,7 +151,7 @@ class ItemVariantCatalogService
                 $keepIds = array_map('intval', $data['keep_image_ids'] ?? []);
                 $removed = $variant->images()->whereNotIn('id', $keepIds)->get();
                 foreach ($removed as $image) {
-                    Storage::disk('public')->delete($image->image_path);
+                    $this->deleteImageAfterCommit($image->image_path);
                     $image->delete();
                 }
             }
@@ -161,15 +163,13 @@ class ItemVariantCatalogService
             }
             $nextPosition = ((int) ($variant->images()->max('sort_order') ?? -1)) + 1;
             foreach ($data['images'] ?? [] as $uploadIndex => $image) {
-                $path = $image->store('items/variants', 'public');
-                if ($path) {
-                    $variant->images()->create([
-                        'image_path' => $path,
-                        'alt_text' => $item->name,
-                        'sort_order' => $positions["upload:{$uploadIndex}"] ?? $nextPosition++,
-                    ]);
-                    $this->images->registerAfterCommit($path);
-                }
+                $path = $this->storeImage($image, 'items/variants', "variants.{$index}.images.{$uploadIndex}");
+                $variant->images()->create([
+                    'image_path' => $path,
+                    'alt_text' => $item->name,
+                    'sort_order' => $positions["upload:{$uploadIndex}"] ?? $nextPosition++,
+                ]);
+                $this->images->registerAfterCommit($path);
             }
         }
 
@@ -181,7 +181,7 @@ class ItemVariantCatalogService
                 continue;
             }
             foreach ($variant->images as $image) {
-                Storage::disk('public')->delete($image->image_path);
+                $this->deleteImageAfterCommit($image->image_path);
             }
             $variant->delete();
         }
@@ -190,5 +190,30 @@ class ItemVariantCatalogService
             $item->variants()->update(['is_default' => false]);
             $item->variants()->where('option_signature', $defaultSignature)->update(['is_default' => true]);
         });
+    }
+
+    private function storeImage(UploadedFile $image, string $directory, string $field): string
+    {
+        try {
+            $path = $image->store($directory, 'public');
+        } catch (Throwable $exception) {
+            report($exception);
+            $path = false;
+        }
+
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages([
+                $field => 'The server could not save this image. Check the public storage permissions and available disk space, then try again.',
+            ]);
+        }
+
+        DB::afterRollBack(fn () => Storage::disk('public')->delete($path));
+
+        return $path;
+    }
+
+    private function deleteImageAfterCommit(string $path): void
+    {
+        DB::afterCommit(fn () => Storage::disk('public')->delete($path));
     }
 }

@@ -12,6 +12,19 @@ function initializeVariantBuilder(root) {
     const existingVariants = JSON.parse(root.dataset.variants || '[]')
     const drafts = new Map()
     const galleries = new Map()
+    const galleryUploads = new WeakMap()
+    const supportsFormDataEvent = 'FormDataEvent' in window
+    const form = root.closest('form')
+
+    if (supportsFormDataEvent) form?.addEventListener('formdata', (event) => {
+        root.querySelectorAll('[data-gallery]').forEach((gallery) => {
+            const input = gallery.querySelector('[data-gallery-upload]')
+            event.formData.delete(input.name)
+            for (const entry of galleryUploads.get(gallery) || []) {
+                event.formData.append(input.name, entry.file, entry.file.name)
+            }
+        })
+    })
 
     function renderGroups() {
         groupsList.innerHTML = groups.map((group, groupIndex) => `
@@ -21,13 +34,16 @@ function initializeVariantBuilder(root) {
                     <input class="form-control" id="group-name-${groupIndex}" name="option_groups[${groupIndex}][name]" value="${escapeHtml(group.name)}" placeholder="Option name, e.g. Grade" required data-group-name>
                     <button type="button" class="button button-danger" data-remove-group="${groupIndex}">Remove group</button>
                 </div>
-                <div data-values>
+        <div data-values>
                     ${(group.values || []).map((value, valueIndex) => `
                         <div class="variant-value" data-value="${valueIndex}">
                             <label class="sr-only" for="group-${groupIndex}-value-${valueIndex}">Option value</label>
                             <input class="form-control" id="group-${groupIndex}-value-${valueIndex}" name="option_groups[${groupIndex}][values][${valueIndex}][name]" value="${escapeHtml(value.name)}" placeholder="Value, e.g. G1" required data-value-name>
-                            <input type="file" accept="image/*" name="option_groups[${groupIndex}][values][${valueIndex}][thumbnail]" aria-label="Optional image for ${escapeHtml(value.name || 'option value')}" data-value-thumbnail>
-                            ${value.thumbnail_path ? `<span class="text-muted">Image saved</span>` : ''}
+                            <details class="option-button-image">
+                                <summary>Optional button image${value.thumbnail_path ? ' · Saved' : ''}</summary>
+                                <small>For the option selector only. Add product photos in the variant gallery below.</small>
+                                <input type="file" accept="image/*" name="option_groups[${groupIndex}][values][${valueIndex}][thumbnail]" aria-label="Optional option-button image for ${escapeHtml(value.name || 'option value')}" data-value-thumbnail>
+                            </details>
                             <button type="button" class="button" data-remove-value="${groupIndex}:${valueIndex}">Remove</button>
                         </div>`).join('')}
                 </div>
@@ -103,10 +119,10 @@ function initializeVariantBuilder(root) {
         gallery.className = 'form-field full'
         gallery.dataset.gallery = ''
         gallery.innerHTML = `
-            <span>Gallery images</span>
+            <span>Product gallery photos</span>
             <input type="hidden" data-replace-images value="1">
             <div class="variant-image-list" data-gallery-list></div>
-            <input class="form-control" type="file" accept="image/*" multiple data-gallery-upload aria-label="Upload gallery images">
+            <label class="form-field"><span>Add product photos</span><input class="form-control" type="file" accept="image/*" multiple data-gallery-upload></label>
             <small>Use the arrows to change image order. The first image is the cover. Removals take effect when you save.</small>
             <small data-gallery-status role="status"></small>`
         const list = gallery.querySelector('[data-gallery-list]')
@@ -114,6 +130,7 @@ function initializeVariantBuilder(root) {
         const status = gallery.querySelector('[data-gallery-status]')
         const entries = images.map((image) => ({ id: image.id, url: image.url }))
         const uploads = []
+        galleryUploads.set(gallery, uploads)
         let variantIndex = index
 
         function render() {
@@ -122,21 +139,15 @@ function initializeVariantBuilder(root) {
                 const field = `variants[${variantIndex}]`
                 return `
                     <div class="variant-image-chip">
-                        <img src="${escapeHtml(entry.url)}" alt="">
-                        <span>${position === 0 ? 'Cover' : `Image ${position + 1}`}</span>
+                        ${entry.url ? `<img src="${escapeHtml(entry.url)}" alt="">` : ''}
+                        <span>${position === 0 ? 'Cover' : `Image ${position + 1}`}${entry.file ? ` · New · ${escapeHtml(entry.file.name)}` : ''}</span>
                         <input type="hidden" name="${field}[image_order][]" value="${token}">
                         ${entry.id ? `<input type="hidden" name="${field}[keep_image_ids][]" value="${entry.id}">` : ''}
                         <button type="button" class="button" data-move="-1" aria-label="Move image ${position + 1} earlier" ${position === 0 ? 'disabled' : ''}>↑</button>
                         <button type="button" class="button" data-move="1" aria-label="Move image ${position + 1} later" ${position === entries.length - 1 ? 'disabled' : ''}>↓</button>
-                        <button type="button" class="button" data-remove-image aria-label="Remove image ${position + 1}">Remove</button>
+                        <button type="button" class="button" data-remove-image aria-label="Remove image ${position + 1}" ${entry.file && !supportsFormDataEvent ? 'disabled title="Choose a new selection to replace pending photos"' : ''}>Remove</button>
                     </div>`
             }).join('')
-        }
-
-        function syncUploads() {
-            const transfer = new DataTransfer()
-            uploads.forEach((entry) => transfer.items.add(entry.file))
-            upload.files = transfer.files
         }
 
         gallery.setVariantIndex = (newIndex) => {
@@ -148,14 +159,28 @@ function initializeVariantBuilder(root) {
 
         upload.addEventListener('change', () => {
             const selected = Array.from(upload.files)
+            if (!selected.length) return
+            if (!supportsFormDataEvent) {
+                uploads.forEach((entry) => { if (entry.url) URL.revokeObjectURL(entry.url) })
+                uploads.length = 0
+                for (let i = entries.length - 1; i >= 0; i--) {
+                    if (entries[i].file) entries.splice(i, 1)
+                }
+                if (selected.length > 20) {
+                    upload.value = ''
+                    status.textContent = 'Choose up to 20 photos at a time.'
+                    render()
+                    return
+                }
+            }
             const available = Math.max(0, 20 - uploads.length)
             selected.slice(0, available).forEach((file) => {
-                const entry = { file, url: URL.createObjectURL(file) }
+                const entry = { file, url: typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null }
                 uploads.push(entry)
                 entries.push(entry)
             })
+            if (supportsFormDataEvent) upload.value = ''
             status.textContent = selected.length > available ? 'You can upload up to 20 images at a time.' : ''
-            syncUploads()
             render()
         })
 
@@ -168,8 +193,7 @@ function initializeVariantBuilder(root) {
                 const [entry] = entries.splice(position, 1)
                 if (!entry.id) {
                     uploads.splice(uploads.indexOf(entry), 1)
-                    URL.revokeObjectURL(entry.url)
-                    syncUploads()
+                    if (entry.url) URL.revokeObjectURL(entry.url)
                 }
                 render()
                 return

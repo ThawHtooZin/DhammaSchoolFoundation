@@ -92,11 +92,13 @@
     .variant-groups { display:grid; gap:12px; margin:16px 0 24px; }
     .variant-group,.variant-row { border:1px solid #e2e7e3; border-radius:9px; background:#fff; }
     .variant-group { padding:14px; }
-    .variant-group-top,.variant-value { display:flex; align-items:center; gap:10px; }
+    .variant-group-top,.variant-value { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
     .variant-group-top .form-control { max-width:340px; }
     .variant-value { margin-top:10px; }
     .variant-value .form-control { max-width:300px; }
     .variant-value input[type=file] { max-width:260px; }
+    .option-button-image summary { cursor:pointer; color:#4b5563; font-size:12px; }
+    .option-button-image small { display:block; color:#6b7280; }
     .variant-combinations-heading { border-top:1px solid #e5e7eb; padding-top:18px; }
     .variant-combinations { display:grid; gap:10px; margin-top:12px; }
     .variant-row summary { cursor:pointer; padding:13px 16px; font-weight:650; }

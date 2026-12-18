@@ -17,6 +17,25 @@ class ItemManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_gallery_upload_failure_is_reported_and_keeps_existing_images(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('items', 'blocked directory');
+        Storage::disk('public')->put('existing.jpg', 'existing image');
+        $item = Item::factory()->create();
+        $image = $item->defaultVariant->images()->create(['image_path' => 'existing.jpg']);
+        $admin = $this->managementAccountWith(['items.update']);
+
+        $this->actingAs($admin, 'management')
+            ->patch(route('admin.items.update', $item), $this->payload($item->name, $item->category_id, [
+                'replace_images' => true,
+                'images' => [UploadedFile::fake()->image('back.webp')],
+            ]))->assertSessionHasErrors('variants.0.images.0');
+
+        $this->assertModelExists($image);
+        Storage::disk('public')->assertExists('existing.jpg');
+    }
+
     public function test_variant_gallery_order_is_saved_for_existing_and_uploaded_images(): void
     {
         Storage::fake('public');
