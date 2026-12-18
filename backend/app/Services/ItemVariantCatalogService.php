@@ -67,6 +67,33 @@ class ItemVariantCatalogService
             throw ValidationException::withMessages(['variants' => 'The variants must contain every unique option combination exactly once.']);
         }
 
+        if (collect($variants)->contains(fn (array $variant): bool => array_key_exists('image_order', $variant))) {
+            $savedVariants = $item->variants()->with('images')->get()->keyBy('option_signature');
+            foreach ($variants as $index => $variant) {
+                if (! array_key_exists('image_order', $variant)) {
+                    continue;
+                }
+
+                $signature = $canonicalSignature($variant['option_values'] ?? []);
+                $savedIds = $savedVariants->get($signature)?->images->pluck('id')->all() ?? [];
+                $keepIds = array_map('intval', $variant['keep_image_ids'] ?? []);
+                $expectedOrder = array_map(fn (int $id): string => "existing:{$id}", $keepIds);
+                foreach (array_keys($variant['images'] ?? []) as $uploadIndex) {
+                    $expectedOrder[] = "upload:{$uploadIndex}";
+                }
+                $submittedOrder = $variant['image_order'];
+                sort($expectedOrder, SORT_STRING);
+                sort($submittedOrder, SORT_STRING);
+
+                if (! ($variant['replace_images'] ?? false)
+                    || array_diff($keepIds, $savedIds)
+                    || count($keepIds) !== count(array_unique($keepIds))
+                    || $submittedOrder !== $expectedOrder) {
+                    throw ValidationException::withMessages(["variants.{$index}.image_order" => 'The gallery order is invalid. Please refresh and try again.']);
+                }
+            }
+        }
+
         $options = [];
         foreach ($groups as $group) {
             $groupName = trim($group['name']);
@@ -126,10 +153,21 @@ class ItemVariantCatalogService
                     $image->delete();
                 }
             }
-            foreach ($data['images'] ?? [] as $image) {
+            $positions = isset($data['image_order']) ? array_flip($data['image_order']) : null;
+            if ($positions !== null) {
+                foreach ($data['keep_image_ids'] ?? [] as $id) {
+                    $variant->images()->whereKey($id)->update(['sort_order' => $positions["existing:{$id}"]]);
+                }
+            }
+            $nextPosition = ((int) ($variant->images()->max('sort_order') ?? -1)) + 1;
+            foreach ($data['images'] ?? [] as $uploadIndex => $image) {
                 $path = $image->store('items/variants', 'public');
                 if ($path) {
-                    $variant->images()->create(['image_path' => $path, 'alt_text' => $item->name]);
+                    $variant->images()->create([
+                        'image_path' => $path,
+                        'alt_text' => $item->name,
+                        'sort_order' => $positions["upload:{$uploadIndex}"] ?? $nextPosition++,
+                    ]);
                     $this->images->registerAfterCommit($path);
                 }
             }

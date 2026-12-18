@@ -32,6 +32,8 @@ class UpdateItemRequest extends FormRequest
             'variants.*.images.*' => ['image', 'max:5120'],
             'variants.*.keep_image_ids' => ['nullable', 'array'],
             'variants.*.keep_image_ids.*' => ['integer'],
+            'variants.*.image_order' => ['sometimes', 'array'],
+            'variants.*.image_order.*' => ['string', 'max:40'],
         ];
     }
 

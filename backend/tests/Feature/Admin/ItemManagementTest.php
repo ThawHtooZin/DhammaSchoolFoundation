@@ -17,6 +17,48 @@ class ItemManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_variant_gallery_order_is_saved_for_existing_and_uploaded_images(): void
+    {
+        Storage::fake('public');
+        $item = Item::factory()->create();
+        $variant = $item->defaultVariant;
+        $first = $variant->images()->create(['image_path' => 'items/first.jpg']);
+        $second = $variant->images()->create(['image_path' => 'items/second.jpg']);
+        $admin = $this->managementAccountWith(['items.update']);
+
+        $this->actingAs($admin, 'management')
+            ->patch(route('admin.items.update', $item), $this->payload($item->name, $item->category_id, [
+                'replace_images' => true,
+                'keep_image_ids' => [$first->id, $second->id],
+                'images' => [UploadedFile::fake()->image('new.jpg')],
+                'image_order' => ['upload:0', 'existing:'.$second->id, 'existing:'.$first->id],
+            ]))->assertRedirect(route('admin.items.show', $item));
+
+        $images = $variant->images()->get();
+        $this->assertCount(3, $images);
+        $this->assertSame([$second->id, $first->id], $images->skip(1)->pluck('id')->all());
+        $this->assertSame([0, 1, 2], $images->pluck('sort_order')->all());
+    }
+
+    public function test_invalid_gallery_order_leaves_existing_images_untouched(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('items/first.jpg', 'image');
+        $item = Item::factory()->create();
+        $image = $item->defaultVariant->images()->create(['image_path' => 'items/first.jpg']);
+        $admin = $this->managementAccountWith(['items.update']);
+
+        $this->actingAs($admin, 'management')
+            ->patch(route('admin.items.update', $item), $this->payload($item->name, $item->category_id, [
+                'replace_images' => true,
+                'keep_image_ids' => [$image->id],
+                'image_order' => ['existing:999999'],
+            ]))->assertSessionHasErrors('variants.0.image_order');
+
+        $this->assertModelExists($image);
+        Storage::disk('public')->assertExists('items/first.jpg');
+    }
+
     public function test_edit_page_renders_saved_default_variant_and_gallery_without_javascript(): void
     {
         $admin = $this->managementAccountWith(['items.update']);

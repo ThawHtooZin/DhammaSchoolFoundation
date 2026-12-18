@@ -102,8 +102,10 @@
     .variant-row summary { cursor:pointer; padding:13px 16px; font-weight:650; }
     .variant-row-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; border-top:1px solid #eef0ef; padding:16px; }
     .variant-row-body .full { grid-column:1/-1; }
-    .variant-image-list { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
-    .variant-image-chip { display:flex; align-items:center; gap:7px; border:1px solid #e5e7eb; border-radius:7px; padding:5px; font-size:11px; }
-    .variant-image-chip img { width:40px; height:40px; object-fit:cover; border-radius:4px; }
+    .variant-image-list { display:grid; gap:8px; margin:8px 0; }
+    .variant-image-chip { display:flex; flex-wrap:wrap; align-items:center; gap:7px; border:1px solid #e5e7eb; border-radius:7px; padding:7px; font-size:12px; }
+    .variant-image-chip img { width:56px; height:56px; object-fit:cover; border-radius:4px; }
+    .variant-image-chip span { flex:1; }
+    .variant-image-chip button:disabled { opacity:.4; cursor:not-allowed; }
     .variant-builder button:focus-visible,.variant-builder input:focus-visible { outline:2px solid #126b36; outline-offset:2px; }
 </style>

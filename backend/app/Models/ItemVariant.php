@@ -31,7 +31,7 @@ class ItemVariant extends Model
 
     public function images(): HasMany
     {
-        return $this->hasMany(ItemImage::class, 'variant_id')->orderBy('id');
+        return $this->hasMany(ItemImage::class, 'variant_id')->orderBy('sort_order')->orderBy('id');
     }
 
     public function cartItems(): HasMany

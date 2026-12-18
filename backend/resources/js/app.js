@@ -10,6 +10,8 @@ function initializeVariantBuilder(root) {
     const countLabel = root.querySelector('[data-variant-count]')
     let groups = JSON.parse(root.dataset.groups || '[]')
     const existingVariants = JSON.parse(root.dataset.variants || '[]')
+    const drafts = new Map()
+    const galleries = new Map()
 
     function renderGroups() {
         groupsList.innerHTML = groups.map((group, groupIndex) => `
@@ -32,6 +34,15 @@ function initializeVariantBuilder(root) {
                 <button type="button" class="button mt-3" data-add-value="${groupIndex}">Add value</button>
             </section>`).join('')
 
+        groupsList.querySelectorAll('[data-group]').forEach((section, groupIndex) => {
+            section.querySelectorAll('[data-value-thumbnail]').forEach((input, valueIndex) => {
+                const savedInput = groups[groupIndex].values[valueIndex].thumbnailInput
+                if (savedInput) {
+                    savedInput.name = input.name
+                    input.replaceWith(savedInput)
+                }
+            })
+        })
         groupsList.querySelectorAll('[data-group-name], [data-value-name]').forEach((input) => {
             input.addEventListener('input', renderVariants)
         })
@@ -65,11 +76,13 @@ function initializeVariantBuilder(root) {
 
     function syncGroupsFromDom() {
         const current = readGroups()
+        const sections = Array.from(groupsList.querySelectorAll('[data-group]'))
         groups = current.map((group, groupIndex) => ({
             ...group,
             values: group.values.map((name, valueIndex) => ({
                 name,
                 thumbnail_path: groups[groupIndex]?.values[valueIndex]?.thumbnail_path || null,
+                thumbnailInput: sections[groupIndex].querySelectorAll('[data-value-thumbnail]')[valueIndex],
             })),
         }))
     }
@@ -85,7 +98,105 @@ function initializeVariantBuilder(root) {
         return JSON.stringify(Object.fromEntries(Object.entries(values).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)))
     }
 
+    function createGallery(index, images) {
+        const gallery = document.createElement('div')
+        gallery.className = 'form-field full'
+        gallery.dataset.gallery = ''
+        gallery.innerHTML = `
+            <span>Gallery images</span>
+            <input type="hidden" data-replace-images value="1">
+            <div class="variant-image-list" data-gallery-list></div>
+            <input class="form-control" type="file" accept="image/*" multiple data-gallery-upload aria-label="Upload gallery images">
+            <small>Use the arrows to change image order. The first image is the cover. Removals take effect when you save.</small>
+            <small data-gallery-status role="status"></small>`
+        const list = gallery.querySelector('[data-gallery-list]')
+        const upload = gallery.querySelector('[data-gallery-upload]')
+        const status = gallery.querySelector('[data-gallery-status]')
+        const entries = images.map((image) => ({ id: image.id, url: image.url }))
+        const uploads = []
+        let variantIndex = index
+
+        function render() {
+            list.innerHTML = entries.map((entry, position) => {
+                const token = entry.id ? `existing:${entry.id}` : `upload:${uploads.indexOf(entry)}`
+                const field = `variants[${variantIndex}]`
+                return `
+                    <div class="variant-image-chip">
+                        <img src="${escapeHtml(entry.url)}" alt="">
+                        <span>${position === 0 ? 'Cover' : `Image ${position + 1}`}</span>
+                        <input type="hidden" name="${field}[image_order][]" value="${token}">
+                        ${entry.id ? `<input type="hidden" name="${field}[keep_image_ids][]" value="${entry.id}">` : ''}
+                        <button type="button" class="button" data-move="-1" aria-label="Move image ${position + 1} earlier" ${position === 0 ? 'disabled' : ''}>↑</button>
+                        <button type="button" class="button" data-move="1" aria-label="Move image ${position + 1} later" ${position === entries.length - 1 ? 'disabled' : ''}>↓</button>
+                        <button type="button" class="button" data-remove-image aria-label="Remove image ${position + 1}">Remove</button>
+                    </div>`
+            }).join('')
+        }
+
+        function syncUploads() {
+            const transfer = new DataTransfer()
+            uploads.forEach((entry) => transfer.items.add(entry.file))
+            upload.files = transfer.files
+        }
+
+        gallery.setVariantIndex = (newIndex) => {
+            variantIndex = newIndex
+            gallery.querySelector('[data-replace-images]').name = `variants[${newIndex}][replace_images]`
+            upload.name = `variants[${newIndex}][images][]`
+            render()
+        }
+
+        upload.addEventListener('change', () => {
+            const selected = Array.from(upload.files)
+            const available = Math.max(0, 20 - uploads.length)
+            selected.slice(0, available).forEach((file) => {
+                const entry = { file, url: URL.createObjectURL(file) }
+                uploads.push(entry)
+                entries.push(entry)
+            })
+            status.textContent = selected.length > available ? 'You can upload up to 20 images at a time.' : ''
+            syncUploads()
+            render()
+        })
+
+        list.addEventListener('click', (event) => {
+            const button = event.target.closest('button')
+            if (!button) return
+            const position = Array.from(list.children).indexOf(button.closest('.variant-image-chip'))
+            if (position < 0) return
+            if (button.hasAttribute('data-remove-image')) {
+                const [entry] = entries.splice(position, 1)
+                if (!entry.id) {
+                    uploads.splice(uploads.indexOf(entry), 1)
+                    URL.revokeObjectURL(entry.url)
+                    syncUploads()
+                }
+                render()
+                return
+            }
+            const direction = Number(button.dataset.move)
+            const target = position + direction
+            if (target < 0 || target >= entries.length) return
+            ;[entries[position], entries[target]] = [entries[target], entries[position]]
+            render()
+            const moved = list.children[target]
+            const focus = moved.querySelector(`[data-move="${direction}"]:not(:disabled)`) || moved.querySelector('button:not(:disabled)')
+            focus?.focus()
+        })
+        gallery.setVariantIndex(index)
+        return gallery
+    }
+
     function renderVariants() {
+        variantsList.querySelectorAll('[data-variant-key]').forEach((row) => {
+            const key = row.dataset.variantKey
+            drafts.set(key, {
+                price: row.querySelector('[data-variant-price]').value,
+                stock_quantity: row.querySelector('[data-variant-stock]').value,
+                is_active: row.querySelector('[data-variant-active]').checked,
+            })
+            galleries.set(key, row.querySelector('[data-gallery]'))
+        })
         const combinations = getCombinations(readGroups())
         countLabel.textContent = `${combinations.length} combination${combinations.length === 1 ? '' : 's'}`
         const existingBySignature = new Map(existingVariants.map((variant) => [signature(variant.option_values || {}), variant]))
@@ -99,28 +210,31 @@ function initializeVariantBuilder(root) {
 
         variantsList.innerHTML = combinations.map((values, index) => {
             const key = signature(values)
-            const prior = existingBySignature.get(key) || {}
+            const prior = { ...existingBySignature.get(key), ...drafts.get(key) }
             const isDefault = key === defaultSignature
             const title = Object.entries(values).map(([name, value]) => `${name}: ${value}`).join(' · ') || 'Default variant'
             return `
-                <details class="variant-row" ${index === 0 ? 'open' : ''}>
+                <details class="variant-row" data-variant-key="${escapeHtml(key)}" ${index === 0 ? 'open' : ''}>
                     <summary>${escapeHtml(title)}</summary>
                     <div class="variant-row-body">
                         ${Object.entries(values).map(([name, value]) => `<input type="hidden" name="variants[${index}][option_values][${escapeHtml(name)}]" value="${escapeHtml(value)}">`).join('')}
-                        <label class="form-field"><span>Price (MMK)</span><input class="form-control" name="variants[${index}][price]" type="number" min="1" step="1" value="${escapeHtml(prior.price ?? '')}" required></label>
-                        <label class="form-field"><span>Stock</span><input class="form-control" name="variants[${index}][stock_quantity]" type="number" min="0" value="${escapeHtml(prior.stock_quantity ?? 0)}" required></label>
+                        <label class="form-field"><span>Price (MMK)</span><input class="form-control" data-variant-price name="variants[${index}][price]" type="number" min="1" step="1" value="${escapeHtml(prior.price ?? '')}" required></label>
+                        <label class="form-field"><span>Stock</span><input class="form-control" data-variant-stock name="variants[${index}][stock_quantity]" type="number" min="0" value="${escapeHtml(prior.stock_quantity ?? 0)}" required></label>
                         <input type="hidden" name="variants[${index}][is_default]" value="0">
                         <label class="full"><input type="checkbox" name="variants[${index}][is_default]" value="1" data-default data-signature='${escapeHtml(key)}' ${isDefault ? 'checked' : ''}> Default variant</label>
                         <input type="hidden" name="variants[${index}][is_active]" value="0">
-                        <label class="full"><input type="checkbox" name="variants[${index}][is_active]" value="1" ${prior.is_active === false ? '' : 'checked'}> Available for purchase</label>
-                        <div class="form-field full"><span>Gallery images</span>
-                            <input type="hidden" name="variants[${index}][replace_images]" value="1">
-                            <div class="variant-image-list">${(prior.images || []).map((image) => `<label class="variant-image-chip"><input type="checkbox" checked name="variants[${index}][keep_image_ids][]" value="${image.id}"><img src="${escapeHtml(image.url)}" alt=""><span>Keep image</span></label>`).join('')}</div>
-                            <input class="form-control" type="file" name="variants[${index}][images][]" accept="image/*" multiple aria-label="Upload images for ${escapeHtml(title)}">
-                        </div>
+                        <label class="full"><input type="checkbox" data-variant-active name="variants[${index}][is_active]" value="1" ${prior.is_active === false ? '' : 'checked'}> Available for purchase</label>
+                        <div data-gallery-slot></div>
                     </div>
                 </details>`
         }).join('')
+
+        variantsList.querySelectorAll('[data-variant-key]').forEach((row, index) => {
+            const key = row.dataset.variantKey
+            const gallery = galleries.get(key) || createGallery(index, existingBySignature.get(key)?.images || [])
+            gallery.setVariantIndex(index)
+            row.querySelector('[data-gallery-slot]').replaceWith(gallery)
+        })
 
         variantsList.querySelectorAll('[data-default]').forEach((checkbox) => checkbox.addEventListener('change', () => {
             if (checkbox.checked) {
@@ -136,6 +250,9 @@ function initializeVariantBuilder(root) {
         groups.push({ name: '', values: [{ name: '', thumbnail_path: null }] })
         renderGroups()
         renderVariants()
+        const group = groupsList.lastElementChild
+        group?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
+        group?.querySelector('[data-group-name]')?.focus({ preventScroll: true })
     })
 
     renderGroups()
