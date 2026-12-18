@@ -14,17 +14,71 @@
         'stock_quantity' => $variant->stock_quantity,
         'is_default' => $variant->is_default,
         'is_active' => $variant->is_active,
-        'images' => $variant->images->map(fn ($image) => ['id' => $image->id, 'url' => \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path)])->all(),
-    ])->all() : [];
+        'images' => $variant->images->map(fn ($image) => ['id' => $image->id, 'url' => $images->urlFor($image->image_path, 'thumbnail')])->values()->all(),
+    ])->values()->all() : [];
+    $visibleVariants = $initialVariants ?: [[
+        'option_values' => [],
+        'price' => null,
+        'stock_quantity' => 0,
+        'is_default' => true,
+        'is_active' => true,
+        'images' => [],
+    ]];
 @endphp
 <section class="variant-builder" data-variant-builder data-groups="{{ json_encode($initialGroups, JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-variants="{{ json_encode($initialVariants, JSON_HEX_APOS | JSON_HEX_QUOT) }}">
         <div class="variant-builder-heading">
         <div><h2>Options and variants</h2><p>Add groups such as Grade or Size. Each combination has its own price, stock, and image gallery.</p></div>
-        <button class="button" type="button" data-add-group>Add option group</button>
+        <button class="button" type="button" data-add-group disabled>Add option group</button>
     </div>
-    <div class="variant-groups" data-groups-list></div>
-    <div class="variant-combinations-heading"><h3>Product combinations</h3><span data-variant-count></span></div>
-    <div class="variant-combinations" data-variants-list></div>
+    <p class="text-muted" data-builder-warning role="status">Interactive options are unavailable. Refresh the page to add or remove option groups.</p>
+    <div class="variant-groups" data-groups-list>
+        @foreach ($initialGroups as $group)
+            <div class="variant-group">
+                <strong>{{ $group['name'] }}</strong>
+                <span>{{ collect($group['values'])->pluck('name')->implode(', ') }}</span>
+            </div>
+        @endforeach
+    </div>
+    <div class="variant-combinations-heading">
+        <h3>Product combinations</h3>
+        <span data-variant-count>{{ count($visibleVariants) }} {{ count($visibleVariants) === 1 ? 'combination' : 'combinations' }}</span>
+    </div>
+    <div class="variant-combinations" data-variants-list>
+        @foreach ($visibleVariants as $index => $variant)
+            @php
+                $values = $variant['option_values'] ?? [];
+                $title = collect($values)->map(fn ($value, $name) => $name.': '.$value)->implode(' · ') ?: 'Default variant';
+            @endphp
+            <details class="variant-row" @if ($index === 0) open @endif>
+                <summary>{{ $title }}</summary>
+                <div class="variant-row-body">
+                    @foreach ($values as $name => $value)
+                        <input type="hidden" name="variants[{{ $index }}][option_values][{{ $name }}]" value="{{ $value }}">
+                    @endforeach
+                    <label class="form-field"><span>Price (MMK)</span><input class="form-control" name="variants[{{ $index }}][price]" type="number" min="1" step="1" value="{{ $variant['price'] }}" required></label>
+                    <label class="form-field"><span>Stock</span><input class="form-control" name="variants[{{ $index }}][stock_quantity]" type="number" min="0" value="{{ $variant['stock_quantity'] }}" required></label>
+                    <input type="hidden" name="variants[{{ $index }}][is_default]" value="0">
+                    <label class="full"><input type="checkbox" name="variants[{{ $index }}][is_default]" value="1" @checked($variant['is_default'])> Default variant</label>
+                    <input type="hidden" name="variants[{{ $index }}][is_active]" value="0">
+                    <label class="full"><input type="checkbox" name="variants[{{ $index }}][is_active]" value="1" @checked($variant['is_active'])> Available for purchase</label>
+                    <div class="form-field full">
+                        <span>Gallery images</span>
+                        <input type="hidden" name="variants[{{ $index }}][replace_images]" value="1">
+                        <div class="variant-image-list">
+                            @foreach ($variant['images'] as $image)
+                                <label class="variant-image-chip">
+                                    <input type="checkbox" checked name="variants[{{ $index }}][keep_image_ids][]" value="{{ $image['id'] }}">
+                                    <img src="{{ $image['url'] }}" alt="">
+                                    <span>Keep image</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <input class="form-control" type="file" name="variants[{{ $index }}][images][]" accept="image/*" multiple aria-label="Upload images for {{ $title }}">
+                    </div>
+                </div>
+            </details>
+        @endforeach
+    </div>
 </section>
 <style>
     .variant-builder { margin-top: 24px; }

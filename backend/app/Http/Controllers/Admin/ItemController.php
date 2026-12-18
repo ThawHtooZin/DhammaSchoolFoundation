@@ -72,13 +72,14 @@ class ItemController extends Controller
         return view('admin.items.show', compact('item'));
     }
 
-    public function edit(Item $item): View
+    public function edit(Item $item, ProductImageOptimizationService $images): View
     {
         $item->load(['categoryRecord', 'variants.images']);
+        $images->primeItems([$item]);
 
         $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get();
 
-        return view('admin.items.edit', compact('item', 'categories'));
+        return view('admin.items.edit', compact('item', 'categories', 'images'));
     }
 
     public function update(UpdateItemRequest $request, Item $item, ItemVariantCatalogService $catalog): RedirectResponse

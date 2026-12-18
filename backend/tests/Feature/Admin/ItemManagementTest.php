@@ -17,6 +17,25 @@ class ItemManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_edit_page_renders_saved_default_variant_and_gallery_without_javascript(): void
+    {
+        $admin = $this->managementAccountWith(['items.update']);
+        $item = Item::factory()->create();
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['price' => 3000, 'stock_quantity' => 44]);
+        $image = $variant->images()->create(['image_path' => 'items/variants/cover.jpg']);
+
+        $this->actingAs($admin, 'management')
+            ->get(route('admin.items.edit', $item))
+            ->assertOk()
+            ->assertSee('Default variant')
+            ->assertSee('name="variants[0][price]"', false)
+            ->assertSee('value="3000"', false)
+            ->assertSee('value="44"', false)
+            ->assertSee('name="variants[0][keep_image_ids][]" value="'.$image->id.'"', false)
+            ->assertSee('items/variants/cover.jpg', false);
+    }
+
     public function test_category_must_reference_an_existing_record(): void
     {
         $this->actingAs($this->managementAccountWith(['items.create']), 'management');

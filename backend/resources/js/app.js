@@ -93,14 +93,14 @@ function initializeVariantBuilder(root) {
         const checkedSignature = currentDefault?.dataset.signature
         const savedDefault = existingVariants.find((variant) => variant.is_default)
         const savedDefaultSignature = savedDefault ? signature(savedDefault.option_values || {}) : null
-        const defaultSignature = checkedSignature || (combinations.some((item) => signature(item) === savedDefaultSignature)
-            ? savedDefaultSignature
-            : signature(combinations[0] || {}))
+        const defaultSignature = [checkedSignature, savedDefaultSignature].find((candidate) =>
+            candidate && combinations.some((item) => signature(item) === candidate)
+        ) ?? signature(combinations[0] || {})
 
         variantsList.innerHTML = combinations.map((values, index) => {
             const key = signature(values)
             const prior = existingBySignature.get(key) || {}
-            const isDefault = key === defaultSignature || (!existingVariants.length && index === 0)
+            const isDefault = key === defaultSignature
             const title = Object.entries(values).map(([name, value]) => `${name}: ${value}`).join(' · ') || 'Default variant'
             return `
                 <details class="variant-row" ${index === 0 ? 'open' : ''}>
@@ -140,6 +140,8 @@ function initializeVariantBuilder(root) {
 
     renderGroups()
     renderVariants()
+    root.querySelector('[data-add-group]').disabled = false
+    root.querySelector('[data-builder-warning]')?.remove()
 }
 
 document.querySelectorAll('[data-variant-builder]').forEach(initializeVariantBuilder)
