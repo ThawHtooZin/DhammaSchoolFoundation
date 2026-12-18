@@ -32,8 +32,12 @@
     </div>
     <p class="text-muted" data-builder-warning role="status">Interactive options are unavailable. Refresh the page to add or remove option groups.</p>
     <div class="variant-groups" data-groups-list>
-        @foreach ($initialGroups as $group)
+        @foreach ($initialGroups as $groupIndex => $group)
             <div class="variant-group">
+                <input type="hidden" name="option_groups[{{ $groupIndex }}][name]" value="{{ $group['name'] }}">
+                @foreach ($group['values'] as $valueIndex => $value)
+                    <input type="hidden" name="option_groups[{{ $groupIndex }}][values][{{ $valueIndex }}][name]" value="{{ $value['name'] }}">
+                @endforeach
                 <strong>{{ $group['name'] }}</strong>
                 <span>{{ collect($group['values'])->pluck('name')->implode(', ') }}</span>
             </div>

@@ -36,6 +36,24 @@ class ItemManagementTest extends TestCase
             ->assertSee('items/variants/cover.jpg', false);
     }
 
+    public function test_edit_page_renders_saved_option_group_fields_without_javascript(): void
+    {
+        $admin = $this->managementAccountWith(['items.update']);
+        $item = Item::factory()->create();
+        $item->update(['options' => ['Size' => ['Small' => ['thumbnail_path' => null]]]]);
+        $item->defaultVariant->update([
+            'option_values' => ['Size' => 'Small'],
+            'option_signature' => hash('sha256', '{"Size":"Small"}'),
+        ]);
+
+        $this->actingAs($admin, 'management')
+            ->get(route('admin.items.edit', $item))
+            ->assertOk()
+            ->assertSee('name="option_groups[0][name]" value="Size"', false)
+            ->assertSee('name="option_groups[0][values][0][name]" value="Small"', false)
+            ->assertSee('name="variants[0][option_values][Size]" value="Small"', false);
+    }
+
     public function test_category_must_reference_an_existing_record(): void
     {
         $this->actingAs($this->managementAccountWith(['items.create']), 'management');
