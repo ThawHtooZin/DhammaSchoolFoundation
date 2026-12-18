@@ -2,21 +2,14 @@
 
 namespace App\Services;
 
-use App\Jobs\DiscoverProductImages;
-use App\Jobs\OptimizeProductImage;
 use App\Models\Item;
 use App\Models\ProductImageOptimization;
-use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use stdClass;
 use Throwable;
 
 class ProductImageOptimizationService
 {
-    public const BATCH_NAME = 'product-image-optimization';
-
     /** @var array<string, array|null> */
     private array $variantsByPath = [];
 
@@ -25,14 +18,11 @@ class ProductImageOptimizationService
         return ProductImageOptimization::query()->firstOrCreate(['source_path' => $path]);
     }
 
-    public function queueAfterCommit(string $path): void
+    public function registerAfterCommit(string $path): void
     {
         DB::afterCommit(function () use ($path): void {
             try {
-                $record = $this->record($path);
-                if ($record->status !== 'ready' || $record->recipe_version !== ProductImageProcessor::RECIPE_VERSION) {
-                    OptimizeProductImage::dispatch($record->id)->onQueue('product-images');
-                }
+                $this->record($path);
             } catch (Throwable $exception) {
                 report($exception);
             }
@@ -45,7 +35,7 @@ class ProductImageOptimizationService
             ->where(fn ($query) => $query->where('status', '!=', 'ready')
                 ->orWhereNull('recipe_version')->orWhere('recipe_version', '!=', ProductImageProcessor::RECIPE_VERSION))
             ->where(fn ($query) => $query->where('status', '!=', 'processing')
-                ->orWhere('updated_at', '<=', now()->subSeconds(90)))
+                ->orWhere('updated_at', '<=', now()->subSeconds(120)))
             ->update(['status' => 'processing', 'error' => null, 'updated_at' => now()]);
 
         if (! $claimed) {
@@ -91,32 +81,6 @@ class ProductImageOptimizationService
         }
 
         return true;
-    }
-
-    public function startBulk(): bool
-    {
-        return (bool) Cache::lock('product-image-bulk-start', 15)->get(function (): bool {
-            if ($this->activeBatch()) {
-                return false;
-            }
-
-            Bus::batch([new DiscoverProductImages('variants'), new DiscoverProductImages('options')])
-                ->name(self::BATCH_NAME)->allowFailures()->onQueue('product-images')->dispatch();
-
-            return true;
-        });
-    }
-
-    public function latestBatch(): ?stdClass
-    {
-        return DB::table('job_batches')->where('name', self::BATCH_NAME)
-            ->orderByDesc('created_at')->orderByDesc('id')->first();
-    }
-
-    public function activeBatch(): ?stdClass
-    {
-        return DB::table('job_batches')->where('name', self::BATCH_NAME)
-            ->whereNull('cancelled_at')->whereColumn('pending_jobs', '>', 'failed_jobs')->first();
     }
 
     /** @param iterable<Item> $items */

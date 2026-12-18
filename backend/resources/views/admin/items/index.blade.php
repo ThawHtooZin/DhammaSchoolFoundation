@@ -11,32 +11,7 @@
         @endcan
     </div>
     @can('items.update')
-        <section class="card">
-            <h2>Product image optimization</h2>
-            <p>Generate cached WebP thumbnails, display images and zoom images for all existing product photos and option images. Original files are kept.</p>
-            @php
-                $imageBatchActive = $imageBatch && ! $imageBatch->cancelled_at && $imageBatch->pending_jobs > $imageBatch->failed_jobs;
-                $imageJobsDone = $imageBatch ? min($imageBatch->total_jobs, $imageBatch->total_jobs - $imageBatch->pending_jobs + $imageBatch->failed_jobs) : 0;
-            @endphp
-            <div class="actions">
-                <form method="POST" action="{{ route('admin.items.optimize-images') }}">
-                    @csrf
-                    <button class="button button-primary" type="submit" @disabled($imageBatchActive)>Optimize all product images</button>
-                </form>
-                <a class="button" href="{{ route('admin.items.index') }}">Refresh progress</a>
-            </div>
-            @if ($imageBatch)
-                <p role="status">{{ $imageBatchActive ? 'Optimization running' : 'Optimization finished' }}. Queue jobs completed {{ $imageJobsDone }} of {{ $imageBatch->total_jobs }}. Failed jobs {{ $imageBatch->failed_jobs }}.</p>
-            @endif
-            @if ($failedImageCount > 0)
-                <p>{{ $failedImageCount }} image(s) have failed. Run optimization again to retry.</p>
-                <ul>
-                    @foreach ($failedImages as $image)
-                        <li>{{ $image->source_path }} · {{ $image->error }}</li>
-                    @endforeach
-                </ul>
-            @endif
-        </section>
+        @include('admin.items.partials.image-optimization', ['bulk' => true])
     @endcan
     <section class="card">
         <form class="filter-row" method="GET" action="{{ route('admin.items.index') }}">

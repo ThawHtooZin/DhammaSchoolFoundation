@@ -691,3 +691,7 @@
         @apply justify-start;
     }
 }
+
+[data-image-optimization] [hidden] {
+    display: none !important;
+}

@@ -20,6 +20,9 @@
             @endcan
         </div>
     </div>
+    @canany(['items.update', 'items.create'])
+        @include('admin.items.partials.image-optimization', ['bulk' => false])
+    @endcanany
     <section class="card"><div class="card-body">
         <p><strong>Category:</strong> {{ $item->category }}</p>
         <h2>Variants</h2>

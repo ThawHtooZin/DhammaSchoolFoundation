@@ -158,9 +158,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/items', [ItemController::class, 'index'])
             ->middleware('permission:items.view')
             ->name('items.index');
-        Route::post('/items/optimize-images', [ProductImageOptimizationController::class, 'store'])
+        Route::post('/items/image-optimization/scan', [ProductImageOptimizationController::class, 'scan'])
             ->middleware('permission:items.update')
-            ->name('items.optimize-images');
+            ->name('items.image-optimization.scan');
+        Route::get('/items/image-optimization/pending', [ProductImageOptimizationController::class, 'pending'])
+            ->middleware('permission:items.update|items.create')
+            ->name('items.image-optimization.pending');
+        Route::post('/items/image-optimization/{optimization}', [ProductImageOptimizationController::class, 'process'])
+            ->whereNumber('optimization')
+            ->middleware('permission:items.update|items.create')
+            ->name('items.image-optimization.process');
         Route::get('/items/create', [ItemController::class, 'create'])
             ->middleware('permission:items.create')
             ->name('items.create');

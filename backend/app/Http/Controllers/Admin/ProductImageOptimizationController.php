@@ -3,27 +3,91 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Item;
+use App\Models\ItemImage;
+use App\Models\ProductImageOptimization;
 use App\Services\ProductImageOptimizationService;
-use Illuminate\Http\RedirectResponse;
+use App\Services\ProductImageProcessor;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Throwable;
 
 class ProductImageOptimizationController extends Controller
 {
-    public function store(ProductImageOptimizationService $images): RedirectResponse
+    public function scan(Request $request, ProductImageOptimizationService $images): JsonResponse
     {
-        $connection = config('queue.default');
-        $driver = config("queue.connections.{$connection}.driver");
-        if (! in_array($driver, ['database', 'redis', 'sqs', 'beanstalkd'], true)) {
-            return redirect()->route('admin.items.index')->with('error', 'Configure an asynchronous queue before starting bulk image optimization.');
-        }
+        $data = $request->validate([
+            'type' => ['required', Rule::in(['variants', 'options'])],
+            'after' => ['required', 'integer', 'min:0'],
+        ]);
 
         if (! function_exists('imagewebp') || ! (gd_info()['WebP Support'] ?? false)) {
-            return redirect()->route('admin.items.index')->with('error', 'PHP GD with WebP support is required for image optimization.');
+            return response()->json(['message' => 'PHP GD with WebP support is required.'], 503);
         }
 
-        if (! $images->startBulk()) {
-            return redirect()->route('admin.items.index')->with('error', 'A product image optimization is already running.');
+        $rows = $data['type'] === 'variants'
+            ? ItemImage::query()->whereHas('variant.item')->where('id', '>', $data['after'])
+                ->orderBy('id')->limit(100)->get(['id', 'image_path'])
+            : Item::query()->where('id', '>', $data['after'])
+                ->orderBy('id')->limit(100)->get(['id', 'options']);
+
+        $paths = [];
+        foreach ($rows as $row) {
+            if ($row instanceof ItemImage) {
+                $paths[] = $row->image_path;
+            } else {
+                foreach (($row->options ?? []) as $values) {
+                    foreach ($values as $value) {
+                        $paths[] = $value['thumbnail_path'] ?? null;
+                    }
+                }
+            }
         }
 
-        return redirect()->route('admin.items.index')->with('success', 'Product image optimization has been queued. Refresh this page to see progress.');
+        $ids = [];
+        foreach (array_unique(array_filter($paths, 'is_string')) as $path) {
+            if ($path === '') {
+                continue;
+            }
+            $record = $images->record($path);
+            if ($record->status !== 'ready' || $record->recipe_version !== ProductImageProcessor::RECIPE_VERSION) {
+                $ids[] = $record->id;
+            }
+        }
+
+        return response()->json([
+            'ids' => $ids,
+            'next' => $rows->count() === 100 ? $rows->last()->id : null,
+        ]);
+    }
+
+    public function pending(): JsonResponse
+    {
+        $query = ProductImageOptimization::query()->whereIn('status', ['pending', 'processing']);
+
+        return response()->json([
+            'total' => $query->count(),
+            'ids' => $query->orderBy('id')->limit(100)->pluck('id'),
+        ]);
+    }
+
+    public function process(
+        ProductImageOptimization $optimization,
+        ProductImageOptimizationService $images,
+        ProductImageProcessor $processor,
+    ): JsonResponse {
+        try {
+            $images->optimize($optimization->id, $processor);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        $record = $optimization->fresh();
+
+        return response()->json([
+            'status' => $record->status,
+            'error' => $record->error,
+        ]);
     }
 }

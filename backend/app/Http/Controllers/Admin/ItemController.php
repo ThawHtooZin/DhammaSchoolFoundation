@@ -35,12 +35,11 @@ class ItemController extends Controller
 
         $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get();
         $images->primeItems($items->getCollection());
-        $imageBatch = $images->latestBatch();
         $failedImages = ProductImageOptimization::query()->where('status', 'failed')
             ->orderByDesc('updated_at')->limit(5)->get();
         $failedImageCount = ProductImageOptimization::query()->where('status', 'failed')->count();
 
-        return view('admin.items.index', compact('items', 'filters', 'categories', 'imageBatch', 'failedImages', 'failedImageCount'));
+        return view('admin.items.index', compact('items', 'filters', 'categories', 'failedImages', 'failedImageCount'));
     }
 
     public function create(): View

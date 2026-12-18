@@ -76,7 +76,7 @@ class ItemVariantCatalogService
                 $thumbnailPath = $thumbnail?->store('items/options', 'public')
                     ?? ($item->options[$groupName][$valueName]['thumbnail_path'] ?? null);
                 if ($thumbnail && $thumbnailPath) {
-                    $this->images->queueAfterCommit($thumbnailPath);
+                    $this->images->registerAfterCommit($thumbnailPath);
                 }
                 $options[$groupName][$valueName] = ['thumbnail_path' => $thumbnailPath];
             }
@@ -130,7 +130,7 @@ class ItemVariantCatalogService
                 $path = $image->store('items/variants', 'public');
                 if ($path) {
                     $variant->images()->create(['image_path' => $path, 'alt_text' => $item->name]);
-                    $this->images->queueAfterCommit($path);
+                    $this->images->registerAfterCommit($path);
                 }
             }
         }
