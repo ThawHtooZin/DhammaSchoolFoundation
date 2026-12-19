@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\FirebaseIdTokenVerifier;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AuthController extends Controller
 {
@@ -45,6 +49,93 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return $this->userResponse($user, 'Login successful.');
+    }
+
+    public function googleLogin(Request $request, FirebaseIdTokenVerifier $verifier): JsonResponse
+    {
+        $validated = $request->validate([
+            'id_token' => ['required', 'string', 'max:16384'],
+            'password' => ['nullable', 'string', 'max:1024'],
+        ]);
+
+        try {
+            $claims = $verifier->verify($validated['id_token']);
+        } catch (RuntimeException) {
+            return response()->json(['message' => 'Google sign-in is temporarily unavailable.'], 503);
+        }
+
+        if ($claims === null) {
+            return response()->json(['message' => 'The Google sign-in token is invalid.'], 401);
+        }
+
+        $uid = $claims['sub'];
+        $email = mb_strtolower($claims['email']);
+
+        try {
+            $result = DB::transaction(function () use ($uid, $email, $claims, $validated): User|JsonResponse {
+                $linkedUser = User::where('firebase_uid', $uid)->lockForUpdate()->first();
+                if ($linkedUser !== null) {
+                    if (! hash_equals($linkedUser->firebase_uid, $uid)) {
+                        return response()->json(['message' => 'This Google account cannot be linked.'], 409);
+                    }
+
+                    return $linkedUser;
+                }
+
+                $matchingUsers = User::whereRaw('LOWER(email) = ?', [$email])
+                    ->lockForUpdate()
+                    ->limit(2)
+                    ->get();
+
+                if ($matchingUsers->count() > 1) {
+                    return response()->json(['message' => 'This account cannot be linked automatically.'], 409);
+                }
+
+                $user = $matchingUsers->first();
+                if ($user !== null) {
+                    if ($user->firebase_uid !== null || ! $user->password) {
+                        return response()->json(['message' => 'This account cannot be linked automatically.'], 409);
+                    }
+
+                    if (! isset($validated['password'])) {
+                        return response()->json([
+                            'code' => 'account_link_required',
+                            'message' => 'Enter your account password to link Google.',
+                        ], 409);
+                    }
+
+                    if (! Hash::check($validated['password'], $user->password)) {
+                        return response()->json(['message' => 'The provided credentials are incorrect.'], 401);
+                    }
+
+                    $user->forceFill(['firebase_uid' => $uid, 'email_verified_at' => now()])->save();
+
+                    return $user;
+                }
+
+                $name = is_string($claims['name'] ?? null) ? trim($claims['name']) : '';
+                $user = User::create([
+                    'name' => mb_substr($name !== '' ? $name : strstr($email, '@', true), 0, 255),
+                    'email' => $email,
+                    'firebase_uid' => $uid,
+                    'password' => null,
+                ]);
+                $user->forceFill(['email_verified_at' => now()])->save();
+
+                return $user;
+            });
+        } catch (UniqueConstraintViolationException) {
+            return response()->json(['message' => 'This account changed. Please sign in again.'], 409);
+        }
+
+        if ($result instanceof JsonResponse) {
+            return $result;
+        }
+
+        Auth::guard('web')->login($result);
+        $request->session()->regenerate();
+
+        return $this->userResponse($result, 'Login successful.');
     }
 
     public function currentUser(Request $request): JsonResponse
