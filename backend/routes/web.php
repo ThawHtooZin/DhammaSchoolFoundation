@@ -326,6 +326,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('user')
             ->middleware('permission:users.update')
             ->name('users.update');
+        Route::delete('/users/{user}', [NormalUserController::class, 'destroy'])
+            ->whereNumber('user')
+            ->middleware('permission:users.delete')
+            ->name('users.destroy');
 
         Route::get('/management-accounts', [ManagementAccountController::class, 'index'])
             ->middleware('permission:management-accounts.view')

@@ -50,7 +50,13 @@
                     @forelse ($orders as $order)
                         <tr>
                             <td>{{ $order->order_number }}</td>
-                            <td>{{ $order->user->name }}<br><span class="text-muted">{{ $order->user->email }}</span></td>
+                            <td>
+                                @if ($order->user)
+                                    {{ $order->user->name }}<br><span class="text-muted">{{ $order->user->email }}</span>
+                                @else
+                                    {{ $order->delivery_name }}<br><span class="text-muted">Deleted account</span>
+                                @endif
+                            </td>
                             <td>{{ number_format($order->total_amount) }} MMK</td>
                             <td>{{ $order->payments->last()?->status?->label() ?? 'Not submitted' }}</td>
                             <td><span class="badge">{{ $order->status->label() }}</span></td>

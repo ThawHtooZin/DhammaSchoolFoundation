@@ -9,9 +9,18 @@
             <h1>{{ $user->name }}</h1>
             <p>Public user account details</p>
         </div>
-        @can('users.update')
-            <a class="button button-primary" href="{{ route('admin.users.edit', $user) }}">Edit user</a>
-        @endcan
+        <div class="actions">
+            @can('users.update')
+                <a class="button button-primary" href="{{ route('admin.users.edit', $user) }}">Edit user</a>
+            @endcan
+            @can('users.delete')
+                <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Permanently delete this user account and its cart? Order and donation history will be kept.');">
+                    @csrf
+                    @method('DELETE')
+                    <button class="button button-danger" type="submit">Delete user</button>
+                </form>
+            @endcan
+        </div>
     </div>
 
     <section class="card">

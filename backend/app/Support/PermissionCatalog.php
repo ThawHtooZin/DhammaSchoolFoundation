@@ -12,6 +12,7 @@ class PermissionCatalog
         return [
             'users.view' => ['label' => 'View normal users', 'module' => 'User Management'],
             'users.update' => ['label' => 'Edit normal user details', 'module' => 'User Management'],
+            'users.delete' => ['label' => 'Delete normal user accounts', 'module' => 'User Management'],
             'management-accounts.view' => ['label' => 'View admin accounts', 'module' => 'Admin Management'],
             'management-accounts.create' => ['label' => 'Create admin accounts', 'module' => 'Admin Management'],
             'management-accounts.update' => ['label' => 'Edit admin accounts', 'module' => 'Admin Management'],

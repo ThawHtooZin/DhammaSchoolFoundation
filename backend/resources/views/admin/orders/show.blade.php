@@ -16,7 +16,11 @@
         <section class="card">
             <div class="card-header"><h2>Customer and delivery</h2></div>
             <div class="card-body">
-                <p><strong>{{ $order->user->name }}</strong> · {{ $order->user->email }}</p>
+                @if ($order->user)
+                    <p><strong>{{ $order->user->name }}</strong> · {{ $order->user->email }}</p>
+                @else
+                    <p class="text-muted">Deleted account</p>
+                @endif
                 <p>{{ $order->delivery_name }} · {{ $order->phone }}</p>
                 <p>{{ $order->address }}, {{ $order->township }}</p>
                 <p>Created {{ $order->created_at->format('Y-m-d H:i') }}</p>

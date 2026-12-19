@@ -53,6 +53,13 @@
                                     @can('users.update')
                                         <a class="button" href="{{ route('admin.users.edit', $user) }}">Edit</a>
                                     @endcan
+                                    @can('users.delete')
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Permanently delete this user account and its cart? Order and donation history will be kept.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="button button-danger" type="submit">Delete</button>
+                                        </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

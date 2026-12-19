@@ -7,6 +7,8 @@ use App\Http\Requests\Admin\UpdateNormalUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class NormalUserController extends Controller
@@ -53,5 +55,23 @@ class NormalUserController extends Controller
         return redirect()
             ->route('admin.users.show', $user)
             ->with('success', 'User details updated.');
+    }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        DB::transaction(function () use ($user): void {
+            $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+
+            $lockedUser->tokens()->delete();
+            $lockedUser->notifications()->delete();
+            DB::table('password_reset_tokens')
+                ->whereRaw('LOWER(email) = ?', [Str::lower(trim($lockedUser->email))])
+                ->delete();
+            $lockedUser->delete();
+        });
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', 'User account deleted. Order and donation history has been preserved.');
     }
 }
