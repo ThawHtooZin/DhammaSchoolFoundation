@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\MediaFileController;
 use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentSlipController;
 use App\Http\Controllers\Api\SchoolRegisterController;
@@ -24,6 +25,13 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 });
+
+Route::post('/password/forgot', [PasswordResetController::class, 'requestCode'])
+    ->middleware('throttle:10,1')
+    ->name('api.password.forgot');
+Route::post('/password/reset', [PasswordResetController::class, 'reset'])
+    ->middleware('throttle:20,1')
+    ->name('api.password.reset');
 
 Route::get('/donation-details', DonationDetailsController::class)->name('api.donations.details');
 Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('api.payment-methods.index');

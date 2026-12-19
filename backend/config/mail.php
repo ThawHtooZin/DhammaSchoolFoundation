@@ -37,6 +37,17 @@ return [
 
     'mailers' => [
 
+        'resend_smtp' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtp',
+            'require_tls' => true,
+            'host' => 'smtp.resend.com',
+            'port' => 587,
+            'username' => 'resend',
+            'password' => env('RESEND_API_KEY'),
+            'timeout' => 10,
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
