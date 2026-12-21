@@ -1,0 +1,7 @@
+{!! $subject !!}
+
+{!! $code !!}
+
+{!! $expiry !!}
+
+{!! $ignore !!}

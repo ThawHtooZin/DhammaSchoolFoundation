@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Jobs\SendRegistrationCode;
 use App\Models\User;
+use App\Services\RegistrationCodeService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -152,6 +154,23 @@ class RegistrationVerificationTest extends TestCase
 
         $this->postJson('/api/register/code', ['email' => 'member@example.com'])->assertTooManyRequests();
         Queue::assertPushed(SendRegistrationCode::class, 5);
+    }
+
+    public function test_registration_email_has_large_html_text_and_a_plain_text_fallback(): void
+    {
+        config(['mail.mailers.resend_smtp' => ['transport' => 'array', 'password' => 'testing']]);
+        $code = $this->registrationCode('member@example.com');
+
+        (new SendRegistrationCode('member@example.com', $code, 'my'))
+            ->handle(app(RegistrationCodeService::class));
+
+        $message = Mail::mailer('resend_smtp')->getSymfonyTransport()
+            ->messages()->first()->getOriginalMessage();
+        $this->assertStringContainsString('font-size:40px', $message->getHtmlBody());
+        $this->assertStringContainsString('font-size:22px', $message->getHtmlBody());
+        $this->assertStringContainsString($code, $message->getHtmlBody());
+        $this->assertStringContainsString('အကောင့်အတည်ပြုကုဒ်', $message->getHtmlBody());
+        $this->assertStringContainsString($code, $message->getTextBody());
     }
 
     private function payload(): array
