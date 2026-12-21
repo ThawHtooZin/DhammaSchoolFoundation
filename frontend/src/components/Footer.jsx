@@ -1,4 +1,5 @@
 import { useLanguage } from "../i18n/useLanguage.js";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
     const { t } = useLanguage();
@@ -92,7 +93,10 @@ const Footer = () => {
             <div className="border-t border-gray-300 bg-green-700">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
                     <span>© 2026 Dhamma School Foundation. All Rights Reserved.</span>
-                    <span className=" font-medium">Yangon, Myanmar</span>
+                    <Link to="/privacy-policy/" className="rounded-sm font-medium underline underline-offset-4 hover:text-green-100 focus-visible:outline-2 focus-visible:outline-offset-4">
+                        {t("Privacy Policy")}
+                    </Link>
+                    <span className="font-medium">Yangon, Myanmar</span>
                 </div>
             </div>
         </footer>

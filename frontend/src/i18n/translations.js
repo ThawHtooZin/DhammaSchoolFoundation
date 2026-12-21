@@ -1,5 +1,6 @@
 export const translations = {
   en: {
+    "Privacy Policy": "Privacy Policy",
     Donate: "Donate",
     "Make a difference": "Make a difference",
     "Dhamma education for children": "Children learning Dhamma at school",
@@ -186,6 +187,7 @@ export const translations = {
     "Ceremonial & Religious Accessories": "Ceremonial & Religious Accessories",
   },
   my: {
+    "Privacy Policy": "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
     Donate: "လှူဒါန်းရန်",
     "Make a difference": "အပြောင်းအလဲတစ်ခု ဖန်တီးပါ",
     "Dhamma education for children": "ဓမ္မပညာ သင်ယူနေသော ကလေးများ",
