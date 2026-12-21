@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateMagazineIssueRequest;
 use App\Models\MagazineIssue;
 use App\Services\MagazinePdfStorage;
 use App\Services\MediaAssetManager;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ class MagazinesJournalsController extends Controller
         ]);
     }
 
-    public function store(StoreMagazineIssueRequest $request, MediaAssetManager $assets, MagazinePdfStorage $pdfStorage): RedirectResponse
+    public function store(StoreMagazineIssueRequest $request, MediaAssetManager $assets, MagazinePdfStorage $pdfStorage): RedirectResponse|JsonResponse
     {
         $newPaths = [];
         try {
@@ -68,7 +69,7 @@ class MagazinesJournalsController extends Controller
             throw $error;
         }
 
-        return redirect()->route('admin.media.magazines.show', $issue)->with('success', 'Publication created.');
+        return $this->publicationSaved($request, $issue, 'Publication created.');
     }
 
     public function show(MagazineIssue $magazineIssue): View
@@ -101,7 +102,7 @@ class MagazinesJournalsController extends Controller
         ]);
     }
 
-    public function update(UpdateMagazineIssueRequest $request, MagazineIssue $magazineIssue, MediaAssetManager $assets, MagazinePdfStorage $pdfStorage): RedirectResponse
+    public function update(UpdateMagazineIssueRequest $request, MagazineIssue $magazineIssue, MediaAssetManager $assets, MagazinePdfStorage $pdfStorage): RedirectResponse|JsonResponse
     {
         $newPaths = [];
         $oldPaths = [];
@@ -143,7 +144,18 @@ class MagazinesJournalsController extends Controller
         }
         $assets->deleteIfUnreferenced($oldPaths);
 
-        return redirect()->route('admin.media.magazines.show', $magazineIssue)->with('success', 'Publication updated.');
+        return $this->publicationSaved($request, $magazineIssue, 'Publication updated.');
+    }
+
+    private function publicationSaved(Request $request, MagazineIssue $issue, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', $message);
+
+            return response()->json(['redirect' => route('admin.media.magazines.show', $issue)]);
+        }
+
+        return redirect()->route('admin.media.magazines.show', $issue)->with('success', $message);
     }
 
     public function updateStatus(Request $request, MagazineIssue $magazineIssue): RedirectResponse

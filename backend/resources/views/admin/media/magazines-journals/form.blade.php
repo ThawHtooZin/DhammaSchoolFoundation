@@ -20,3 +20,12 @@
 </div>
 <div class="mt-5 form-field"><label class="inline-flex items-center gap-2"><input name="is_published" type="checkbox" value="1" @checked(old('is_published', $issue?->is_published))> Publish issue</label>@error('is_published')<p class="text-red-700">{{ $message }}</p>@enderror</div>
 <div class="mt-5 form-field"><label for="is_journal">Publication type</label><select class="form-control" id="is_journal" name="is_journal"><option value="0" @selected(! $isJournalSelected)>Magazine</option><option value="1" @selected($isJournalSelected)>Journal</option></select>@error('is_journal')<p class="text-red-700">{{ $message }}</p>@enderror</div>
+<div class="publication-upload-progress mt-5" data-publication-progress hidden>
+    <div class="publication-upload-heading">
+        <span class="publication-upload-spinner" aria-hidden="true"></span>
+        <span data-upload-status role="status" aria-live="polite"></span>
+        <span class="publication-upload-percentage" data-upload-percentage aria-hidden="true"></span>
+    </div>
+    <progress max="100" value="0" aria-label="File upload progress" data-upload-bar></progress>
+</div>
+<div class="publication-upload-errors mt-5" data-publication-errors role="alert" tabindex="-1" hidden></div>

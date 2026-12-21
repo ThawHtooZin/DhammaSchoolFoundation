@@ -695,3 +695,66 @@
 [data-image-optimization] [hidden] {
     display: none !important;
 }
+
+[data-publication-progress][hidden],
+[data-publication-errors][hidden] {
+    display: none !important;
+}
+
+.publication-upload-progress,
+.publication-upload-errors {
+    padding: 16px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper);
+}
+
+.publication-upload-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.publication-upload-spinner {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 2px solid #b7d4c5;
+    border-top-color: var(--color-dsf);
+    border-radius: 50%;
+    animation: publication-upload-spin 800ms linear infinite;
+}
+
+.publication-upload-percentage {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.publication-upload-progress progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-top: 12px;
+    accent-color: var(--color-dsf);
+}
+
+.publication-upload-errors {
+    border-color: #fda29b;
+    background: var(--color-error-surface);
+    color: var(--color-error);
+}
+
+.publication-upload-errors ul {
+    padding-left: 20px;
+    list-style: disc;
+}
+
+@keyframes publication-upload-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .publication-upload-spinner {
+        animation: none;
+    }
+}
