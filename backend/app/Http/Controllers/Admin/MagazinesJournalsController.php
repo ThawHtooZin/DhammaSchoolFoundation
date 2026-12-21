@@ -6,39 +6,46 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreMagazineIssueRequest;
 use App\Http\Requests\Admin\UpdateMagazineIssueRequest;
 use App\Models\MagazineIssue;
+use App\Services\MagazinePdfStorage;
 use App\Services\MediaAssetManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
 class MagazinesJournalsController extends Controller
 {
-    public function index(): View
+    public function index(MagazinePdfStorage $pdfStorage): View
     {
         $issues = MagazineIssue::query()->orderBy('sort_order')->orderByDesc('publication_date')->paginate(20);
+        $pdfUsedBytes = $pdfStorage->usedBytes();
 
-        return view('admin.media.magazines-journals.index', compact('issues'));
+        return view('admin.media.magazines-journals.index', compact('issues', 'pdfUsedBytes'));
     }
 
-    public function create(Request $request): View
+    public function create(Request $request, MagazinePdfStorage $pdfStorage): View
     {
         return view('admin.media.magazines-journals.create', [
             'isJournal' => $request->query('type') === 'journal',
+            'pdfMaxBytes' => $pdfStorage->maxFileBytes(),
+            'pdfAvailableBytes' => $pdfStorage->availableBytes(),
         ]);
     }
 
-    public function store(StoreMagazineIssueRequest $request, MediaAssetManager $assets): RedirectResponse
+    public function store(StoreMagazineIssueRequest $request, MediaAssetManager $assets, MagazinePdfStorage $pdfStorage): RedirectResponse
     {
         $newPaths = [];
         try {
-            $issue = DB::transaction(function () use ($request, $assets, &$newPaths): MagazineIssue {
+            $save = function () use ($request, $assets, $pdfStorage, &$newPaths): MagazineIssue {
                 $data = $request->safe()->except(['pdf', 'cover']);
                 $data['is_journal'] = $request->boolean('is_journal');
                 $data['is_published'] = false;
                 $storageFolder = $data['is_journal'] ? 'journals' : 'magazines';
                 if ($request->hasFile('pdf')) {
+                    $pdfStorage->ensureCanStore($request->file('pdf'));
                     $file = $assets->store($request->file('pdf'), 'media/'.$storageFolder);
                     $newPaths[] = $file['path'];
                     $data['pdf_path'] = $file['path'];
@@ -53,7 +60,9 @@ class MagazinesJournalsController extends Controller
                 $issue->update(['is_published' => $request->boolean('is_published')]);
 
                 return $issue;
-            });
+            };
+            $transaction = fn () => DB::transaction($save);
+            $issue = $request->hasFile('pdf') ? $pdfStorage->withUploadLock($transaction) : $transaction();
         } catch (Throwable $error) {
             $assets->deleteIfUnreferenced($newPaths);
             throw $error;
@@ -67,17 +76,41 @@ class MagazinesJournalsController extends Controller
         return view('admin.media.magazines-journals.show', ['issue' => $magazineIssue]);
     }
 
-    public function edit(MagazineIssue $magazineIssue): View
+    public function preview(MagazineIssue $magazineIssue): BinaryFileResponse
     {
-        return view('admin.media.magazines-journals.edit', ['issue' => $magazineIssue, 'isJournal' => $magazineIssue->is_journal]);
+        $disk = Storage::disk('public');
+        $path = $magazineIssue->pdf_path;
+        abort_unless(is_string($path) && $path !== '' && $disk->exists($path), 404);
+        $fullPath = $disk->path($path);
+        abort_unless(is_file($fullPath) && is_readable($fullPath), 404);
+
+        return response()->file($fullPath, [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
-    public function update(UpdateMagazineIssueRequest $request, MagazineIssue $magazineIssue, MediaAssetManager $assets): RedirectResponse
+    public function edit(MagazineIssue $magazineIssue, MagazinePdfStorage $pdfStorage): View
+    {
+        return view('admin.media.magazines-journals.edit', [
+            'issue' => $magazineIssue,
+            'isJournal' => $magazineIssue->is_journal,
+            'pdfMaxBytes' => $pdfStorage->maxFileBytes(),
+            'pdfAvailableBytes' => $pdfStorage->availableBytes($magazineIssue),
+        ]);
+    }
+
+    public function update(UpdateMagazineIssueRequest $request, MagazineIssue $magazineIssue, MediaAssetManager $assets, MagazinePdfStorage $pdfStorage): RedirectResponse
     {
         $newPaths = [];
         $oldPaths = [];
         try {
-            DB::transaction(function () use ($request, $magazineIssue, $assets, &$newPaths, &$oldPaths): void {
+            $save = function () use ($request, $magazineIssue, $assets, $pdfStorage, &$newPaths, &$oldPaths): void {
+                if ($request->hasFile('pdf')) {
+                    $magazineIssue->refresh();
+                    $pdfStorage->ensureCanStore($request->file('pdf'), $magazineIssue);
+                }
                 $data = $request->safe()->except(['pdf', 'cover']);
                 $isJournal = $request->has('is_journal')
                     ? $request->boolean('is_journal')
@@ -101,7 +134,9 @@ class MagazinesJournalsController extends Controller
                     $data['cover_path'] = $file['path'];
                 }
                 $magazineIssue->update($data);
-            });
+            };
+            $transaction = fn () => DB::transaction($save);
+            $request->hasFile('pdf') ? $pdfStorage->withUploadLock($transaction) : $transaction();
         } catch (Throwable $error) {
             $assets->deleteIfUnreferenced($newPaths);
             throw $error;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\MagazinePdfStorage;
 use App\Services\MediaUploadLimits;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,8 +24,16 @@ class StoreMagazineIssueRequest extends FormRequest
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_journal' => ['nullable', 'boolean'],
             'is_published' => ['nullable', 'boolean'],
-            'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:'.$limits->maxKilobytes()],
+            'pdf' => ['bail', 'nullable', 'file', 'mimes:pdf', 'max:'.intdiv(app(MagazinePdfStorage::class)->maxFileBytes(), 1024)],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.$limits->maxKilobytes(5 * 1024 * 1024)],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'pdf.max' => 'The PDF exceeds the maximum upload size of '.number_format(app(MagazinePdfStorage::class)->maxFileBytes() / 1024 / 1024, 1).' MB.',
+            'pdf.mimes' => 'The publication file must be a PDF.',
         ];
     }
 

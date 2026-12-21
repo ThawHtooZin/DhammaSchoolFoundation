@@ -391,6 +391,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('/magazines-journals/{magazineIssue}', [MagazinesJournalsController::class, 'update'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.update')->name('magazines.update');
             Route::post('/magazines-journals/{magazineIssue}/publication', [MagazinesJournalsController::class, 'updateStatus'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.publish')->name('magazines.publication');
             Route::post('/magazines-journals/{magazineIssue}/reorder', [MagazinesJournalsController::class, 'reorder'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.reorder')->name('magazines.reorder');
+            Route::get('/magazines-journals/{magazineIssue}/pdf', [MagazinesJournalsController::class, 'preview'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.view')->name('magazines.pdf');
             Route::delete('/magazines-journals/{magazineIssue}', [MagazinesJournalsController::class, 'destroy'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.delete')->name('magazines.destroy');
             Route::get('/magazines-journals/{magazineIssue}', [MagazinesJournalsController::class, 'show'])->whereNumber('magazineIssue')->middleware('permission:media-magazines.view')->name('magazines.show');
 
