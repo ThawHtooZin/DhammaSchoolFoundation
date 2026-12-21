@@ -23,6 +23,7 @@ class CommerceAuthenticationBoundaryTest extends TestCase
         $this->postJson('/api/register', [
             'name' => 'Commerce User',
             'email' => 'commerce-user@example.com',
+            'code' => $this->registrationCode('commerce-user@example.com'),
             'password' => 'correct-horse-battery',
             'password_confirmation' => 'correct-horse-battery',
         ])

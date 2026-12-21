@@ -5,29 +5,57 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\FirebaseIdTokenVerifier;
+use App\Services\RegistrationCodeService;
+use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class AuthController extends Controller
 {
-    public function register(Request $request): JsonResponse
+    public function requestRegistrationCode(Request $request, RegistrationCodeService $service): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'locale' => ['sometimes', 'string', 'in:en,my'],
+        ]);
+
+        if (! config('mail.mailers.resend_smtp.password')) {
+            return response()->json(['message' => 'Registration is temporarily unavailable.'], 503);
+        }
+
+        $service->requestCode($validated['email'], $validated['locale'] ?? 'en');
+
+        return response()->json(['message' => 'If the request is accepted, a code will be sent.'], 202);
+    }
+
+    public function register(Request $request, RegistrationCodeService $service): JsonResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'code' => ['required', 'string', 'regex:/^[0-9]{6}$/'],
+            'password' => [
+                'bail', 'required', 'string', 'min:8', 'confirmed',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (strlen($value) > 72) {
+                        $fail('The password is too long.');
+                    }
+                },
+            ],
         ]);
 
-        $user = User::create($validated);
+        $account = $service->complete($validated['name'], $validated['email'], $validated['password'], $validated['code']);
+        $user = $account['user'];
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return $this->userResponse($user, 'Account registered.', 201);
+        return $this->userResponse($user, 'Account registered.', $account['created'] ? 201 : 200);
     }
 
     public function login(Request $request): JsonResponse
@@ -37,7 +65,8 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $credentials['email'])->first();
+        $users = User::whereRaw('LOWER(email) = ?', [Str::lower(trim($credentials['email']))])->limit(2)->get();
+        $user = $users->count() === 1 ? $users->first() : null;
 
         if (! $user || ! $user->password || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json([

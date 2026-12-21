@@ -24,6 +24,7 @@ class UserAuthenticationTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Test User',
             'email' => 'user@example.com',
+            'code' => $this->registrationCode('user@example.com'),
             'password' => 'correct-horse-battery',
             'password_confirmation' => 'correct-horse-battery',
         ]);

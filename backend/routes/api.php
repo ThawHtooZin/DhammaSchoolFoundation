@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\TotController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/register/code', [AuthController::class, 'requestRegistrationCode']);
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/login/google', [AuthController::class, 'googleLogin']);
