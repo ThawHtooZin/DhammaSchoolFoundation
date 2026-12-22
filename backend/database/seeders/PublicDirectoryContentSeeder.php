@@ -23,9 +23,9 @@ class PublicDirectoryContentSeeder extends Seeder
             return;
         }
 
-        $source = realpath(config('filesystems.public_directory_legacy_source'));
+        $source = realpath(__DIR__.'/assets/public-directory');
         if ($source === false || ! is_dir($source)) {
-            throw new RuntimeException('Set PUBLIC_DIRECTORY_LEGACY_SOURCE to the frontend public directory before importing.');
+            throw new RuntimeException('Bundled seed photos are missing. Deploy backend/database/seeders/assets/public-directory before importing.');
         }
 
         $content = json_decode(
