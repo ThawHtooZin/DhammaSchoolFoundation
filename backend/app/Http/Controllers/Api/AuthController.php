@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\FirebaseAccountDeleter;
 use App\Services\FirebaseIdTokenVerifier;
 use App\Services\RegistrationCodeService;
 use Closure;
@@ -80,7 +81,7 @@ class AuthController extends Controller
         return $this->userResponse($user, 'Login successful.');
     }
 
-    public function googleLogin(Request $request, FirebaseIdTokenVerifier $verifier): JsonResponse
+    public function googleLogin(Request $request, FirebaseIdTokenVerifier $verifier, FirebaseAccountDeleter $firebase): JsonResponse
     {
         $validated = $request->validate([
             'id_token' => ['required', 'string', 'max:16384'],
@@ -98,11 +99,18 @@ class AuthController extends Controller
         }
 
         $uid = $claims['sub'];
+        if ($firebase->wasDeleted($uid)) {
+            return response()->json(['message' => 'Please sign in with Google again.'], 401);
+        }
+
         $email = mb_strtolower($claims['email']);
 
         try {
-            $result = DB::transaction(function () use ($uid, $email, $claims, $validated): User|JsonResponse {
+            $result = DB::transaction(function () use ($uid, $email, $claims, $validated, $firebase): User|JsonResponse {
                 $linkedUser = User::where('firebase_uid', $uid)->lockForUpdate()->first();
+                if ($firebase->wasDeleted($uid)) {
+                    return response()->json(['message' => 'Please sign in with Google again.'], 401);
+                }
                 if ($linkedUser !== null) {
                     if (! hash_equals($linkedUser->firebase_uid, $uid)) {
                         return response()->json(['message' => 'This Google account cannot be linked.'], 409);
@@ -115,6 +123,10 @@ class AuthController extends Controller
                     ->lockForUpdate()
                     ->limit(2)
                     ->get();
+
+                if ($firebase->wasDeleted($uid)) {
+                    return response()->json(['message' => 'Please sign in with Google again.'], 401);
+                }
 
                 if ($matchingUsers->count() > 1) {
                     return response()->json(['message' => 'This account cannot be linked automatically.'], 409);

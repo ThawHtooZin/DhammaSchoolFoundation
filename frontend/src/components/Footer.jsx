@@ -23,7 +23,7 @@ const Footer = () => {
                         <p className="font-semibold text-2xl mb-2">{t("FooterContactInfo")}</p>
                         <div className="grid min-w-0 grid-cols-1 gap-1 text-base">
                             <span>+95 9 755 944 247</span>
-                            <span className="[overflow-wrap:anywhere]">Contact@DhammaSchoolFoundation.com</span>
+                            <a href="mailto:contact@dhammaschoolfoundation.org" className="[overflow-wrap:anywhere] hover:underline">contact@dhammaschoolfoundation.org</a>
                             <a
                                 href="https://www.DhammaSchoolFoundation.com"
                                 target="_blank"
@@ -95,6 +95,9 @@ const Footer = () => {
                     <span>© 2026 Dhamma School Foundation. All Rights Reserved.</span>
                     <Link to="/privacy-policy/" className="rounded-sm font-medium underline underline-offset-4 hover:text-green-100 focus-visible:outline-2 focus-visible:outline-offset-4">
                         {t("Privacy Policy")}
+                    </Link>
+                    <Link to="/delete-account/" className="rounded-sm font-medium underline underline-offset-4 hover:text-green-100 focus-visible:outline-2 focus-visible:outline-offset-4">
+                        {t("Delete account")}
                     </Link>
                     <span className="font-medium">Yangon, Myanmar</span>
                 </div>

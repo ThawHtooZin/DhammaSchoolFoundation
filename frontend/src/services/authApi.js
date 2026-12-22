@@ -84,3 +84,21 @@ export function getCurrentUser() {
 export function logoutUser() {
   return ensureCsrfCookie().then(() => request("logout", { method: "POST" }));
 }
+
+export function requestAccountDeletionCode(email, locale) {
+  return ensureCsrfCookie().then(() =>
+    request("account-deletion/code", { method: "POST", payload: { email, locale } }),
+  );
+}
+
+export function verifyAccountDeletionCode(email, code) {
+  return ensureCsrfCookie().then(() =>
+    request("account-deletion/verify", { method: "POST", payload: { email, code } }),
+  );
+}
+
+export function confirmAccountDeletion(token) {
+  return ensureCsrfCookie().then(() =>
+    request("account-deletion/confirm", { method: "POST", payload: { token } }),
+  );
+}

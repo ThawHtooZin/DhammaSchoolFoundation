@@ -1,12 +1,13 @@
 import PageLayout from '../components/PageLayout.jsx'
 import { useLanguage } from '../i18n/useLanguage.js'
+import { Link } from 'react-router-dom'
 
-const contactEmail = 'Contact@DhammaSchoolFoundation.com'
+const contactEmail = 'contact@dhammaschoolfoundation.org'
 
 const policy = {
   en: {
     title: 'Privacy Policy',
-    updated: 'Last updated 21 December 2026',
+    updated: 'Last updated 22 December 2026',
     introduction: 'Dhamma School Foundation operates the Dhamma School Foundation mobile app and website. This policy explains what information we handle when you use them, why we use it, and how to contact us about it.',
     sections: [
       {
@@ -41,7 +42,7 @@ const policy = {
       {
         title: 'Retention and security',
         paragraphs: [
-          'We keep information for as long as needed to provide the services, manage accounts and transactions, resolve issues, and meet applicable legal or recordkeeping obligations. Order and donation records may be retained after an account is deleted where needed for those purposes.',
+          'We keep information for as long as needed to provide the services, manage accounts and transactions, resolve issues, and meet applicable legal or recordkeeping obligations. The account deletion page removes records linked to the account from our active systems. Backups and records held independently by payment providers may follow their own retention schedules.',
           'We use measures intended to protect information, including access controls and secure connections. No method of transmission or storage is completely secure.',
         ],
       },
@@ -49,8 +50,8 @@ const policy = {
         id: 'account-deletion',
         title: 'Account and data deletion requests',
         paragraphs: [
-          'To request deletion of your Dhamma School Foundation account or other personal information, email the contact address below. Include the email address associated with your account and say what you want deleted. We may ask you to verify your identity before acting on the request. Do not send your password or payment credentials.',
-          'We will review the request and delete associated account data where possible. Some transaction or other records may need to be retained for legal, security or recordkeeping purposes.',
+          'Use the account deletion page below to enter your account email, verify the code sent to it, and confirm permanent deletion. This removes your profile, sign in data, sessions, cart, notifications, linked orders and payments, donations, school registrations and associated uploads.',
+          'Records created before account linking or without an account cannot be matched automatically. Contact us for help with those records or other privacy requests. Do not send your password or payment credentials.',
         ],
       },
       {
@@ -71,7 +72,7 @@ const policy = {
   },
   my: {
     title: 'ကိုယ်ရေးအချက်အလက် မူဝါဒ',
-    updated: 'နောက်ဆုံးပြင်ဆင်သည့်ရက် ၂၀၂၆ ဒီဇင်ဘာ ၂၁ ရက်',
+    updated: 'နောက်ဆုံးပြင်ဆင်သည့်ရက် ၂၀၂၆ ဒီဇင်ဘာ ၂၂ ရက်',
     introduction: 'ဓမ္မစကူးလ် ဖောင်ဒေးရှင်းသည် Dhamma School Foundation မိုဘိုင်းအက်ပ်နှင့် ဝက်ဘ်ဆိုက်ကို စီမံဆောင်ရွက်ပါသည်။ ဤမူဝါဒတွင် ဝန်ဆောင်မှုများကို အသုံးပြုသည့်အခါ ကိုင်တွယ်သည့် အချက်အလက်များ၊ အသုံးပြုရသည့် ရည်ရွယ်ချက်များနှင့် ဆက်သွယ်နိုင်ပုံကို ဖော်ပြထားပါသည်။',
     sections: [
       {
@@ -106,7 +107,7 @@ const policy = {
       {
         title: 'သိမ်းဆည်းမှုနှင့် လုံခြုံရေး',
         paragraphs: [
-          'ဝန်ဆောင်မှုပေးရန်၊ အကောင့်နှင့် အရောင်းအဝယ်များ စီမံရန်၊ ပြဿနာဖြေရှင်းရန်နှင့် သက်ဆိုင်ရာ ဥပဒေ သို့မဟုတ် မှတ်တမ်းထိန်းသိမ်းရန် လိုအပ်သည့်ကာလအထိ အချက်အလက်များကို သိမ်းဆည်းပါသည်။ ထိုရည်ရွယ်ချက်များအတွက် လိုအပ်ပါက အကောင့်ဖျက်ပြီးနောက် အော်ဒါနှင့် အလှူမှတ်တမ်းများကို ဆက်လက်သိမ်းဆည်းနိုင်ပါသည်။',
+          'ဝန်ဆောင်မှုပေးရန်၊ အကောင့်နှင့် အရောင်းအဝယ်များ စီမံရန်၊ ပြဿနာဖြေရှင်းရန်နှင့် သက်ဆိုင်ရာ ဥပဒေ သို့မဟုတ် မှတ်တမ်းထိန်းသိမ်းရန် လိုအပ်သည့်ကာလအထိ အချက်အလက်များကို သိမ်းဆည်းပါသည်။ အကောင့်ဖျက်သည့်အခါ အကောင့်နှင့် ချိတ်ဆက်ထားသော မှတ်တမ်းများကို လက်ရှိစနစ်မှ ဖယ်ရှားပါသည်။ အရန်ကူးထားသော အချက်အလက်များနှင့် ငွေပေးချေမှုဝန်ဆောင်မှုများတွင် သီးခြားရှိသော မှတ်တမ်းများသည် ၎င်းတို့၏ သိမ်းဆည်းချိန်အတိုင်း ရှိနိုင်ပါသည်။',
           'ဝင်ရောက်ခွင့်ထိန်းချုပ်မှုနှင့် လုံခြုံသော ချိတ်ဆက်မှုများအပါအဝင် အကာအကွယ်များကို အသုံးပြုပါသည်။ အချက်အလက် ပေးပို့ခြင်းနှင့် သိမ်းဆည်းခြင်းတွင် အပြည့်အဝလုံခြုံမှုကို အာမခံ၍မရပါ။',
         ],
       },
@@ -114,8 +115,8 @@ const policy = {
         id: 'account-deletion',
         title: 'အကောင့်နှင့် အချက်အလက် ဖျက်ပေးရန် တောင်းဆိုခြင်း',
         paragraphs: [
-          'သင်၏အကောင့် သို့မဟုတ် အခြားကိုယ်ရေးအချက်အလက်များ ဖျက်ပေးရန် အောက်ပါအီးမေးလ်သို့ ဆက်သွယ်ပါ။ အကောင့်နှင့်ဆက်စပ်သော အီးမေးလ်လိပ်စာနှင့် ဖျက်လိုသည့်အရာကို ဖော်ပြပါ။ အထောက်အထား အတည်ပြုရန် တောင်းဆိုနိုင်ပါသည်။ စကားဝှက် သို့မဟုတ် ငွေပေးချေမှုဆိုင်ရာ လျှို့ဝှက်အချက်အလက်များ မပို့ပါနှင့်။',
-          'တောင်းဆိုချက်ကို စစ်ဆေးပြီး ဖြစ်နိုင်သည့် အကောင့်ဆိုင်ရာအချက်အလက်များကို ဖျက်ပေးပါမည်။ ဥပဒေ၊ လုံခြုံရေး သို့မဟုတ် မှတ်တမ်းထိန်းသိမ်းရေးအတွက် အချို့မှတ်တမ်းများကို ဆက်လက်သိမ်းဆည်းရန် လိုအပ်နိုင်ပါသည်။',
+          'အောက်ပါ အကောင့်ဖျက်ရန် စာမျက်နှာတွင် သင့်အီးမေးလ်ကို ထည့်၍ ကုဒ်အတည်ပြုပြီး အပြီးတိုင်ဖျက်ရန် အတည်ပြုပါ။ ကိုယ်ရေးအချက်အလက်၊ ဝင်ရောက်မှု၊ ဈေးခြင်းတောင်း၊ အသိပေးချက်၊ ဆက်စပ်အော်ဒါနှင့် ငွေပေးချေမှု၊ အလှူ၊ ကျောင်းစာရင်းနှင့် ပုံဖိုင်များကို ဖျက်ပါမည်။',
+          'အကောင့်နှင့် မချိတ်ဆက်ထားသော မှတ်တမ်းများအတွက် ကျွန်ုပ်တို့ထံ ဆက်သွယ်ပါ။ စကားဝှက် သို့မဟုတ် ငွေပေးချေမှုဆိုင်ရာ လျှို့ဝှက်အချက်အလက်များ မပို့ပါနှင့်။',
         ],
       },
       {
@@ -151,6 +152,11 @@ export default function PolicyPage() {
             {paragraphs.map((paragraph) => (
               <p key={paragraph} className="mb-3 text-base leading-8">{paragraph}</p>
             ))}
+            {id === 'account-deletion' && (
+              <Link to="/delete-account/" className="font-medium text-green-800 underline">
+                {language === 'my' ? 'အကောင့်ဖျက်ရန်' : 'Delete account'}
+              </Link>
+            )}
           </section>
         ))}
         <section className="mt-9 rounded-xl border border-green-200 bg-green-50 p-5">

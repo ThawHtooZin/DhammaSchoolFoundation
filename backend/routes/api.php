@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccountDeletionController;
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
@@ -34,6 +35,12 @@ Route::post('/password/forgot', [PasswordResetController::class, 'requestCode'])
 Route::post('/password/reset', [PasswordResetController::class, 'reset'])
     ->middleware('throttle:20,1')
     ->name('api.password.reset');
+
+Route::middleware('throttle:20,1')->prefix('account-deletion')->group(function () {
+    Route::post('/code', [AccountDeletionController::class, 'requestCode']);
+    Route::post('/verify', [AccountDeletionController::class, 'verify']);
+    Route::post('/confirm', [AccountDeletionController::class, 'confirm']);
+});
 
 Route::get('/donation-details', DonationDetailsController::class)->name('api.donations.details');
 Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('api.payment-methods.index');

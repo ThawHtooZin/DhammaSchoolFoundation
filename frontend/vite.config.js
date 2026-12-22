@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: fileURLToPath(new URL('./index.html', import.meta.url)),
           privacy: fileURLToPath(new URL('./privacy-policy/index.html', import.meta.url)),
+          deletion: fileURLToPath(new URL('./delete-account/index.html', import.meta.url)),
         },
       },
     },

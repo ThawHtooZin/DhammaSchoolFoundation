@@ -119,6 +119,32 @@ All endpoints are unauthenticated and expose published content only:
 Collections follow the existing `data`, `links`, and `meta` response convention. Unpublished
 grades and lessons return 404 on detail routes and are excluded from public collections.
 
+## Account deletion
+
+The public website page is available at `/delete-account/`. Users enter their account email,
+verify the six digit code sent to it, review the data, and confirm permanent deletion. The page
+can be used without signing in. Use its public HTTPS URL as the Google Play account deletion URL.
+
+### Deployment
+
+- Run `php artisan migrate --force` to create the file cleanup table and link new school
+  registrations to their submitting accounts.
+- Configure `RESEND_API_KEY` and run a queue worker to deliver verification emails.
+- For accounts linked to Google, set `FIREBASE_PROJECT_ID` to the project ID and
+  `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of a service account JSON file.
+  The service account needs `firebaseauth.users.delete` permission in that project. Keep the file outside the repository
+  and web root. Firebase deletion uses the
+  [Identity Platform API](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/projects.accounts/delete).
+- Run the Laravel scheduler every minute. It retries deletion of uploaded files that could not
+  be removed immediately. The web process and scheduler need access to the same private storage.
+- Rebuild and deploy the frontend and refresh the Laravel configuration cache if used.
+
+Deletion removes account records and linked orders, payments, donations, school registrations,
+and uploads. Older school submissions and records already detached from accounts have no reliable
+account link and require a separate request. Backups and records held by payment providers follow
+their own retention schedules. Firebase linked accounts remain intact locally if the Firebase
+deletion request cannot be completed.
+
 ### Verification
 
 From the backend directory, run `php artisan test`. From the frontend directory, run `npm test`,

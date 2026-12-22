@@ -13,7 +13,7 @@ class SchoolRegisterController extends Controller
     {
         $validated = $request->validated();
         $signature = $validated['signature_image'];
-        $result = $submissions->submit($validated, $signature);
+        $result = $submissions->submit($validated, $signature, $request->user()->id);
         $submission = $result['submission'];
 
         return response()->json([

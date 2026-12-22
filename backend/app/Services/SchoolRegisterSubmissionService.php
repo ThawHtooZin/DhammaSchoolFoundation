@@ -17,7 +17,7 @@ class SchoolRegisterSubmissionService
      * @param  array<string, mixed>  $attributes
      * @return array{submission: SchoolRegisterSubmission, reused: bool}
      */
-    public function submit(array $attributes, UploadedFile $signature): array
+    public function submit(array $attributes, UploadedFile $signature, int $userId): array
     {
         $idempotencyKey = $attributes['idempotency_key'];
         unset($attributes['idempotency_key'], $attributes['signature_image']);
@@ -33,15 +33,16 @@ class SchoolRegisterSubmissionService
 
         $existing = SchoolRegisterSubmission::query()->where('idempotency_key', $idempotencyKey)->first();
         if ($existing) {
-            return $this->reuseExisting($existing, $requestHash);
+            return $this->reuseExisting($existing, $requestHash, $userId);
         }
 
         $signaturePath = $this->signatures->store($signature);
 
         try {
-            $submission = DB::transaction(function () use ($attributes, $rows, $signaturePath, $idempotencyKey, $requestHash): SchoolRegisterSubmission {
+            $submission = DB::transaction(function () use ($attributes, $rows, $signaturePath, $idempotencyKey, $requestHash, $userId): SchoolRegisterSubmission {
                 $submission = SchoolRegisterSubmission::query()->create([
                     ...$attributes,
+                    'user_id' => $userId,
                     'signature_path' => $signaturePath,
                     'idempotency_key' => $idempotencyKey,
                     'request_hash' => $requestHash,
@@ -62,7 +63,7 @@ class SchoolRegisterSubmissionService
             $this->signatures->deleteStored($signaturePath);
             $existing = SchoolRegisterSubmission::query()->where('idempotency_key', $idempotencyKey)->first();
             if ($existing) {
-                return $this->reuseExisting($existing, $requestHash);
+                return $this->reuseExisting($existing, $requestHash, $userId);
             }
 
             throw $exception;
@@ -73,9 +74,9 @@ class SchoolRegisterSubmissionService
     }
 
     /** @return array{submission: SchoolRegisterSubmission, reused: bool} */
-    private function reuseExisting(SchoolRegisterSubmission $submission, string $requestHash): array
+    private function reuseExisting(SchoolRegisterSubmission $submission, string $requestHash, int $userId): array
     {
-        if (! hash_equals($submission->request_hash, $requestHash)) {
+        if ((int) $submission->user_id !== $userId || ! hash_equals($submission->request_hash, $requestHash)) {
             throw new ConflictHttpException('This submission key was already used for different information.');
         }
 
