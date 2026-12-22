@@ -57,6 +57,16 @@
             </details>
         @endcanany
 
+        @canany(['tot-profiles.view', 'organization-chart.view'])
+            <details class="admin-nav-group" @if(request()->routeIs('admin.tot.profiles.*', 'admin.organization-chart.*')) open @endif>
+                <summary><span>Public directories</span><svg class="admin-nav-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+                <div class="admin-nav-group-links">
+                    @can('tot-profiles.view')<a @class(['active' => request()->routeIs('admin.tot.profiles.*')]) href="{{ route('admin.tot.profiles.index') }}">ToT teachers</a>@endcan
+                    @can('organization-chart.view')<a @class(['active' => request()->routeIs('admin.organization-chart.*')]) href="{{ route('admin.organization-chart.index') }}">Organization chart</a>@endcan
+                </div>
+            </details>
+        @endcanany
+
         @canany(['tot-grades.view', 'tot-lessons.view'])
             <details class="admin-nav-group" @if(request()->routeIs('admin.tot.*')) open @endif>
                 <summary><span>Training videos</span><svg class="admin-nav-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>

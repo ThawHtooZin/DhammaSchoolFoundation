@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\ManagementAccountController;
 use App\Http\Controllers\Admin\ManagementAuthController;
 use App\Http\Controllers\Admin\NormalUserController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OrganizationChartController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\PaymentSlipController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolRegisterController;
 use App\Http\Controllers\Admin\TotGradeController;
 use App\Http\Controllers\Admin\TotLessonController;
+use App\Http\Controllers\Admin\TotProfileController;
 use App\Http\Controllers\Api\DonationSlipPreviewController;
 use App\Http\Controllers\DonationCertificateController;
 use App\Http\Controllers\ProductImageController;
@@ -65,7 +67,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('school-registers.show');
 
         Route::get('/', fn () => view('admin.dashboard'))
-            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|categories.view|orders.view|donations.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view|school-registers.view')
+            ->middleware('permission:users.view|management-accounts.view|roles.view|items.view|categories.view|orders.view|donations.view|payment-methods.view|announcements.view|activities.view|tot-grades.view|tot-lessons.view|tot-profiles.view|organization-chart.view|media-magazines.view|media-grades.view|media-grade-songs.view|media-dhamma-songs.view|school-registers.view')
             ->name('dashboard');
 
         Route::get('/activities', [ActivityController::class, 'index'])
@@ -231,6 +233,32 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('paymentMethod')
             ->middleware('permission:payment-methods.view')
             ->name('payment-methods.show');
+
+        Route::prefix('tot/profiles')->name('tot.profiles.')->group(function (): void {
+            Route::get('/', [TotProfileController::class, 'index'])->middleware('permission:tot-profiles.view')->name('index');
+            Route::get('/create', [TotProfileController::class, 'create'])->middleware('permission:tot-profiles.create')->name('create');
+            Route::post('/', [TotProfileController::class, 'store'])->middleware('permission:tot-profiles.create')->name('store');
+            Route::post('/order/{type}', [TotProfileController::class, 'reorder'])->middleware('permission:tot-profiles.reorder')->name('reorder');
+            Route::get('/{profile}/edit', [TotProfileController::class, 'edit'])->whereNumber('profile')->middleware('permission:tot-profiles.update')->name('edit');
+            Route::patch('/{profile}', [TotProfileController::class, 'update'])->whereNumber('profile')->middleware('permission:tot-profiles.update')->name('update');
+            Route::delete('/{profile}', [TotProfileController::class, 'destroy'])->whereNumber('profile')->middleware('permission:tot-profiles.delete')->name('destroy');
+        });
+
+        Route::prefix('organization-chart')->name('organization-chart.')->group(function (): void {
+            Route::get('/', [OrganizationChartController::class, 'index'])->middleware('permission:organization-chart.view')->name('index');
+            Route::get('/groups/create', [OrganizationChartController::class, 'createGroup'])->middleware('permission:organization-chart.create')->name('groups.create');
+            Route::post('/groups', [OrganizationChartController::class, 'storeGroup'])->middleware('permission:organization-chart.create')->name('groups.store');
+            Route::post('/groups/order', [OrganizationChartController::class, 'reorderGroups'])->middleware('permission:organization-chart.reorder')->name('groups.reorder');
+            Route::get('/groups/{group}/edit', [OrganizationChartController::class, 'editGroup'])->whereNumber('group')->middleware('permission:organization-chart.update')->name('groups.edit');
+            Route::patch('/groups/{group}', [OrganizationChartController::class, 'updateGroup'])->whereNumber('group')->middleware('permission:organization-chart.update')->name('groups.update');
+            Route::delete('/groups/{group}', [OrganizationChartController::class, 'destroyGroup'])->whereNumber('group')->middleware('permission:organization-chart.delete')->name('groups.destroy');
+            Route::get('/groups/{group}/members/create', [OrganizationChartController::class, 'createMember'])->whereNumber('group')->middleware('permission:organization-chart.create')->name('members.create');
+            Route::post('/groups/{group}/members/order', [OrganizationChartController::class, 'reorderMembers'])->whereNumber('group')->middleware('permission:organization-chart.reorder')->name('members.reorder');
+            Route::post('/members', [OrganizationChartController::class, 'storeMember'])->middleware('permission:organization-chart.create')->name('members.store');
+            Route::get('/members/{member}/edit', [OrganizationChartController::class, 'editMember'])->whereNumber('member')->middleware('permission:organization-chart.update')->name('members.edit');
+            Route::patch('/members/{member}', [OrganizationChartController::class, 'updateMember'])->whereNumber('member')->middleware('permission:organization-chart.update')->name('members.update');
+            Route::delete('/members/{member}', [OrganizationChartController::class, 'destroyMember'])->whereNumber('member')->middleware('permission:organization-chart.delete')->name('members.destroy');
+        });
 
         foreach (['student' => 'Student Teaching Videos', 'teacher' => 'Teacher Training Videos'] as $collection => $label) {
             Route::get("/tot/{$collection}-videos", [TotGradeController::class, 'index'])

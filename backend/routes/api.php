@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentSlipController;
+use App\Http\Controllers\Api\PublicDirectoryController;
 use App\Http\Controllers\Api\SchoolRegisterController;
 use App\Http\Controllers\Api\TotController;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +75,8 @@ Route::get('/media-files/{mediaType}/{mediaId}/{variant?}', MediaFileController:
     ->name('api.media-files.show');
 
 Route::get('/tot/sections', [TotController::class, 'sections'])->name('api.tot.sections');
+Route::get('/tot/profiles', [PublicDirectoryController::class, 'profiles'])->name('api.tot.profiles');
+Route::get('/organization-chart', [PublicDirectoryController::class, 'organizationChart'])->name('api.organization-chart');
 Route::get('/tot/grades', [TotController::class, 'grades'])->name('api.tot.grades.index');
 Route::get('/tot/grades/{grade}', [TotController::class, 'grade'])
     ->whereNumber('grade')

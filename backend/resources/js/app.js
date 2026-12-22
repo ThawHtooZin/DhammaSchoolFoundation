@@ -1,6 +1,7 @@
 import './product-image-optimization.js'
 import './magazine-pdf-upload.js'
 import './publication-upload.js'
+import './public-directory.js'
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',

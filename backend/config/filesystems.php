@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'public_directory_legacy_source' => env('PUBLIC_DIRECTORY_LEGACY_SOURCE', base_path('../frontend/public')),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

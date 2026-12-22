@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import PageLayout from '../../components/PageLayout.jsx'
 import TrainingContentContainer from '../../components/TrainingContentContainer.jsx'
-import { totProfiles } from '../../data/totProfiles.js'
+import DirectoryStatus from '../../components/DirectoryStatus.jsx'
+import { usePublicDirectory } from '../../hooks/usePublicDirectory.js'
 import { useLanguage } from '../../i18n/useLanguage.js'
 
 function ProfileCard({ person }) {
@@ -18,9 +19,9 @@ function ProfileCard({ person }) {
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
       <div className="relative aspect-[3/3] overflow-hidden bg-gradient-to-br from-green-50 via-emerald-50 to-[#f5edda]">
-        {person.image && !imageFailed ? (
+        {person.photo_url && !imageFailed ? (
           <img
-            src={person.image}
+            src={person.photo_url}
             alt={person.name}
             loading="lazy"
             onError={() => setImageFailed(true)}
@@ -51,7 +52,7 @@ function ProfileCard({ person }) {
               {t('Position')}
             </dt>
             <dd className="mt-1 text-sm leading-6 text-slate-700 sm:text-base">
-              {person.roleTitle || '—'}
+              {person.position || '—'}
             </dd>
           </div>
 
@@ -187,9 +188,10 @@ function ProfileCarousel({ title, people }) {
 export default function ToTInfoPage() {
   const { t } = useLanguage()
 
-  const hasProfiles =
-    totProfiles.technicalTeachers.length > 0 ||
-    totProfiles.totInstructors.length > 0
+  const { data: profiles, loading, error, retry } = usePublicDirectory('/tot/profiles')
+  const technicians = profiles.filter((profile) => profile.type === 'technician')
+  const instructors = profiles.filter((profile) => profile.type === 'instructor')
+  const hasProfiles = technicians.length > 0 || instructors.length > 0
 
   return (
     <PageLayout
@@ -202,17 +204,19 @@ export default function ToTInfoPage() {
       >
 
         {/* Profile Sections */}
-        {hasProfiles ? (
+        {loading || error ? (
+          <DirectoryStatus loading={loading} retry={retry} />
+        ) : hasProfiles ? (
           <div className="mt-10">
 
             <ProfileCarousel
               title="နည်းပညာဆရာ/ဆရာမများ"
-              people={totProfiles.technicalTeachers}
+              people={technicians}
             />
 
             <ProfileCarousel
               title="ဆရာဖြစ်သင်တန်းနည်းပြ ဆရာ/ဆရာမများ"
-              people={totProfiles.totInstructors}
+              people={instructors}
             />
 
           </div>

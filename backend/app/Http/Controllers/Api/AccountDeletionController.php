@@ -8,8 +8,9 @@ use App\Services\AccountDeletionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use RuntimeException;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 
 class AccountDeletionController extends Controller
 {
@@ -53,7 +54,12 @@ class AccountDeletionController extends Controller
             $deleted = $codes->confirm($data['token'], $deletion);
         } catch (HttpException $error) {
             throw $error;
-        } catch (RuntimeException) {
+        } catch (Throwable $error) {
+            Log::error('Account deletion failed.', [
+                'exception_type' => $error::class,
+                'error_code' => (string) $error->getCode(),
+            ]);
+
             return response()->json(['message' => 'Account deletion is temporarily unavailable. Please try again.'], 503);
         }
 
