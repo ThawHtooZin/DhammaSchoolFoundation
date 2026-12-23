@@ -6,7 +6,7 @@ import DirectoryStatus from '../components/DirectoryStatus.jsx'
 import { usePublicDirectory } from '../hooks/usePublicDirectory.js'
 
 const title = 'Organization Chart'
-const photoFrame = 'block h-[260px] w-[160px] rounded-[14px] border-[5px] border-yellow-500 shadow-md shadow-green-700/20'
+const photoFrame = 'block h-[310px] w-[210px] rounded-[14px] border-[5px] border-yellow-500 shadow-md shadow-green-700/20'
 
 function LotusDivider() {
   const petalId = useId()
@@ -89,7 +89,7 @@ export default function OrganizationChartPage() {
                 {members.map((member) => (
                   <li
                     key={member.id}
-                    className="w-[160px] shrink-0"
+                    className="w-[210px] shrink-0"
                   >
                     {member.photo_url ? (
                       <img
