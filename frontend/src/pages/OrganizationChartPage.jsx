@@ -6,6 +6,7 @@ import DirectoryStatus from '../components/DirectoryStatus.jsx'
 import { usePublicDirectory } from '../hooks/usePublicDirectory.js'
 
 const title = 'Organization Chart'
+const photoFrame = 'block h-[260px] w-[160px] rounded-[14px] border-[5px] border-yellow-500 shadow-md shadow-green-700/20'
 
 function LotusDivider() {
   const petalId = useId()
@@ -58,7 +59,7 @@ export default function OrganizationChartPage() {
       bannerTone="solid"
     >
       <div
-        className={`space-y-14 bg-white px-2 py-10 text-center text-green-700 md:px-10 lg:px-42 xl:px-52 ${language === 'my' ? 'font-myanmar' : ''
+        className={`space-y-14 bg-white px-2 py-10 text-center text-green-700 sm:px-4 lg:px-6 ${language === 'my' ? 'font-myanmar' : ''
           }`}
       >
         {loading || error ? <DirectoryStatus loading={loading} retry={retry} /> : null}
@@ -83,22 +84,22 @@ export default function OrganizationChartPage() {
 
               <ul
                 role="list"
-                className="mt-5 flex flex-wrap justify-center gap-[var(--photo-gap)] [--photo-gap:1rem] [--photo-columns:2] sm:[--photo-columns:3] md:[--photo-columns:4] xl:[--photo-columns:7]"
+                className="mt-5 flex flex-wrap justify-center gap-3"
               >
                 {members.map((member) => (
                   <li
                     key={member.id}
-                    className="min-w-0 basis-[calc((100%_+_var(--photo-gap))/var(--photo-columns)_-_var(--photo-gap))]"
+                    className="w-[160px] shrink-0"
                   >
                     {member.photo_url ? (
                       <img
                         src={member.photo_url}
                         alt={member.name}
                         loading="lazy"
-                        className="aspect-[2/3] w-full rounded-[14px] border-8 border-yellow-500 object-cover shadow-md shadow-green-700/20"
+                        className={`${photoFrame} object-cover`}
                       />
                     ) : (
-                      <div aria-hidden="true" className="grid aspect-[2/3] w-full place-items-center rounded-[14px] border-8 border-yellow-500 bg-green-50 text-2xl font-bold text-green-800 shadow-md shadow-green-700/20">
+                      <div aria-hidden="true" className={`${photoFrame} !grid place-items-center bg-green-50 text-2xl font-bold text-green-800`}>
                         {member.name.slice(0, 1)}
                       </div>
                     )}
