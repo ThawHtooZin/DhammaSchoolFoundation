@@ -10,6 +10,8 @@ class PermissionCatalog
     public static function all(): array
     {
         return [
+            'analytics.view' => ['label' => 'View website analytics', 'module' => 'Analytics'],
+            'traffic-ips.view' => ['label' => 'View website IP logs', 'module' => 'Analytics'],
             'users.view' => ['label' => 'View normal users', 'module' => 'User Management'],
             'users.update' => ['label' => 'Edit normal user details', 'module' => 'User Management'],
             'users.delete' => ['label' => 'Delete normal user accounts', 'module' => 'User Management'],

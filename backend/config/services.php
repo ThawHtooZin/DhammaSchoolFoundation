@@ -27,6 +27,12 @@ return [
         'credentials_path' => env('GOOGLE_APPLICATION_CREDENTIALS'),
     ],
 
+    'analytics' => [
+        'property_id' => env('ANALYTICS_PROPERTY_ID'),
+        'stream_id' => env('ANALYTICS_STREAM_ID'),
+        'credentials_path' => env('ANALYTICS_CREDENTIALS_PATH'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

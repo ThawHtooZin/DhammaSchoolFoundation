@@ -21,7 +21,12 @@ use App\Http\Controllers\Api\PaymentSlipController;
 use App\Http\Controllers\Api\PublicDirectoryController;
 use App\Http\Controllers\Api\SchoolRegisterController;
 use App\Http\Controllers\Api\TotController;
+use App\Http\Controllers\Api\TrafficViewController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/site-analytics/views', TrafficViewController::class)
+    ->middleware('throttle:120,1')
+    ->name('api.site-analytics.views');
 
 Route::middleware('throttle:5,1')->group(function () {
     Route::post('/register/code', [AuthController::class, 'requestRegistrationCode']);
