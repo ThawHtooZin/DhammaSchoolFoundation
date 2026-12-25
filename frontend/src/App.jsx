@@ -30,7 +30,6 @@ import TrainingVideoCollectionPage from './pages/ToT/TrainingVideoCollectionPage
 import TrainingVideoLessonPage from './pages/ToT/TrainingVideoLessonPage.jsx'
 import SchoolRegisterPage from './pages/ToT/SchoolRegisterPage.jsx'
 import { useLanguage } from './i18n/useLanguage.js'
-import AnalyticsConsent from './components/AnalyticsConsent.jsx'
 
 function App() {
   const { pathname } = useLocation()
@@ -85,8 +84,6 @@ function App() {
   }, [pathname, t])
 
   return (
-    <>
-    <AnalyticsConsent />
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<AuthPage key="login" mode="login" />} />
@@ -159,7 +156,6 @@ function App() {
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
-    </>
   )
 }
 

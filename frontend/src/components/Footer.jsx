@@ -99,9 +99,6 @@ const Footer = () => {
                     <Link to="/delete-account/" className="rounded-sm font-medium underline underline-offset-4 hover:text-green-100 focus-visible:outline-2 focus-visible:outline-offset-4">
                         {t("Delete account")}
                     </Link>
-                    <button type="button" className="font-medium underline underline-offset-4" onClick={() => window.dispatchEvent(new Event('dsf:analytics-settings'))}>
-                        {t("Analytics settings")}
-                    </button>
                     <span className="font-medium">Yangon, Myanmar</span>
                 </div>
             </div>

@@ -1,10 +1,5 @@
 export const translations = {
   en: {
-    "Website analytics": "Website analytics",
-    "Allow website analytics? DSF records your IP address, estimated country and visit time for up to 30 days. Google Analytics may also be used.": "Allow website analytics? DSF records your IP address, estimated country and visit time for up to 30 days. Google Analytics may also be used.",
-    "Allow analytics": "Allow analytics",
-    "Decline": "Decline",
-    "Analytics settings": "Analytics settings",
     "Delete account": "Delete account",
     "Privacy Policy": "Privacy Policy",
     Donate: "Donate",
@@ -193,11 +188,6 @@ export const translations = {
     "Ceremonial & Religious Accessories": "Ceremonial & Religious Accessories",
   },
   my: {
-    "Website analytics": "ဝက်ဘ်ဆိုက် အသုံးပြုမှု စာရင်းအချက်အလက်",
-    "Allow website analytics? DSF records your IP address, estimated country and visit time for up to 30 days. Google Analytics may also be used.": "ဝက်ဘ်ဆိုက် အသုံးပြုမှုကို တိုင်းတာခွင့်ပြုမလား။ DSF သည် သင်၏ IP လိပ်စာ၊ ခန့်မှန်းနိုင်ငံနှင့် ဝင်ရောက်ချိန်ကို ရက် ၃၀ အထိ သိမ်းဆည်းပါသည်။ Google Analytics ကိုလည်း အသုံးပြုနိုင်ပါသည်။",
-    "Allow analytics": "ခွင့်ပြုမည်",
-    "Decline": "ငြင်းပယ်မည်",
-    "Analytics settings": "အသုံးပြုမှု စာရင်းအချက်အလက် ဆက်တင်များ",
     "Delete account": "အကောင့်ဖျက်ရန်",
     "Privacy Policy": "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
     Donate: "လှူဒါန်းရန်",

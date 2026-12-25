@@ -23,8 +23,6 @@ const policy = {
         paragraphs: [
           'Our servers and hosting providers may process technical information such as IP addresses, request details, device or browser information and error logs to deliver and secure the services.',
           'The website uses cookies for sessions and request security, and browser storage for preferences and saved drafts. A donation draft can include the details and payment slip you entered. The mobile app uses device storage for settings and sign-in session information.',
-          'If you allow website analytics, DSF records your IP address, estimated country and visit time for up to 30 days. You can withdraw consent in Analytics settings in the website footer.',
-          'If you allow website analytics, Google Analytics uses cookies and receives information such as pages viewed, approximate location, and browser or device details to help us understand website usage. You can change your choice in Analytics settings in the website footer.',
           'When you view embedded YouTube content or thumbnails, YouTube may receive technical information such as your IP address and device or browser details. The website also loads fonts from Google.',
         ],
       },
@@ -90,8 +88,6 @@ const policy = {
         paragraphs: [
           'ဝန်ဆောင်မှု ပေးပို့ရန်နှင့် လုံခြုံရေးအတွက် ဆာဗာနှင့် hosting ဝန်ဆောင်မှုပေးသူများက IP လိပ်စာ၊ တောင်းဆိုမှုအသေးစိတ်၊ စက် သို့မဟုတ် browser အချက်အလက်နှင့် အမှားမှတ်တမ်းများကို ကိုင်တွယ်နိုင်ပါသည်။',
           'ဝက်ဘ်ဆိုက်သည် session နှင့် လုံခြုံရေးအတွက် cookies ကို အသုံးပြုပြီး ဦးစားပေးဆက်တင်များနှင့် မူကြမ်းများအတွက် browser storage ကို အသုံးပြုပါသည်။ အလှူမူကြမ်းတွင် ဖြည့်ထားသောအချက်အလက်နှင့် ပြေစာပုံ ပါဝင်နိုင်ပါသည်။ မိုဘိုင်းအက်ပ်သည် ဆက်တင်နှင့် ဝင်ရောက်မှုဆိုင်ရာ အချက်အလက်များကို စက်တွင် သိမ်းဆည်းပါသည်။',
-          'ဝက်ဘ်ဆိုက် အသုံးပြုမှုကို ခွင့်ပြုပါက DSF သည် သင်၏ IP လိပ်စာ၊ ခန့်မှန်းနိုင်ငံနှင့် ဝင်ရောက်ချိန်ကို ရက် ၃၀ အထိ သိမ်းဆည်းပါသည်။ ဝက်ဘ်ဆိုက်အောက်ခြေရှိ Analytics settings တွင် ခွင့်ပြုချက်ကို ပြန်လည်ရုပ်သိမ်းနိုင်ပါသည်။',
-          'ဝက်ဘ်ဆိုက် အသုံးပြုမှုစာရင်းအချက်အလက်ကို ခွင့်ပြုပါက Google Analytics သည် cookies ကို အသုံးပြုပြီး ကြည့်ရှုသည့်စာမျက်နှာများ၊ ခန့်မှန်းတည်နေရာနှင့် browser သို့မဟုတ် စက်အချက်အလက်များကို လက်ခံရရှိပါသည်။ ဝက်ဘ်ဆိုက်အောက်ခြေရှိ Analytics settings တွင် သင့်ရွေးချယ်မှုကို ပြောင်းလဲနိုင်ပါသည်။',
           'YouTube ဗီဒီယို သို့မဟုတ် thumbnail ကို ကြည့်သည့်အခါ YouTube က IP လိပ်စာနှင့် စက် သို့မဟုတ် browser အချက်အလက်များကို ရရှိနိုင်ပါသည်။ ဝက်ဘ်ဆိုက်သည် Google ထံမှ ဖောင့်များကိုလည်း ရယူပါသည်။',
         ],
       },
