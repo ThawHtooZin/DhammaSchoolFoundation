@@ -1,5 +1,6 @@
 export const translations = {
   en: {
+    "Contact us": "Contact us",
     "Delete account": "Delete account",
     "Privacy Policy": "Privacy Policy",
     Donate: "Donate",
@@ -188,6 +189,7 @@ export const translations = {
     "Ceremonial & Religious Accessories": "Ceremonial & Religious Accessories",
   },
   my: {
+    "Contact us": "ဆက်သွယ်ရန်",
     "Delete account": "အကောင့်ဖျက်ရန်",
     "Privacy Policy": "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
     Donate: "လှူဒါန်းရန်",

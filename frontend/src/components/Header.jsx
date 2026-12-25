@@ -32,6 +32,7 @@ const NAV_ITEMS = [
   { label: "Activities", href: "/activities" },
   { label: "Announcement", href: "/announcement" },
   { label: "Organization Chart", href: "/organization-chart" },
+  { label: "Contact us", href: "/contact-us" },
 ];
 
 const ACCOUNT_ITEMS = [

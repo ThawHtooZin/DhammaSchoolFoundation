@@ -23,7 +23,7 @@ const Footer = () => {
                         <p className="font-semibold text-2xl mb-2">{t("FooterContactInfo")}</p>
                         <div className="grid min-w-0 grid-cols-1 gap-1 text-base">
                             <span>+95 9 755 944 247</span>
-                            <a href="mailto:contact@dhammaschoolfoundation.org" className="[overflow-wrap:anywhere] hover:underline">contact@dhammaschoolfoundation.org</a>
+                            <a href="mailto:contact@dhammaschoolfoundation.com" className="[overflow-wrap:anywhere] hover:underline">contact@dhammaschoolfoundation.com</a>
                             <a
                                 href="https://www.DhammaSchoolFoundation.com"
                                 target="_blank"
@@ -42,7 +42,9 @@ const Footer = () => {
                         <div className="flex flex-col items-start md:items-center gap-2.5 text-xs font-medium">
                             {/* Facebook */}
                             <a
-                                href="#facebook"
+                                href="https://www.facebook.com/DhammaSchoolFoundation"
+                                target="_blank"
+                                rel="noreferrer"
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#3b5998] hover:bg-[#324b81] text-white transition-colors duration-200"
                             >
                                 <svg
@@ -57,7 +59,9 @@ const Footer = () => {
 
                             {/* YouTube */}
                             <a
-                                href="#youtube"
+                                href="https://www.youtube.com/@DhammaSchoolFoundation"
+                                target="_blank"
+                                rel="noreferrer"
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#ff0000] hover:bg-[#d90000] text-white transition-colors duration-200"
                             >
                                 <svg
@@ -93,6 +97,9 @@ const Footer = () => {
             <div className="border-t border-gray-300 bg-green-700">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
                     <span>© 2026 Dhamma School Foundation. All Rights Reserved.</span>
+                    <Link to="/contact-us" className="rounded-sm font-medium underline underline-offset-4 hover:text-green-100 focus-visible:outline-2 focus-visible:outline-offset-4">
+                        {t("Contact us")}
+                    </Link>
                     <Link to="/privacy-policy/" className="rounded-sm font-medium underline underline-offset-4 hover:text-green-100 focus-visible:outline-2 focus-visible:outline-offset-4">
                         {t("Privacy Policy")}
                     </Link>

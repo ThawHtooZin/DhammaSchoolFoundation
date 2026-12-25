@@ -22,6 +22,7 @@ import ProfilePage from './pages/ProfilePage.jsx'
 import OrdersPage from './pages/OrdersPage.jsx'
 import PolicyPage from './pages/PolicyPage.jsx'
 import DeleteAccountPage from './pages/DeleteAccountPage.jsx'
+import ContactPage from './pages/ContactPage.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import ToTGradeDetailPage from './pages/ToT/ToTGradeDetailPage.jsx'
 import ToTLessonDetailPage from './pages/ToT/ToTLessonDetailPage.jsx'
@@ -72,11 +73,12 @@ function App() {
       [/^\/guide$/, 'Management Guide Book'],
       [/^\/organization-chart\/?$/, 'Organization Chart'],
       [/^\/privacy-policy\/?$/, 'Privacy Policy'],
+      [/^\/contact-us\/?$/, 'Contact us'],
       [/^\/delete-account\/?$/, 'Delete account'],
     ]
     const match = titles.find(([pattern]) => pattern.test(pathname))
     const pageTitle = match?.[1] || 'Page Not Found'
-    const localizableTitles = ['Magazines & Journals', 'Songs by Grade', 'Dhamma School Songs', 'Donate', 'Organization Chart', 'Privacy Policy', 'Delete account']
+    const localizableTitles = ['Magazines & Journals', 'Songs by Grade', 'Dhamma School Songs', 'Donate', 'Organization Chart', 'Privacy Policy', 'Delete account', 'Contact us']
     const displayTitle = localizableTitles.includes(pageTitle) ? t(pageTitle) : pageTitle
     document.title = pathname === '/'
       ? 'Dhamma School Foundation'
@@ -146,6 +148,7 @@ function App() {
       <Route path="/shop" element={<ShopPage />} />
       <Route path="/donate" element={<DonatePage />} />
       <Route path="/privacy-policy" element={<PolicyPage />} />
+      <Route path="/contact-us" element={<ContactPage />} />
       <Route path="/delete-account" element={<DeleteAccountPage />} />
       <Route path="/activities" element={<ActivitiesPage />} />
       <Route path="/activities/:id" element={<ActivityDetailPage />} />
