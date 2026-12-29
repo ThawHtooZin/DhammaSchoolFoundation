@@ -133,7 +133,7 @@
 }
 
 /* Dhamma School storefront colors shared by the listing, dialog, and cart feedback. */
-.dsf-shop-page, .dsf-detail-backdrop, .dsf-shop-toast {
+.dsf-shop-page, .dsf-detail-backdrop {
   --shop-green: #126b36;
   --shop-green-dark: #0e542a;
   --shop-ink: #153624;
@@ -229,8 +229,6 @@
 .dsf-purchase-row > button:hover:not(:disabled) { background: var(--shop-green-dark); }
 .dsf-purchase-row > button:disabled { opacity: .45; cursor: not-allowed; }
 .dsf-stock-message { color: #913e2d; font-size: .85rem; }
-.dsf-shop-toast { position: fixed; z-index: 140; right: 1.2rem; bottom: 1.2rem; display: flex; align-items: center; gap: 1rem; background: var(--shop-green); padding: .9rem 1rem; color: white; box-shadow: 0 8px 24px #0002; }
-.dsf-shop-toast button { border: 0; background: transparent; color: white; font-size: 1.2rem; cursor: pointer; }
 @media (max-width: 900px) {
   .dsf-product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import PageLayout from '../components/PageLayout.jsx'
+import { useFeedback } from '../components/useFeedback.js'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { cancelOrder as requestCancelOrder, fetchAllOrders } from '../services/ordersApi.js'
 import ProductArtwork from '../shop/ProductArtwork.jsx'
 import { mapApiOrder } from '../shop/commerceMappers.js'
@@ -8,6 +10,8 @@ import { formatMmk } from '../shop/products.js'
 
 export default function OrdersPage() {
   const location = useLocation()
+  const showFeedback = useFeedback()
+  const { t } = useLanguage()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -77,12 +81,13 @@ export default function OrdersPage() {
   }, [orders, statusFilter, categoryFilter, search])
 
   async function handleCancel(order) {
-    if (!window.confirm(`Cancel order ${order.id}?`)) return
+    if (!window.confirm(t('Cancel order {order}?').replace('{order}', order.id))) return
 
     setCancelingOrderId(order.apiId)
     setActionError('')
     try {
       await requestCancelOrder(order.apiId)
+      showFeedback('Order cancelled.', order.id)
       await loadOrders()
     } catch (error) {
       setActionError(error.message)
@@ -96,7 +101,7 @@ export default function OrdersPage() {
       <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         {location.state?.paymentSubmitted && (
           <p role="status" className="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-900">
-            Payment slip submitted for order {location.state.orderNumber}.
+            {t('Payment slip submitted for order {order}. It is pending review.').replace('{order}', location.state.orderNumber)}
           </p>
         )}
         {actionError && (

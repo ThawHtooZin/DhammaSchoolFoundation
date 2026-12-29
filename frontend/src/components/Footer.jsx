@@ -23,7 +23,7 @@ const Footer = () => {
                         <p className="font-semibold text-2xl mb-2">{t("FooterContactInfo")}</p>
                         <div className="grid min-w-0 grid-cols-1 gap-1 text-base">
                             <span>+95 9 755 944 247</span>
-                            <a href="mailto:contact@dhammaschoolfoundation.com" className="[overflow-wrap:anywhere] hover:underline">contact@dhammaschoolfoundation.com</a>
+                            <a href="mailto:contact@dhammaschoolfoundation.org" className="[overflow-wrap:anywhere] hover:underline">contact@dhammaschoolfoundation.org</a>
                             <a
                                 href="https://www.DhammaSchoolFoundation.com"
                                 target="_blank"

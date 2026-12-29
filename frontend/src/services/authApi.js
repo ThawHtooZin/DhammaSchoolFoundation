@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(
+const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || "/api").replace(
   /\/$/,
   "",
 );
@@ -63,6 +63,12 @@ async function request(path, { method = "GET", payload } = {}) {
   }
 
   return data;
+}
+
+export function requestRegistrationCode(email, locale) {
+  return ensureCsrfCookie().then(() =>
+    request("register/code", { method: "POST", payload: { email, locale } }),
+  );
 }
 
 export function registerUser(credentials) {

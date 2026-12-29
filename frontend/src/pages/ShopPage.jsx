@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ItemImage from '../components/ItemImage.jsx'
 import PageLayout from '../components/PageLayout.jsx'
+import { useFeedback } from '../components/useFeedback.js'
 import { useLanguage } from '../i18n/useLanguage.js'
 import { formatMmk, mapApiItemToProduct } from '../shop/products.js'
 import CategoryNavigation from '../shop/CategoryNavigation.jsx'
@@ -41,14 +42,6 @@ function ProductDetail({ product, onClose, onAdd, adding, error, t, language }) 
   const panelRef = useRef(null)
 
   useEffect(() => {
-    const variant = product.variants.find((item) => sameOptions(item.optionValues, selection))
-    if (variant) {
-      setSelectedVariant(variant)
-      setQuantity((current) => Math.min(current, Math.max(1, variant.stock || 1)))
-    }
-  }, [product, selection])
-
-  useEffect(() => {
     panelRef.current?.focus()
     const onKeyDown = (event) => { if (event.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKeyDown)
@@ -56,7 +49,13 @@ function ProductDetail({ product, onClose, onAdd, adding, error, t, language }) 
   }, [onClose])
 
   function selectOption(group, value) {
-    setSelection((current) => ({ ...current, [group]: value }))
+    const nextSelection = { ...selection, [group]: value }
+    setSelection(nextSelection)
+    const variant = product.variants.find((item) => sameOptions(item.optionValues, nextSelection))
+    if (variant) {
+      setSelectedVariant(variant)
+      setQuantity((current) => Math.min(current, Math.max(1, variant.stock || 1)))
+    }
   }
 
   const available = Boolean(selectedVariant?.isActive && selectedVariant.stock > 0)
@@ -86,6 +85,7 @@ function ProductDetail({ product, onClose, onAdd, adding, error, t, language }) 
 
 export default function ShopPage() {
   const { addToCart } = useShop()
+  const showFeedback = useFeedback()
   const { t, language } = useLanguage()
   const [items, setItems] = useState([])
   const [categories, setCategories] = useState([])
@@ -95,10 +95,8 @@ export default function ShopPage() {
   const [retryCount, setRetryCount] = useState(0)
   const [search, setSearch] = useState('')
   const [selectedProduct, setSelectedProduct] = useState(null)
-  const [toast, setToast] = useState('')
   const [detailError, setDetailError] = useState('')
   const [adding, setAdding] = useState(false)
-  const toastId = useRef(0)
   const productsSectionRef = useRef(null)
   const products = useMemo(() => items.map(mapApiItemToProduct).filter((product) =>
     (categoryId === null || product.categoryId === categoryId)
@@ -131,8 +129,7 @@ export default function ShopPage() {
     try {
       await addToCart(product.id, quantity, variant?.id)
       setSelectedProduct(null)
-      setToast(`${product.name} added to your cart.`)
-      toastId.current += 1
+      showFeedback('Added to your cart.', product.name)
     } catch (error) {
       setDetailError(error.status === 401
         ? t('Please sign in to add items to your cart.')
@@ -172,7 +169,6 @@ export default function ShopPage() {
         </div>
       </main>
       {selectedProduct && <ProductDetail adding={adding} error={detailError} onAdd={handleAdd} onClose={() => setSelectedProduct(null)} product={selectedProduct} t={t} language={language} />}
-      {toast && <div className="dsf-shop-toast" key={toastId.current} role="status">{toast}<button aria-label={t('Close')} onClick={() => setToast('')} type="button">×</button></div>}
     </PageLayout>
   )
 }

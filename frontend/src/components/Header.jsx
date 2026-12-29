@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useLanguage } from "../i18n/useLanguage.js";
 import { useAuth } from "../auth/useAuth.js";
 import { useShop } from "../shop/useShop.js";
+import { useFeedback } from "./useFeedback.js";
 import { fetchNotifications, markNotificationRead } from "../services/notificationsApi.js";
 
 const NAV_ITEMS = [
@@ -296,6 +297,7 @@ export default function Header() {
   const { pathname } = useLocation();
   const { language, toggleLanguage, t } = useLanguage();
   const { user, status, error, refreshUser, logout } = useAuth();
+  const showFeedback = useFeedback();
   const { cartItems } = useShop();
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
@@ -366,6 +368,7 @@ export default function Header() {
 
     try {
       await logout();
+      showFeedback("You’re signed out.");
       setOpenDesktopMenu(null);
       setOpenMobileMenu(null);
       setMobileMenuOpen(false);

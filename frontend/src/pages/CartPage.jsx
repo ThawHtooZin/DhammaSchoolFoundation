@@ -2,10 +2,14 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import ItemImage from '../components/ItemImage.jsx'
 import PageLayout from '../components/PageLayout.jsx'
+import { useFeedback } from '../components/useFeedback.js'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { formatMmk } from '../shop/products.js'
 import { useShop } from '../shop/useShop.js'
 
 export default function CartPage() {
+  const showFeedback = useFeedback()
+  const { t } = useLanguage()
   const {
     cartItems,
     cartTotal,
@@ -24,20 +28,29 @@ export default function CartPage() {
     return () => controller.abort()
   }, [loadCart])
 
-  function updateQuantity(itemId, rawValue) {
+  function updateQuantity(item, rawValue) {
     const quantity = Number(rawValue)
-    if (!Number.isInteger(quantity) || quantity < 1) return
-    const item = cartItems.find((line) => line.id === itemId)
-    void setQuantity(itemId, quantity, item?.variantId).catch(() => {})
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return
+    if (item.quantity === quantity) return
+    showFeedback(null)
+    void setQuantity(item.variantId ? item.cartItemId : item.itemId, quantity, item.variantId)
+      .then(() => showFeedback('Cart quantity updated.'))
+      .catch(() => {})
   }
 
-  function removeItem(itemId) {
-    const item = cartItems.find((line) => line.id === itemId)
-    void removeFromCart(itemId, item?.variantId).catch(() => {})
+  function removeItem(item) {
+    showFeedback(null)
+    void removeFromCart(item.variantId ? item.cartItemId : item.itemId, item.variantId)
+      .then(() => showFeedback('Item removed from your cart.', item.name))
+      .catch(() => {})
   }
 
   function clearItems() {
-    void clearCart().catch(() => {})
+    if (!window.confirm(t('Remove all items from your cart?'))) return
+    showFeedback(null)
+    void clearCart()
+      .then(() => showFeedback('Cart cleared.'))
+      .catch(() => {})
   }
 
   return (
@@ -134,7 +147,7 @@ export default function CartPage() {
                         disabled={cartSaving}
                         max="99"
                         min="1"
-                        onChange={(event) => updateQuantity(item.id, event.target.value)}
+                        onChange={(event) => updateQuantity(item, event.target.value)}
                         type="number"
                         value={item.quantity}
                       />
@@ -147,7 +160,7 @@ export default function CartPage() {
                         type="button"
                         aria-label={`Remove ${item.name} from cart`}
                         disabled={cartSaving}
-                        onClick={() => removeItem(item.id)}
+                        onClick={() => removeItem(item)}
                         className="mt-1 inline-flex rounded p-1 text-red-700 hover:bg-red-50 disabled:opacity-50"
                       >
                         <svg

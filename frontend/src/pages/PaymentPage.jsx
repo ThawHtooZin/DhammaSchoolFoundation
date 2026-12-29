@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageLayout from '../components/PageLayout.jsx'
 import PaymentMethodLogo from '../components/PaymentMethodLogo.jsx'
+import { useFeedback } from '../components/useFeedback.js'
 import { checkoutCart } from '../services/cartApi.js'
 import { fetchOrder } from '../services/ordersApi.js'
 import { fetchPaymentMethods, submitPayment } from '../services/paymentsApi.js'
@@ -21,6 +22,7 @@ export default function PaymentPage() {
   const { cartItems, cartTotal, cartStatus, cartError, loadCart, clearCartAfterCheckout } =
     useShop()
   const navigate = useNavigate()
+  const showFeedback = useFeedback()
   const [searchParams, setSearchParams] = useSearchParams()
   const orderId = searchParams.get('order_id')
   const [loadedOrderState, setLoadedOrderState] = useState({
@@ -104,6 +106,7 @@ export default function PaymentPage() {
     try {
       const createdOrder = await checkoutCart(delivery)
       clearCartAfterCheckout()
+      showFeedback('Order placed. Submit your payment slip to continue.')
       setSearchParams({ order_id: String(createdOrder.id) })
     } catch (error) {
       setFormError(error.message)
@@ -157,6 +160,7 @@ export default function PaymentPage() {
         amount: order.total,
         slip: receipt,
       })
+      showFeedback(null)
       navigate('/orders', {
         state: { paymentSubmitted: true, orderNumber: order.id },
       })
