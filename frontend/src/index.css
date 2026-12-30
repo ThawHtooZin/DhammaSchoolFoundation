@@ -32,6 +32,32 @@
   --font-testimonial-myanmar: "Noto Sans Myanmar", "Myanmar Text", sans-serif;
 }
 
+@utility site-content-width {
+  width: min(93.25rem, calc(100% - clamp(2rem, 6vw, 5rem)));
+  margin-inline: auto;
+}
+
+@utility home-preview-cards {
+  --preview-columns: 1;
+  --preview-gap: clamp(1rem, 2vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--preview-gap);
+
+  @media (width >= 40rem) {
+    --preview-columns: 2;
+  }
+
+  @media (width >= 64rem) {
+    --preview-columns: 3;
+  }
+
+  & > article {
+    flex: 0 0 calc((100% - (var(--preview-columns) - 1) * var(--preview-gap)) / var(--preview-columns));
+    min-width: 0;
+  }
+}
+
 .media-page {
   --media-forest: #1d6647;
   --media-deep-forest: #103d2b;
@@ -99,6 +125,12 @@
   overflow: hidden;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .testimonials-viewport {
+    transition: height 220ms ease;
+  }
+}
+
 .testimonials-track {
   display: flex;
   touch-action: pan-y pinch-zoom;
@@ -115,7 +147,7 @@
   box-sizing: border-box;
   flex: 0 0 100%;
   min-width: 0;
-  padding-inline: 0.625rem;
+  padding-inline: 0.125rem;
 }
 
 .tot-profile-page {

@@ -33,7 +33,7 @@ function ActivitiesSection() {
   return (
     <section
       aria-labelledby="activities-heading"
-      className="mx-auto px-2 py-15 md:px-25 lg:px-52"
+      className="site-content-width py-10 sm:py-12 lg:py-15"
     >
       <div className="mb-8 border-b border-green-900/10 pb-5">
         <h2
@@ -67,22 +67,14 @@ function ActivitiesSection() {
           No activities are available right now.
         </div>
       ) : (
-        <div
-          className={
-            activities.length === 3
-              ? "mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-13"
-              : "mt-8 flex flex-wrap items-stretch justify-center gap-5 md:gap-13"
-          }
-        >
+        <div className="home-preview-cards mt-8 justify-center">
           {activities.map((activity) => {
             const thumbnail = getPublicContentThumbnail(activity)
 
             return (
             <article
               key={activity.id}
-              className={`flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)] ${
-                activities.length < 3 ? "md:w-[calc((100%-6.5rem)/3)]" : ""
-              }`}
+              className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
             >
               {thumbnail ? (
                 <PublicImage alt={activity.title} className="aspect-video w-full bg-white object-contain" src={thumbnail} />
@@ -102,7 +94,7 @@ function ActivitiesSection() {
                     {activity.description}
                   </p>
                 )}
-                <footer className="mt-auto flex items-center justify-between border-t border-slate-200 pt-3">
+                <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-200 pt-3">
                   <span className="text-sm text-slate-600">
                     {activity.created_at ? new Date(activity.created_at).toLocaleDateString() : ""}
                   </span>

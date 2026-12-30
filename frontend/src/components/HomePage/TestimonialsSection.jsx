@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useLanguage } from "../../i18n/useLanguage.js";
 
@@ -96,6 +96,8 @@ const testimonials = [
     },
 ];
 
+const arrowClass = "z-10 grid size-11 place-items-center self-center rounded-full border-2 border-white bg-green-900 text-white shadow-lg shadow-green-950/25 hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-900 lg:size-12";
+
 const TestimonialsSection = () => {
     const { language, t } = useLanguage();
     const [activeIndex, setActiveIndex] = useState(0);
@@ -119,19 +121,34 @@ const TestimonialsSection = () => {
         };
     }, [emblaApi]);
 
-    const scrollOptions = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    useLayoutEffect(() => {
+        if (!emblaApi) return undefined;
+
+        const viewport = emblaApi.rootNode();
+        const slide = emblaApi.slideNodes()[activeIndex];
+        const fitActiveSlide = () => {
+            viewport.style.height = `${slide.getBoundingClientRect().height}px`;
+        };
+
+        fitActiveSlide();
+        const observer = new ResizeObserver(fitActiveSlide);
+        observer.observe(slide);
+        return () => observer.disconnect();
+    }, [activeIndex, emblaApi]);
+
+    const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     return (
         <section
             aria-labelledby="testimonials-heading"
             aria-roledescription={t("carousel")}
-            className="relative overflow-hidden bg-[#f5f7f0] px-5 py-16 sm:py-20"
+            className="relative overflow-hidden bg-[#f5f7f0] py-10 sm:py-12 lg:py-16 2xl:py-20"
         >
             <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full bg-green-100/70" />
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 -left-20 size-96 rounded-full bg-amber-100/50" />
 
-            <div className="relative mx-auto max-w-6xl">
-                <header className="mb-10 text-center sm:mb-12">
+            <div className="site-content-width relative max-w-6xl">
+                <header className="mb-6 text-center sm:mb-8 lg:mb-10">
                     <h2
                         id="testimonials-heading"
                         className={`${language === "my" ? "font-myanmar" : ""} text-3xl font-bold leading-relaxed text-green-900 sm:text-4xl`}
@@ -145,8 +162,8 @@ const TestimonialsSection = () => {
                     </div>
                 </header>
 
-                <div className="relative px-11 sm:px-14">
-                    <div className="testimonials-viewport" ref={emblaRef}>
+                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 lg:gap-x-4">
+                    <div className="testimonials-viewport col-span-3 row-start-1 self-start lg:col-span-1 lg:col-start-2" ref={emblaRef}>
                         <div className="testimonials-track items-start">
                             {testimonials.map((item, index) => (
                                 <div
@@ -154,28 +171,28 @@ const TestimonialsSection = () => {
                                     className="testimonials-slide"
                                     aria-hidden={index !== activeIndex}
                                 >
-                                    <article lang="my" className="flex min-h-64 flex-col overflow-hidden rounded-3xl border border-green-900/10 bg-white shadow-sm shadow-green-950/5 sm:min-h-72 sm:flex-row">
-                                        <div className="flex flex-1 flex-col p-4 sm:p-6 lg:p-7">
+                                    <article lang="my" className="flex flex-col overflow-hidden rounded-3xl border border-green-900/10 bg-white shadow-sm shadow-green-950/5 md:flex-row">
+                                        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-6 lg:p-7">
                                             <span aria-hidden="true" className="font-serif text-5xl leading-none text-amber-500">“</span>
                                             <blockquote className="-mt-1 flex-1">
-                                                <p className="whitespace-pre-line font-testimonial-myanmar tracking-normal text-base leading-8 text-slate-700 sm:text-lg sm:leading-9">
+                                                <p className="whitespace-pre-line font-testimonial-myanmar text-base leading-7 tracking-normal text-slate-700 sm:text-lg sm:leading-8">
                                                     {item.quote}
                                                 </p>
                                             </blockquote>
-                                            <div aria-hidden="true" className="mt-6 h-1 w-10 rounded-full bg-amber-500" />
+                                            <div aria-hidden="true" className="mt-4 h-1 w-10 rounded-full bg-amber-500 sm:mt-5" />
                                         </div>
-                                        <div className="flex items-center gap-4 border-t border-green-900/10 bg-green-50/60 px-6 py-5 sm:w-[40%] sm:shrink-0 sm:flex-col sm:items-stretch sm:justify-start sm:gap-0 sm:border-l sm:border-t-0 sm:p-0">
+                                        <div className="flex min-w-0 items-center gap-3 border-t border-green-900/10 bg-green-50/60 p-4 md:w-[34%] md:max-w-[19rem] md:shrink-0 md:flex-col md:items-stretch md:gap-0 md:border-l md:border-t-0 md:p-0">
                                             <img
                                                 src={item.image}
                                                 alt=""
                                                 loading="lazy"
-                                                className="size-12 shrink-0 border-2 border-white object-cover object-top shadow-sm sm:aspect-square sm:h-auto sm:w-[calc(100%-10px)] sm:shrink-0 sm:self-center sm:border-0 sm:shadow-none"
+                                                className="size-14 shrink-0 object-cover object-top md:aspect-square md:h-auto md:w-full"
                                             />
-                                            <div className="min-w-0 sm:flex-1 sm:flex sm:flex-col sm:justify-center sm:px-3 sm:py-2 sm:text-center">
-                                                <h3 className="font-testimonial-myanmar tracking-normal text-2xl leading-relaxed text-green-950">
+                                            <div className="min-w-0 [overflow-wrap:anywhere] md:flex md:flex-1 md:flex-col md:justify-center md:p-4 md:text-center">
+                                                <h3 className="font-testimonial-myanmar text-lg leading-relaxed text-green-950 md:text-xl xl:text-2xl">
                                                     {item.name}
                                                 </h3>
-                                                <p className="font-testimonial-myanmar tracking-normal text-xl leading-relaxed text-slate-500 mt-2">
+                                                <p className="mt-1 font-testimonial-myanmar text-sm leading-relaxed text-slate-600 md:text-base xl:text-lg">
                                                     {item.role}
                                                 </p>
                                             </div>
@@ -189,8 +206,8 @@ const TestimonialsSection = () => {
                     <button
                         type="button"
                         aria-label={t("Previous testimonial")}
-                        onClick={() => emblaApi?.scrollPrev(scrollOptions)}
-                        className="absolute left-0 top-1/2 z-10 grid size-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-green-900 text-white shadow-lg shadow-green-950/30 transition hover:scale-105 hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-900 sm:size-14"
+                        onClick={() => emblaApi?.scrollPrev(reduceMotion())}
+                        className={`${arrowClass} col-start-1 row-start-2 lg:row-start-1`}
                     >
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
                             <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -199,30 +216,32 @@ const TestimonialsSection = () => {
                     <button
                         type="button"
                         aria-label={t("Next testimonial")}
-                        onClick={() => emblaApi?.scrollNext(scrollOptions)}
-                        className="absolute right-0 top-1/2 z-10 grid size-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-green-900 text-white shadow-lg shadow-green-950/30 transition hover:scale-105 hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-900 sm:size-14"
+                        onClick={() => emblaApi?.scrollNext(reduceMotion())}
+                        className={`${arrowClass} col-start-3 row-start-2 lg:row-start-1`}
                     >
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
                             <path d="m9 18 6-6-6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                     </button>
-                </div>
 
-                <div className="mt-8 flex items-center justify-center gap-2">
-                    {testimonials.map((item, index) => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            aria-label={`${t("Go to testimonial")} ${index + 1}`}
-                            aria-current={index === activeIndex ? "true" : undefined}
-                            onClick={() => emblaApi?.scrollTo(index, scrollOptions)}
-                            className={`h-2.5 rounded-full transition-all ${index === activeIndex ? "w-8 bg-green-800" : "w-2.5 bg-green-800/25 hover:bg-green-800/50"}`}
-                        />
-                    ))}
+                    <div className="col-span-3 row-start-3 mx-auto flex flex-wrap justify-center max-[379px]:max-w-44 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+                        {testimonials.map((item, index) => (
+                            <button
+                                key={item.id}
+                                type="button"
+                                aria-label={`${t("Go to testimonial")} ${index + 1}`}
+                                aria-current={index === activeIndex ? "true" : undefined}
+                                onClick={() => emblaApi?.scrollTo(index, reduceMotion())}
+                                className="group grid size-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-green-900"
+                            >
+                                <span aria-hidden="true" className={`h-2.5 rounded-full motion-safe:transition-all ${index === activeIndex ? "w-5 bg-green-800" : "w-2.5 bg-green-800/25 group-hover:bg-green-800/50"}`} />
+                            </button>
+                        ))}
+                    </div>
+                    <p aria-live="polite" className="col-start-2 row-start-2 text-center text-sm tabular-nums text-slate-600 sm:row-start-3">
+                        {String(activeIndex + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}
+                    </p>
                 </div>
-                <p className="mt-4 text-center text-sm tabular-nums text-slate-500">
-                    {String(activeIndex + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}
-                </p>
             </div>
         </section>
     );

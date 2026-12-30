@@ -33,9 +33,9 @@ function AnnouncementSection() {
   return (
     <section
       aria-labelledby="announcements-heading"
-      className="mx-auto px-2 py-15 md:px-25 lg:px-52"
+      className="site-content-width py-10 sm:py-12 lg:py-15"
     >
-      <div className="mb-8 flex items-end justify-between border-b border-green-900/10 pb-5">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-green-900/10 pb-5">
         <h2
           id="announcements-heading"
           className="mt-2 font-serif text-3xl font-bold leading-tight text-green-700 sm:text-4xl"
@@ -70,14 +70,14 @@ function AnnouncementSection() {
           No announcements are available right now.
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-13">
+        <div className="home-preview-cards mt-8">
           {announcements.map((announcement) => {
             const thumbnail = getPublicContentThumbnail(announcement)
 
             return (
             <article
               key={announcement.id}
-              className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+              className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
             >
               {thumbnail ? (
                 <PublicImage
@@ -99,7 +99,7 @@ function AnnouncementSection() {
                     {announcement.content}
                   </p>
                 )}
-                <footer className="mt-auto flex items-center justify-between border-t border-slate-200 pt-3">
+                <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-200 pt-3">
                   <span className="text-sm text-slate-600">
                     {announcement.publish_at || announcement.created_at
                       ? new Date(announcement.publish_at || announcement.created_at).toLocaleDateString()
