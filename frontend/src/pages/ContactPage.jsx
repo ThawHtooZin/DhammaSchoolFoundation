@@ -11,7 +11,6 @@ const mapEmbedUrl = 'https://www.google.com/maps?q=16.7898152%2C96.1456697&z=16&
 
 const copy = {
   en: {
-    title: 'Contact us',
     phone: 'Call us', email: 'Email us', address: 'Visit our head office',
     addressLines: ['Sassana Marn Aung Monastery', 'Eain Taw Yar Pagoda Compound', 'Myo Ma Kyaung Street, Dagon Township', 'Yangon, Myanmar'],
     map: 'Find our office', directions: 'Get directions', social: 'Follow us',
@@ -20,7 +19,6 @@ const copy = {
     copied: 'Copied to clipboard', copyFailed: 'Could not copy to clipboard',
   },
   my: {
-    title: 'ဆက်သွယ်ရန်',
     phone: 'ဖုန်းခေါ်ရန်', email: 'အီးမေးလ်ပို့ရန်', address: 'ဗဟိုရုံးသို့ လာရောက်ရန်',
     addressLines: ['သာသနာမာရ်အောင်ကျောင်းတိုက်', 'အိမ်တော်ရာဘုရားဝင်း', 'မြို့မကျောင်းလမ်း၊ ဒဂုံမြို့နယ်', 'ရန်ကုန်၊ မြန်မာ'],
     map: 'ရုံးတည်နေရာ', directions: 'လမ်းညွှန်ရယူရန်', social: 'လူမှုကွန်ရက်များ',
@@ -112,13 +110,9 @@ export default function ContactPage() {
   }
 
   return (
-    <PageLayout showBanner={false}>
+    <PageLayout title="Contact us" breadcrumbItems={['Contact us']}>
       <div className="bg-white">
         <div lang={language === 'my' ? 'my' : 'en'} className={`mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8 ${language === 'my' ? 'font-testimonial-myanmar' : ''}`}>
-          <header className="mb-7">
-            <h1 className="text-4xl font-bold text-green-900 sm:text-5xl">{content.title}</h1>
-          </header>
-
           <div className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <ContactCard icon="phone" label={content.phone} href="tel:+959755944247" value={phoneNumber} copyLabel={content.copyPhone} onCopy={copyValue} />

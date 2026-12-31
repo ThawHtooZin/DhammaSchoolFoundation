@@ -56,7 +56,6 @@ export default function OrganizationChartPage() {
     <PageLayout
       title={title}
       breadcrumbItems={[title]}
-      bannerTone="solid"
     >
       <div
         className={`space-y-14 bg-white px-2 py-10 text-center text-green-700 sm:px-4 lg:px-6 ${language === 'my' ? 'font-myanmar' : ''

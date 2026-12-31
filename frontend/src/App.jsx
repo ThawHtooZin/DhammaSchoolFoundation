@@ -124,7 +124,14 @@ function App() {
       />
       {/* Training */}
       <Route path="/training/tot" element={<ToTInfoPage />} />
-      <Route path="/training/school-register" element={<SchoolRegisterPage />} />
+      <Route
+        path="/training/school-register"
+        element={
+          <RequireAuth>
+            <SchoolRegisterPage />
+          </RequireAuth>
+        }
+      />
       <Route path="/training/student-videos" element={<TrainingVideoCollectionPage collectionId="student" />} />
       <Route path="/training/student-videos/:courseId/lessons/:lessonId?" element={<TrainingVideoLessonPage collectionId="student" />} />
       <Route path="/training/teacher-videos" element={<TrainingVideoCollectionPage collectionId="teacher" />} />

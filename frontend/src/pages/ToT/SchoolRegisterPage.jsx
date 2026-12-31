@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Banner from '../../components/Banner.jsx'
 import Footer from '../../components/Footer.jsx'
 import Header from '../../components/Header.jsx'
 import SchoolRegisterForm from './SchoolRegisterForm.jsx'
@@ -86,10 +87,7 @@ export default function SchoolRegisterPage() {
   return (
     <>
       <Header />
-      <section className="relative isolate overflow-hidden border-b-2 border-[#d6b66e] bg-gradient-to-r from-[#0b3f2a] via-[#145b3b] to-[#1d7049] px-5 py-8 text-white sm:px-10 sm:py-10">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-12 top-1/2 h-48 w-48 -translate-y-1/2 rounded-full border-[18px] border-white/10 sm:h-64 sm:w-64" />
-        <h1 className="relative mx-auto w-full max-w-6xl text-3xl font-semibold leading-tight sm:text-4xl">ကျောင်းမှတ်ပုံတင်စာရင်း</h1>
-      </section>
+      <Banner bannerText="School Register" breadcrumbItems={['Training', 'School Register']} />
       <main className="min-h-[60vh] bg-[#f7f8f6] py-8 sm:py-12">
         {receipt ? (
           <section className="mx-auto max-w-3xl bg-white px-6 py-16 text-center">

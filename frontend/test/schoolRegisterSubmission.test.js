@@ -9,6 +9,16 @@ function response(payload, status = 201) {
   return { ok: status >= 200 && status < 300, status, json: async () => payload }
 }
 
+test.beforeEach(() => {
+  globalThis.window = { location: { origin: 'https://dsf.test' } }
+  globalThis.document = { cookie: 'XSRF-TOKEN=csrf%3D' }
+})
+
+test.afterEach(() => {
+  delete globalThis.window
+  delete globalThis.document
+})
+
 const draft = {
   academicYear: '2026-2027',
   applicationDate: '2026-12-12',
@@ -38,34 +48,32 @@ const rows = [{
   remarks: '',
 }]
 
-test('register submission sends multipart fields, ordered rows, and idempotency key', async () => {
-  const originalFetch = globalThis.fetch
-  let requestUrl
-  let requestOptions
-  globalThis.fetch = async (url, options) => {
-    requestUrl = url
-    requestOptions = options
+test('register submission initializes CSRF and sends authenticated multipart data', async (context) => {
+  const requests = context.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.endsWith('/sanctum/csrf-cookie')) return new Response(null, { status: 204 })
     return response({ data: { id: 4, submitted_at: '2026-12-12T00:00:00Z' }, message: 'သိမ်းဆည်းပြီးပါပြီ။' })
-  }
+  })
 
-  try {
-    const result = await submitSchoolRegister(draft, rows)
-    assert.equal(requestUrl, '/api/school-registers')
-    assert.equal(requestOptions.headers['Idempotency-Key'], draft.idempotencyKey)
-    assert.equal(requestOptions.body.get('school_name'), draft.schoolName)
-    assert.equal(requestOptions.body.get('township'), draft.township)
-    assert.equal(requestOptions.body.get('student_name'), null)
-    assert.equal(requestOptions.body.get('rows[0][teacher_name]'), rows[0].teacherName)
-    assert.equal(requestOptions.body.get('rows[0][position]'), null)
-    assert.equal(result.data.id, 4)
-  } finally {
-    globalThis.fetch = originalFetch
-  }
+  const result = await submitSchoolRegister(draft, rows)
+  const [[csrfUrl, csrfOptions], [requestUrl, requestOptions]] = requests.mock.calls.map((call) => call.arguments)
+  assert.equal(csrfUrl, 'https://dsf.test/sanctum/csrf-cookie')
+  assert.equal(csrfOptions.credentials, 'include')
+  assert.equal(requestUrl, '/api/school-registers')
+  assert.equal(requestOptions.method, 'POST')
+  assert.equal(requestOptions.credentials, 'include')
+  assert.equal(requestOptions.headers['X-XSRF-TOKEN'], 'csrf=')
+  assert.equal(requestOptions.headers['Idempotency-Key'], draft.idempotencyKey)
+  assert.equal(requestOptions.body.get('school_name'), draft.schoolName)
+  assert.equal(requestOptions.body.get('township'), draft.township)
+  assert.equal(requestOptions.body.get('student_name'), null)
+  assert.equal(requestOptions.body.get('rows[0][teacher_name]'), rows[0].teacherName)
+  assert.equal(requestOptions.body.get('rows[0][position]'), null)
+  assert.equal(result.data.id, 4)
 })
 
 test('register API maps field validation errors to Burmese form keys without changing the draft', async () => {
   const originalFetch = globalThis.fetch
-  globalThis.fetch = async () => response({
+  globalThis.fetch = async (url) => url.endsWith('/sanctum/csrf-cookie') ? new Response(null, { status: 204 }) : response({
     message: 'The given data was invalid.',
     errors: {
       school_name: ['Required.'],

@@ -176,8 +176,7 @@
   --shop-border: #cfe0d3;
 }
 
-.dsf-shop-page { min-height: 65vh; background: var(--shop-wash); color: var(--shop-ink); padding: 2.5rem 1rem 5rem; }
-.dsf-shop-container { width: min(1320px, 100%); margin-inline: auto; }
+.dsf-shop-page { min-height: 65vh; background: var(--shop-wash); color: var(--shop-ink); padding-block: 2.5rem 5rem; }
 .dsf-shop-section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 1rem; }
 .dsf-shop-section-heading p { margin: 0; color: var(--shop-green); font-size: .67rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 .dsf-shop-section-heading h2 { margin: 0; font-family: Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 500; }
@@ -270,7 +269,7 @@
   .dsf-detail-info { padding: 1.5rem; }
 }
 @media (max-width: 640px) {
-  .dsf-shop-page { padding: 1.5rem .85rem 3rem; }
+  .dsf-shop-page { padding-block: 1.5rem 3rem; }
   .dsf-category-tiles { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
   .dsf-category-tile span { right: .65rem; bottom: .65rem; left: .65rem; font-size: 1rem; }
   .dsf-category-links { flex-wrap: nowrap; overflow-x: auto; gap: 1rem; }
