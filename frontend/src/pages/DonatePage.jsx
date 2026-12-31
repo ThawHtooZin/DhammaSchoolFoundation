@@ -28,7 +28,7 @@ export default function DonatePage() {
   const [requestKey, setRequestKey] = useState(newKey)
   const [draftReady, setDraftReady] = useState(false)
   const fileInput = useRef(null)
-  const selectedMethod = paymentMethods?.find((method) => String(method.id) === String(values.payment_method_id)) || null
+  const selectedMethod = paymentMethods?.find((method) => String(method.id) === String(values.payment_method_id)) ?? paymentMethods?.[0]
   const donorNameValue = values.donor_name || (status === 'authenticated' ? user?.name : '') || ''
   const emailValue = status === 'authenticated' ? (user?.email || values.email) : values.email
 
@@ -103,6 +103,11 @@ export default function DonatePage() {
 
   async function copyNumber(method) {
     if (!method?.phone_number) return
+    if (method.id !== selectedMethod?.id) {
+      setValues((current) => ({ ...current, payment_method_id: String(method.id) }))
+      setSubmitError('')
+      setRequestKey(newKey())
+    }
     try {
       await navigator.clipboard.writeText(method.phone_number)
     } catch {
@@ -123,10 +128,15 @@ export default function DonatePage() {
     event.preventDefault()
     setSubmitError('')
     if (!slip) { setSubmitError(t('Upload your payment slip.')); return }
+    if (!selectedMethod || (status === 'authenticated' && !selectedMethod.available)) {
+      setSubmitError(t('Selected payment method account details are unavailable. Choose another method or try again later.'))
+      return
+    }
+    const donationValues = { ...values, payment_method_id: String(selectedMethod.id), language }
     setSubmitting(true)
     try {
       if (status !== 'authenticated') {
-        await saveDonationDraft({ ...values, language }, slip, requestKey)
+        await saveDonationDraft(donationValues, slip, requestKey)
         navigate('/login', {
           state: {
             from: { pathname: '/donate' },
@@ -135,11 +145,7 @@ export default function DonatePage() {
         })
         return
       }
-      if (!selectedMethod?.available) {
-        setSubmitError(t('Selected payment method account details are unavailable. Choose another method or try again later.'))
-        return
-      }
-      await submitDonation({ ...values, donor_name: donorNameValue, email: emailValue, amount: Number(values.amount), language }, slip, requestKey)
+      await submitDonation({ ...donationValues, donor_name: donorNameValue, email: emailValue, amount: Number(values.amount) }, slip, requestKey)
       await clearDonationDraft().catch(() => {})
       window.dispatchEvent(new Event('notifications:refresh'))
       setSubmitted(true)
@@ -159,17 +165,17 @@ export default function DonatePage() {
   }
 
   return (
-    <PageLayout title={t('Donate')} breadcrumbItems={[t('Donate')]} showBanner={false}>
-      <div className="bg-[#f8f7f2] px-4 py-8 sm:px-6 lg:py-12">
-        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
+    <PageLayout title="Donate" breadcrumbItems={['Donate']}>
+      <div className="bg-[#f8f7f2] py-8 lg:py-12">
+        <div className="site-content-width grid gap-6 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
           <section className="space-y-4">
             <div className="rounded-xl border border-gray-200 bg-white p-5">
               <h2 className="font-semibold text-gray-900">{t('Payment methods')}</h2>
               <div className="my-4 border-t border-gray-100" />
               {paymentMethods ? paymentMethods.length ? <div className="space-y-3">{paymentMethods.map((method) => (
-                <article key={method.id} className={`flex items-center gap-2 rounded-xl border p-3 transition ${String(method.id) === String(values.payment_method_id) ? 'border-green-700 bg-green-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
+                <article key={method.id} className={`flex items-center gap-2 rounded-xl border p-3 transition ${method.id === selectedMethod?.id ? 'border-green-700 bg-green-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
                   <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-                    <input required type="radio" name="payment_method_id" value={method.id} checked={String(method.id) === String(values.payment_method_id)} onChange={setField} className="accent-green-800" />
+                    <input required type="radio" name="payment_method_id" value={method.id} checked={method.id === selectedMethod?.id} onChange={setField} className="accent-green-800" />
                     <PaymentMethodLogo label={method.name} text={method.logo_text} color={method.logo_color} logoUrl={method.logo_url} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-gray-900">{method.account_name || method.name}{method.phone_number ? `: ${method.phone_number}` : ''}</span>

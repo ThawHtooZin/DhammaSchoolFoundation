@@ -151,8 +151,8 @@ export default function ShopPage() {
 
   return (
     <PageLayout title={t('Shop')} breadcrumbItems={[t('Shop')]}>
-      <main className="dsf-shop-page">
-        <div className="dsf-shop-container">
+      <div className="dsf-shop-page">
+        <div className="site-content-width">
           {status === 'loading' ? <p className="dsf-shop-message" role="status">{t('Loading items…')}</p>
             : status === 'error' ? <div className="dsf-shop-message" role="alert"><p>{errorMessage || t('Unable to load shop items.')}</p><button onClick={() => { setStatus('loading'); setRetryCount((count) => count + 1) }} type="button">{t('Try again')}</button></div>
               : <>
@@ -167,7 +167,7 @@ export default function ShopPage() {
                 </section>
               </>}
         </div>
-      </main>
+      </div>
       {selectedProduct && <ProductDetail adding={adding} error={detailError} onAdd={handleAdd} onClose={() => setSelectedProduct(null)} product={selectedProduct} t={t} language={language} />}
     </PageLayout>
   )

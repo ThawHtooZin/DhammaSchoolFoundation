@@ -5,11 +5,11 @@ const Footer = () => {
     const { t } = useLanguage();
 
     return (
-        <footer className="bg-green-700 text-white px-2 md:px-10 lg:px-42 xl:px-52 py-5">
-            <div className="mx-auto px-4 sm:px-6 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-sm">
+        <footer className="bg-green-700 text-white py-5">
+            <div className="site-content-width py-5 sm:py-8">
+                <div className="grid grid-cols-1 gap-6 text-sm md:grid-cols-3">
                     {/* Brand & Address */}
-                    <div className="md:col-span-4 space-y-1.5">
+                    <div className="space-y-1.5">
                         <p className="font-semibold text-2xl">
                             {t("FooterHead1")}
                         </p>
@@ -19,7 +19,7 @@ const Footer = () => {
                     </div>
 
                     {/* Contact Info */}
-                    <div className="min-w-0 space-y-1.5 text-left md:col-span-4 lg:text-center">
+                    <div className="min-w-0 space-y-1.5 text-left lg:text-center">
                         <p className="font-semibold text-2xl mb-2">{t("FooterContactInfo")}</p>
                         <div className="grid min-w-0 grid-cols-1 gap-1 text-base">
                             <span>+95 9 755 944 247</span>
@@ -37,7 +37,7 @@ const Footer = () => {
 
 
                     {/* Social Links */}
-                    <div className="md:col-span-4 md:text-center">
+                    <div className="md:text-center">
                         <p className="font-semibold text-2xl mb-2">Follow Us</p>
                         <div className="flex flex-col items-start md:items-center gap-2.5 text-xs font-medium">
                             {/* Facebook */}
@@ -94,8 +94,8 @@ const Footer = () => {
             </div>
 
             {/* Slim Copyright Strip */}
-            <div className="border-t border-gray-300 bg-green-700">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <div className="site-content-width border-t border-gray-300">
+                <div className="mx-auto flex max-w-6xl flex-col flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 text-center text-xs sm:flex-row">
                     <span>© 2026 Dhamma School Foundation. All Rights Reserved.</span>
                     <Link to="/contact-us" className="rounded-sm font-medium underline underline-offset-4 hover:text-green-100 focus-visible:outline-2 focus-visible:outline-offset-4">
                         {t("Contact us")}

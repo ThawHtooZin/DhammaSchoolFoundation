@@ -35,7 +35,7 @@ export default function ActivitiesPage() {
 
   return (
     <PageLayout title="Activities" breadcrumbItems={['Activities']}>
-      <section className="px-2 py-10 md:px-10 lg:px-42 xl:px-52">
+      <section className="site-content-width py-10">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-green-950">Activities</h1>

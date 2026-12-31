@@ -1,3 +1,5 @@
+import { commerceRequest } from './commerceApi.js'
+
 const FIELD_NAMES = {
   academic_year: 'academicYear',
   application_date: 'applicationDate',
@@ -89,32 +91,26 @@ export async function submitSchoolRegister(draft, rows) {
     })) body.append(`rows[${index}][${field}]`, value ?? '')
   })
 
-  let response
   try {
-    response = await fetch('/api/school-registers', {
+    return await commerceRequest('/school-registers', {
       method: 'POST',
-      headers: { Accept: 'application/json', 'Idempotency-Key': draft.idempotencyKey },
+      headers: { 'Idempotency-Key': draft.idempotencyKey },
       body,
     })
-  } catch {
-    const error = new Error('အင်တာနက်ချိတ်ဆက်မှု မရရှိပါ။ ထပ်မံကြိုးစားပါ။')
-    error.status = 0
-    throw error
-  }
-
-  const payload = await response.json().catch(() => ({}))
-  if (!response.ok) {
-    const message = response.status === 422
+  } catch (cause) {
+    const status = cause.status ?? (cause.cause ? 0 : undefined)
+    const message = status === 422
       ? 'ဖြည့်သွင်းထားသော အချက်အလက်များကို စစ်ဆေးပါ။'
-      : response.status === 409
+      : status === 409
         ? 'ဤစာရင်းကို ပြင်ဆင်ထားပါသည်။ ပြန်လည်သိမ်းဆည်းပါ။'
-        : response.status === 429
+        : status === 429
           ? 'တောင်းဆိုမှုများ များနေပါသည်။ ခဏစောင့်ပြီး ထပ်မံကြိုးစားပါ။'
-          : 'သိမ်းဆည်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။'
-    const error = new Error(message)
-    error.status = response.status
-    error.errors = payload.errors || {}
+          : status === 0
+            ? 'အင်တာနက်ချိတ်ဆက်မှု မရရှိပါ။ ထပ်မံကြိုးစားပါ။'
+            : 'သိမ်းဆည်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။'
+    const error = new Error(message, { cause })
+    error.status = status
+    error.errors = cause.errors || {}
     throw error
   }
-  return payload
 }

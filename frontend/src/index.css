@@ -32,6 +32,32 @@
   --font-testimonial-myanmar: "Noto Sans Myanmar", "Myanmar Text", sans-serif;
 }
 
+@utility site-content-width {
+  width: min(93.25rem, calc(100% - clamp(2rem, 6vw, 5rem)));
+  margin-inline: auto;
+}
+
+@utility home-preview-cards {
+  --preview-columns: 1;
+  --preview-gap: clamp(1rem, 2vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--preview-gap);
+
+  @media (width >= 40rem) {
+    --preview-columns: 2;
+  }
+
+  @media (width >= 64rem) {
+    --preview-columns: 3;
+  }
+
+  & > article {
+    flex: 0 0 calc((100% - (var(--preview-columns) - 1) * var(--preview-gap)) / var(--preview-columns));
+    min-width: 0;
+  }
+}
+
 .media-page {
   --media-forest: #1d6647;
   --media-deep-forest: #103d2b;
@@ -99,6 +125,12 @@
   overflow: hidden;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .testimonials-viewport {
+    transition: height 220ms ease;
+  }
+}
+
 .testimonials-track {
   display: flex;
   touch-action: pan-y pinch-zoom;
@@ -115,7 +147,7 @@
   box-sizing: border-box;
   flex: 0 0 100%;
   min-width: 0;
-  padding-inline: 0.625rem;
+  padding-inline: 0.125rem;
 }
 
 .tot-profile-page {
@@ -144,8 +176,7 @@
   --shop-border: #cfe0d3;
 }
 
-.dsf-shop-page { min-height: 65vh; background: var(--shop-wash); color: var(--shop-ink); padding: 2.5rem 1rem 5rem; }
-.dsf-shop-container { width: min(1320px, 100%); margin-inline: auto; }
+.dsf-shop-page { min-height: 65vh; background: var(--shop-wash); color: var(--shop-ink); padding-block: 2.5rem 5rem; }
 .dsf-shop-section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 1rem; }
 .dsf-shop-section-heading p { margin: 0; color: var(--shop-green); font-size: .67rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 .dsf-shop-section-heading h2 { margin: 0; font-family: Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 500; }
@@ -238,7 +269,7 @@
   .dsf-detail-info { padding: 1.5rem; }
 }
 @media (max-width: 640px) {
-  .dsf-shop-page { padding: 1.5rem .85rem 3rem; }
+  .dsf-shop-page { padding-block: 1.5rem 3rem; }
   .dsf-category-tiles { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
   .dsf-category-tile span { right: .65rem; bottom: .65rem; left: .65rem; font-size: 1rem; }
   .dsf-category-links { flex-wrap: nowrap; overflow-x: auto; gap: 1rem; }
